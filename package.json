@@ -1,0 +1,14 @@
+{
+  "name": "integra-platform",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test test/host.test.js",
+    "demo": "node demo.js",
+    "test:integra": "node --test integration/integra.test.js"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "format": "integra.module.preview/1",
+  "id": "community.bulletin",
+  "name": "Bulletin",
+  "record": {
+    "kind": "request",
+    "fields": [
+      "title",
+      "description"
+    ]
+  }
+}
