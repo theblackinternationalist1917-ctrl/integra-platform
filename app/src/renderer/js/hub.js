@@ -1,4 +1,5 @@
 import { centreViews } from './centreViews.js';
+import { hubCommons } from './hubCommons.js';
 
 export function setupHub({ api, setStatus }) {
   const button = document.getElementById('toggle-hub');
@@ -27,6 +28,7 @@ export function setupHub({ api, setStatus }) {
   networks.textContent = 'Explore networks';
   networks.addEventListener('click', () => centreViews.open('networks'));
   section.append(heading, title, items, networks);
+  const commons = hubCommons({ section, kernelApi: api.kernel, setStatus });
   document.querySelector('.center').append(section);
 
   const navigation = document.createElement('nav');
@@ -56,6 +58,7 @@ export function setupHub({ api, setStatus }) {
   const close = () => {
     visible = false;
     generation++;
+    commons.close();
     section.hidden = true;
     navigation.hidden = true;
     sidebar.classList.remove('showing-hub');
@@ -69,6 +72,8 @@ export function setupHub({ api, setStatus }) {
       navigation.hidden = false;
       sidebar.classList.add('showing-hub');
       button.setAttribute('aria-pressed', 'true');
+      commons.close();
+      commons.refresh();
       refresh().catch(error => setStatus(error.message));
     },
     close, isOpen: () => visible,

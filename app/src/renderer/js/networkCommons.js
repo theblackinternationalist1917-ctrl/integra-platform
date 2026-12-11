@@ -21,9 +21,10 @@ const fmtBytes = (n) => {
   return `${(b / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-export function renderCommonsPage({ host, kernelApi, targetScopeId = 'solo-local', targetName = 'Solo workspace', back = null, notify = () => {} }) {
+export function renderCommonsPage({ host, kernelApi, targetScopeId = 'solo-local', targetName = 'Solo workspace', back = null, selectedHash = null, notify = () => {} }) {
   const commonsApi = kernelApi?.commons;
   let query = '', kind = '', seeds = [], packages = [], alive = true;
+  let request = 0;
 
   const page = el('div', 'net-commons');
   const head = el('header', 'net-page-head'), copy = el('div');
@@ -92,6 +93,12 @@ export function renderCommonsPage({ host, kernelApi, targetScopeId = 'solo-local
   searchInput.type = 'search'; searchInput.placeholder = 'Filter signed packages…';
   searchInput.setAttribute('aria-label', 'Filter Public Commons packages');
   searchWrap.append(networkIcon('search'), searchInput);
+  if (selectedHash) controls.append(button('Show all packages', event => {
+    selectedHash = null;
+    event.currentTarget.remove();
+    loadPackages();
+    searchInput.focus();
+  }, 'net-ghost'));
   const filters = el('div', 'net-commons-filters');
   const filterButtons = [];
   for (const [val, label] of KINDS) {
@@ -179,9 +186,10 @@ export function renderCommonsPage({ host, kernelApi, targetScopeId = 'solo-local
 
   async function loadPackages() {
     if (!commonsApi?.search) return;
+    const current = ++request;
     const found = await commonsApi.search({ query, kind: kind || null }).catch(() => []);
-    if (!alive) return;
-    packages = Array.isArray(found) ? found : [];
+    if (!alive || current !== request) return;
+    packages = Array.isArray(found) ? found.filter(pkg => !selectedHash || pkg.manifestHash === selectedHash) : [];
     drawPackages();
   }
 

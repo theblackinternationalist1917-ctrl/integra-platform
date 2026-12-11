@@ -183,7 +183,12 @@ function registerKernelBridge({ ipcMain, protocol, kernel, dialog = null, getWin
   ipcMain.handle('kernel:network:createScope', (_e, opts) => kernel.networks.createNetworkScope(opts));
   ipcMain.handle('kernel:network:publish', (_e, opts) => kernel.networks.publishPackage(opts));
   ipcMain.handle('kernel:network:inbox', (_e, scopeId, opts) => kernel.networks.listInbox(scopeId, opts));
-  ipcMain.handle('kernel:commons:search', (_e, opts) => kernel.commons.search(opts));
+  ipcMain.handle('kernel:commons:search', (_e, opts = {}) => {
+    const results = kernel.commons.search(opts);
+    const limit = Number.isInteger(opts.limit) ? Math.max(0, Math.min(opts.limit, 100)) : results.length;
+    return results.slice(0, limit).map(({ manifestHash, kind, title, author, totalBytes, summary }) =>
+      ({ manifestHash, kind, title, author, totalBytes, summary }));
+  });
   ipcMain.handle('kernel:commons:install', (_e, hash, opts) => kernel.networks.installFromCommons(hash, opts));
   ipcMain.handle('kernel:commons:seeds', () => kernel.networks.listRemoteSeeds());
   ipcMain.handle('kernel:commons:addSeed', (_e, url, opts) => kernel.networks.addRemoteSeed(url, opts));

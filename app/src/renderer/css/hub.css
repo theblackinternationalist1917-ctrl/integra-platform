@@ -10,3 +10,9 @@
 .platform-hub-sidebar { flex: 1; min-height: 0; overflow: auto; padding: 22px 18px; }
 .platform-hub-sidebar button { display: block; width: 100%; padding: 8px 0; }
 .panel-left.showing-hub > :not(.platform-hub-sidebar) { display: none !important; }
+.platform-commons-preview { margin-top: 36px; max-width: 640px; }
+.platform-commons-header { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.platform-commons-preview button { padding: 8px 0; border: 0; background: transparent; color: var(--text); cursor: pointer; font: inherit; text-align: left; }
+.platform-commons-preview button:hover { color: var(--accent); }
+.platform-commons-entry { padding: 5px 0; border-bottom: 1px solid var(--border); }
+.platform-commons-preview p { color: var(--muted); overflow-wrap: anywhere; }
