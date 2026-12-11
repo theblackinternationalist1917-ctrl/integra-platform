@@ -4,7 +4,7 @@
  */
 import { formatCombo } from './keys.js';
 
-const BUTTONS = [['toggle-left', 'toggleLeftPanel'], ['toggle-right', 'toggleRightPanel'], ['new-note', 'newNote'], ['toggle-explorer', 'toggleExplorer'], ['assistant-expand', 'toggleAssistantView'], ['toggle-goals', 'toggleGoals'], ['toggle-curriculum', 'toggleCurriculum'], ['toggle-atlas', 'toggleAtlas'], ['toggle-news', 'toggleNews'], ['toggle-community', 'toggleCommunity'], ['toggle-browser', 'toggleBrowser'], ['tree-search', 'searchVault']];
+const BUTTONS = [['toggle-left', 'toggleLeftPanel'], ['toggle-right', 'toggleRightPanel'], ['new-note', 'newNote'], ['toggle-explorer', 'toggleExplorer'], ['assistant-expand', 'toggleAssistantView'], ['toggle-goals', 'toggleGoals'], ['toggle-curriculum', 'toggleCurriculum'], ['toggle-atlas', 'toggleAtlas'], ['toggle-news', 'toggleNews'], ['toggle-community', 'toggleCommunity'], ['toggle-browser', 'toggleBrowser'], ['toggle-assistant', 'toggleAssistantView'], ['tree-search', 'searchVault']];
 
 export function keyHints({ keymap, platform, bar }) {
   /** An action's key as this Mac shows it, or '' when it has none. */

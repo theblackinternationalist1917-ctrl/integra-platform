@@ -1,7 +1,7 @@
 import { centreViews } from './centreViews.js';
 import { hubCommons } from './hubCommons.js';
 
-export function setupHub({ api, setStatus }) {
+export function setupHub({ api, setStatus, openAssistant }) {
   const button = document.getElementById('toggle-hub');
   const sidebar = document.querySelector('.panel-left');
   const section = document.createElement('section');
@@ -22,6 +22,13 @@ export function setupHub({ api, setStatus }) {
     item.addEventListener('click', () => id ? centreViews.open(id) : centreViews.close('hub'));
     items.append(item);
   }
+  // The Assistant workspace is not a centre view — the panel's own wide layout is the workspace —
+  // so its entry hands the open to the shell that owns the panel (assistantWorkspace.js).
+  const assistant = document.createElement('button');
+  assistant.type = 'button';
+  assistant.textContent = 'Assistant';
+  assistant.addEventListener('click', () => openAssistant());
+  items.append(assistant);
   const networks = document.createElement('button');
   networks.type = 'button';
   networks.className = 'platform-hub-networks';

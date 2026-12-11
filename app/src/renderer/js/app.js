@@ -26,6 +26,7 @@ import { mediaViewer, opensInViewer, configureMedia, mediaOptions, openViewerAt 
 import { wireExplorer } from './explorerSetup.js';
 import { statusLine } from './statusLine.js';
 import { assistantView } from './assistantView.js';
+import { openAssistantWorkspace, toggleAssistantWorkspace } from './assistantWorkspace.js';
 import { treeHeader } from './treeHeader.js';
 import { activity } from './activity.js';
 import { browserView } from './browserView.js';
@@ -220,7 +221,10 @@ const goals = goalsSetup({ api, els, editor, tree, keymap: { pushEscape: (fn) =>
 const split = panes({ root: $('panes'), editor, viewer, tree, api, getNotes: () => flatFiles, emptyState: els.emptyState });
 const shared = collabSetup({ api, collab, editor, tree, setStatus, pages });
 const wideAssistant = assistantView({ row: document.querySelector('.body-row'), assistant: els.panelRight,
-  editorColumn: document.querySelector('.center'), toggle: $('assistant-expand') });
+  editorColumn: document.querySelector('.center'), toggle: $('assistant-expand'),
+  onChange: (wide) => $('toggle-assistant')?.setAttribute('aria-pressed', String(wide)) });
+// The Hub's entry and the module strip's button open the same Assistant workspace (assistantWorkspace.js).
+const assistantEntries = { centreViews, wideAssistant, focus: () => els.prompt.focus() };
 
 // --- vault ---------------------------------------------------------------------------------
 
@@ -385,8 +389,9 @@ const startup = startApp({ api, keymap, showKeys, editor, layout, openVault, set
 const browser = browserView({ api, keymap });
 atlasSetup({ api, keymap, setStatus, tree });
 newsSetup({ api, keymap, setStatus });
-setupHub({ api, setStatus });
+setupHub({ api, setStatus, openAssistant: () => openAssistantWorkspace(assistantEntries) });
 const focusModuleStrip = setupModuleStrip();
+$('toggle-assistant')?.addEventListener('click', () => toggleAssistantWorkspace(assistantEntries));
 startup.then(() => centreViews.open('hub')).catch(error => setStatus(error.message));
 communitySetup({ api, collab, pages, setStatus });
 window.addEventListener('integra:status', (e) => setStatus(e.detail));

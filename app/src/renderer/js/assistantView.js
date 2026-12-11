@@ -103,6 +103,8 @@ export function assistantView({ row, assistant, editorColumn, toggle, onChange }
 
   return {
     toggle: () => set(!target),
+    // Shell entries (the Hub, the module strip) mean open, not flip: a workspace already wide stays wide.
+    open: () => set(true),
     get wide() { return wide; },
   };
 }
