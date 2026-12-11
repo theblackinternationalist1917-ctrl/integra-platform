@@ -28,6 +28,30 @@ For this experiment, the storage interface consists of `create(path, text)` and 
 
 ## Reproduce the peer integration
 
+### Fleet inference preview
+
+The requester queue in `src/fleet/queue.js` persists the assigned worker, prompt,
+and first accepted result in local SQLite. Callers authenticate the result before
+completion. The worker adapter calls an operator-selected chat completions URL.
+The ordinary test suite exercises the HTTP contract with a deterministic fixture.
+
+For a live-model smoke, run Ollama with an installed chat model, then run:
+
+```powershell
+$env:INTEGRA_CHECKOUT = (Resolve-Path '../Integra Rebuild').Path
+$env:FLEET_MODEL = 'gemma3:1b'
+npm run test:fleet:peer
+```
+
+This opt-in test uses two temporary admitted vault peers on the same machine and a
+synthetic math prompt. It disconnects the requester during inference, reconnects,
+checks the worker signature against the durable assignment, and stores the reply.
+`FLEET_ENDPOINT` optionally selects a full chat completions URL. The fixture
+uses shared vault files visible to admitted members. Public worker discovery,
+per-recipient encryption, token budgets, and multi-device delivery are future work.
+
+### Module record relay
+
 On Windows PowerShell with the original Integra source and its Node dependencies installed, set the path and run:
 
 ```powershell

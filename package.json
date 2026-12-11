@@ -7,7 +7,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test \"test/*.test.js\"",
+    "test": "node --test \"test/*.test.js\" integration/fleet.test.js",
+    "test:fleet:peer": "node --test integration/fleet-peer.test.js",
     "demo": "node demo.js",
     "test:integra": "node --test integration/integra.test.js"
   }
