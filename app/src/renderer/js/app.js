@@ -60,7 +60,7 @@ const els = {
   toolbarHost: $('toolbar-host'),
 };
 document.body.dataset.platform = api.platform;
-const edition = desktopEdition(api.edition);
+const edition = desktopEdition(api.desktopModules);
 hideUnavailableModules(edition);
 const { networkSetup, goalsSetup, browserView, atlasSetup, newsSetup, communitySetup } = await loadDesktopModules(edition);
 const setStatus = statusLine(els.saveState);

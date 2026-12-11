@@ -10,6 +10,7 @@ const path = require('node:path');
 const { setTimeout: pause } = require('node:timers/promises');
 
 const root = path.resolve(__dirname, '..');
+const artifacts = process.env.INTEGRA_EDITION_ARTIFACTS;
 const productivityButtons = ['Notes', 'Plans', 'Curriculum'];
 const suiteScripts = ['communitySetup.js', 'goalsSetup.js', 'networkSetup.js'];
 
@@ -24,6 +25,20 @@ async function until(check, description) {
 }
 
 async function smoke(edition) {
+  const productivity = edition !== 'community';
+  const community = edition !== 'productivity';
+  const expectedScripts = [
+    ...(community ? ['communitySetup.js', 'networkSetup.js'] : []),
+    ...(productivity ? ['goalsSetup.js'] : []),
+  ].sort();
+  const appRoot = artifacts ? path.resolve(artifacts, edition) : root;
+  if (artifacts) {
+    for (const script of suiteScripts) {
+      const filename = path.join(appRoot, 'src', 'renderer', 'js', script);
+      if (expectedScripts.includes(script)) assert.ok((await fs.stat(filename)).isFile(), `${filename} is an entry file`);
+      else await assert.rejects(fs.lstat(filename), { code: 'ENOENT' }, `${filename} is excluded from the artifact`);
+    }
+  }
   const scratch = await fs.mkdtemp(path.join(os.tmpdir(), `integra-${edition}-smoke-`));
   let child, socket;
   const errors = [];
@@ -38,9 +53,9 @@ async function smoke(edition) {
     server.close();
     await once(server, 'close');
 
-    child = spawn(require('electron'), ['.', '--vault', vault, '--open=Welcome.md', `--edition=${edition}`,
+    child = spawn(require('electron'), ['.', '--vault', vault, '--open=Welcome.md', ...(artifacts ? [] : [`--edition=${edition}`]),
       `--user-data-dir=${path.join(scratch, 'profile')}`, `--remote-debugging-port=${port}`, '--use-mock-keychain'],
-      { cwd: root, stdio: ['ignore', 'ignore', 'pipe'] });
+      { cwd: appRoot, stdio: ['ignore', 'ignore', 'pipe'] });
     let launchError;
     child.on('error', error => { launchError = error; });
     child.stderr.on('data', bytes => {
@@ -93,16 +108,10 @@ async function smoke(edition) {
 
     const buttons = await evaluate(`[...document.querySelectorAll('.platform-hub button')]
       .filter(button => button.checkVisibility()).map(button => button.textContent)`);
-    const productivity = edition !== 'community';
-    const community = edition !== 'productivity';
     assert.deepEqual(buttons.filter(label => productivityButtons.includes(label)), productivity ? productivityButtons : [], `${edition} productivity entries`);
     assert.equal(buttons.includes('Explore networks'), community, `${edition} community entry`);
     assert.ok(buttons.includes('Browse Commons'), `${edition} Commons entry`);
 
-    const expectedScripts = [
-      ...(community ? ['communitySetup.js', 'networkSetup.js'] : []),
-      ...(productivity ? ['goalsSetup.js'] : []),
-    ].sort();
     assert.deepEqual(suiteScripts.filter(script => scripts.has(script)), expectedScripts, `${edition} loaded suite scripts`);
     await evaluate("document.querySelector('.platform-commons-browse').click()");
     await until(() => evaluate("document.querySelector('.platform-commons-catalog .net-commons')?.checkVisibility()"), `${edition} Commons catalog`);
@@ -115,7 +124,7 @@ async function smoke(edition) {
       await until(() => evaluate("document.querySelector('#editor-host')?.checkVisibility()"), `${edition} Notes workspace`);
     }
     assert.deepEqual(errors, [], `${edition} renderer errors`);
-    console.log(`${edition} edition Hub smoke passed`);
+    console.log(`${edition} edition ${artifacts ? 'artifact' : 'source'} Hub smoke passed`);
   } finally {
     socket?.close();
     if (child?.pid && child.exitCode === null && child.signalCode === null) {

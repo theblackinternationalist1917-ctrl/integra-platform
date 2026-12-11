@@ -42,6 +42,10 @@ const { assistantMediaDir } = require('./assistantMedia');
 const { registerPlugins } = require('./plugins/register');
 const { startHidden } = require('./desktopStartup');
 const { IntegraKernel, registerKernelBridge } = require('../kernel');
+const { desktopSelection } = require('./desktopEditions');
+const bundledEdition = require('../../package.json').integraEdition;
+const edition = bundledEdition || app.commandLine.getSwitchValue('edition') || 'full';
+const desktopModules = desktopSelection(edition);
 
 /*
  * Attachments are served over their own scheme rather than `file:`.
@@ -119,7 +123,7 @@ function createWindow() {
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      additionalArguments: ['--integra-edition=' + (app.commandLine.getSwitchValue('edition') || 'full')],
+      additionalArguments: ['--integra-modules=' + JSON.stringify(desktopModules)],
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,

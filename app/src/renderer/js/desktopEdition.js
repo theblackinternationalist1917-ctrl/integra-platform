@@ -1,24 +1,11 @@
-const selections = {
-  full: ['productivity', 'community', 'atlas', 'browser', 'news'],
-  productivity: ['productivity'],
-  community: ['community'],
-};
-
-export function desktopEdition(name) {
-  const modules = new Set(Object.hasOwn(selections, name) ? selections[name] : selections.full);
-  return { has: id => modules.has(id) };
+export function desktopEdition(selection) {
+  const modules = new Set(selection.map(module => module.id));
+  return { has: id => modules.has(id), entries: selection.flatMap(module => module.entries) };
 }
 
 export async function loadDesktopModules(edition) {
-  const modules = await Promise.all([
-    edition.has('productivity') && import('./goalsSetup.js'),
-    edition.has('community') && import('./networkSetup.js'),
-    edition.has('community') && import('./communitySetup.js'),
-    edition.has('atlas') && import('./atlasSetup.js'),
-    edition.has('browser') && import('./browserView.js'),
-    edition.has('news') && import('./newsSetup.js'),
-  ]);
-  return Object.assign({}, ...modules.filter(Boolean));
+  const modules = await Promise.all(edition.entries.map(file => import('./' + file)));
+  return Object.assign({}, ...modules);
 }
 
 export function hideUnavailableModules(edition) {

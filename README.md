@@ -12,9 +12,16 @@ The assistant needs its configured engine, as in the existing app.
 
 Use `npm run app -- --edition=productivity` or `npm run app -- --edition=community`
 to try the desktop startup selections. Each opens the shared Hub and Commons.
-These are development modes backed by the same desktop checkout. Packaging suites
-as separate downloadable artifacts and installing them through Commons are tracked
-in the platform specification.
+To stage an edition in a fresh directory, run
+`node app/scripts/stage-edition.js productivity .preview/productivity`
+(create `.preview` first). Substitute `community` or `full` to stage the other
+editions. Launch the staged application with the same version of Electron used
+by the desktop checkout, for example
+`node app/node_modules/electron/cli.js .preview/productivity`.
+Each stage records its default edition and contains
+only the selected suites' desktop entry points. The staged directories still
+share the underlying desktop services and runtime libraries. Downloadable
+installers and adding suites through Commons are tracked in the platform specification.
 
 Use Node.js 24 or later. The local demo and unit tests use Node's built-in SQLite and test runner. Run these commands from the checkout.
 
