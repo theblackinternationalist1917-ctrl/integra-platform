@@ -1,5 +1,6 @@
 import { centreViews } from './centreViews.js';
 import { hubCommons } from './hubCommons.js';
+import { installedModules } from './installedModules.js';
 
 export function setupHub({ api, edition, setStatus, openAssistant }) {
   const button = document.getElementById('toggle-hub');
@@ -37,7 +38,9 @@ export function setupHub({ api, edition, setStatus, openAssistant }) {
   networks.addEventListener('click', () => centreViews.open('networks'));
   section.append(heading, title, items);
   if (edition.has('community')) section.append(networks);
-  const commons = hubCommons({ section, kernelApi: api.kernel, setStatus });
+  const modules = installedModules(api.modules);
+  section.append(modules.node);
+  const commons = hubCommons({ section, kernelApi: api.kernel, setStatus, onBack: modules.refresh });
   document.querySelector('.center').append(section);
 
   const navigation = document.createElement('nav');
@@ -69,6 +72,7 @@ export function setupHub({ api, edition, setStatus, openAssistant }) {
     visible = false;
     generation++;
     commons.close();
+    modules.close();
     section.hidden = true;
     navigation.hidden = true;
     sidebar.classList.remove('showing-hub');
@@ -84,6 +88,7 @@ export function setupHub({ api, edition, setStatus, openAssistant }) {
       button.setAttribute('aria-pressed', 'true');
       commons.close();
       commons.refresh();
+      modules.refresh();
       refresh().catch(error => setStatus(error.message));
     },
     close, isOpen: () => visible,

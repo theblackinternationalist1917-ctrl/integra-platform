@@ -35,6 +35,14 @@ The demo stores its records in a private-to-this-checkout, Git-ignored database 
 
 ## Try a module
 
+In the desktop preview, a signed Commons package of kind `module` can carry one
+`module.json` manifest. Open the catalog from Home and choose **Install module**.
+The module appears under **Installed modules** on Home, where you can create a
+record in the current vault, reopen it by ID, or copy its Quick Note link.
+Disabling and re-enabling the module preserves those records. The preview verifies
+the package's signature and exact contents. Default catalog quorum and approval
+of releases remain separate work.
+
 For a contributor-supplied file, call `readModuleManifest(filename)` from
 `src/load-module.js`, then pass the result to `createRegistry(store, authorize).enable(manifest)`.
 The loader accepts a declarative JSON manifest up to 16 KiB. Keep the registry to

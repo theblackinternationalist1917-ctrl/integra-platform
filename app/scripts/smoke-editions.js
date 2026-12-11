@@ -106,6 +106,20 @@ async function smoke(edition) {
     await until(() => evaluate(`document.querySelector('.platform-hub')?.checkVisibility()
       && document.querySelector('.platform-commons-items')?.childElementCount > 0`), `${edition} Hub and Commons preview`);
 
+    if (edition === 'productivity' && !artifacts) {
+      const moduleId = 'smoke.bulletin';
+      const recordId = await exerciseModule(evaluate, moduleId);
+      await command('Page.reload');
+      await until(() => evaluate(`(() => {
+        const button = document.querySelector('[aria-label="Enable Smoke Bulletin"]');
+        if (!button?.checkVisibility()) return false;
+        button.click();
+        return true;
+      })()`), 'disabled state after reload');
+      await until(() => evaluate("!!document.querySelector('[aria-label=\"Disable Smoke Bulletin\"]')"), 're-enabled module');
+      assert.deepEqual(await evaluate(`window.integra.modules.read('${moduleId}', '${recordId}')`), { title: 'Fixture record' });
+    }
+
     const buttons = await evaluate(`[...document.querySelectorAll('.platform-hub button')]
       .filter(button => button.checkVisibility()).map(button => button.textContent)`);
     assert.deepEqual(buttons.filter(label => productivityButtons.includes(label)), productivity ? productivityButtons : [], `${edition} productivity entries`);
@@ -134,6 +148,36 @@ async function smoke(edition) {
     }
     await fs.rm(scratch, { recursive: true, force: true, maxRetries: 3 });
   }
+}
+
+async function exerciseModule(evaluate, id) {
+  const manifest = { format: 'integra.module.preview/1', id, name: 'Smoke Bulletin', record: { kind: 'request', fields: ['title'] } };
+  await evaluate(`window.integra.kernel.network.publish({
+    kind: 'module', title: 'Smoke Bulletin', files: {'module.json': ${JSON.stringify(JSON.stringify(manifest))}},
+    publishToCommons: true, mountInGraph: false
+  })`);
+  await evaluate("document.querySelector('.platform-commons-browse').click()");
+  const install = "[...document.querySelectorAll('.net-commons-actions button')].find(b => b.textContent === 'Install module')";
+  await until(() => evaluate(`!!(${install})`), 'signed module listing');
+  await evaluate(`(${install}).click()`);
+  await until(() => evaluate("window.integra.modules.list().then(list => list.length === 1)"), 'installed module');
+  await evaluate("document.querySelector('.platform-commons-catalog .net-page-head button').click()");
+  await until(() => evaluate("!!document.querySelector('[aria-label=\"Disable Smoke Bulletin\"]')"), 'installed module on Hub');
+  await evaluate("[...document.querySelectorAll('.platform-installed-modules button')].find(b => b.textContent === 'Smoke Bulletin').click()");
+  await evaluate(`(() => {
+    const form = document.querySelector('form[aria-label="Create record"]');
+    form.querySelector('textarea').value = 'Fixture record';
+    form.requestSubmit();
+  })()`);
+  const field = `document.querySelector('form[aria-label="Read record"] input').value`;
+  const recordId = await until(() => evaluate(field), 'created module record');
+  assert.deepEqual(await evaluate(`window.integra.modules.read('${id}', '${recordId}')`), { title: 'Fixture record' });
+  await evaluate("[...document.querySelectorAll('.platform-installed-modules button')].find(b => b.textContent === 'Back to installed modules').click()");
+  await until(() => evaluate("!!document.querySelector('[aria-label=\"Disable Smoke Bulletin\"]')"), 'module list');
+  await evaluate("document.querySelector('[aria-label=\"Disable Smoke Bulletin\"]').click()");
+  await until(() => evaluate("!!document.querySelector('[aria-label=\"Enable Smoke Bulletin\"]')"), 'disabled module');
+  assert.equal(await evaluate(`window.integra.modules.read('${id}', '${recordId}').then(() => false, () => true)`), true);
+  return recordId;
 }
 
 (async () => {

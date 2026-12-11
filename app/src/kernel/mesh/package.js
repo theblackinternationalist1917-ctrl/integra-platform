@@ -12,7 +12,7 @@ const { hashObject, signEnvelope, verifyEnvelope } = require('./crypto');
 
 const PACKAGE_KINDS = Object.freeze([
   'plan', 'atlas', 'news_set', 'curriculum', 'drop', 'browser_clip',
-  'widget', 'skill', 'lora', 'trace_pack', 'cell_snapshot',
+  'widget', 'skill', 'lora', 'trace_pack', 'cell_snapshot', 'module',
 ]);
 
 const REL_PATH = /^(?!\/)(?!.*\.\.)[A-Za-z0-9._/@ -]{1,240}$/;
