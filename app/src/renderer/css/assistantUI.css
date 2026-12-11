@@ -1,0 +1,277 @@
+/*
+ * Visual responses (OpenUI blocks) and the empty conversation.
+ *
+ * The rules here are the app's own furniture at reading scale: hairlines, a rule at the left of a
+ * figure, micro-labels in the accent's family, the serif for anything that names a thing. A card
+ * exists once — a response that nests a card in a card is a box drawn around a box, and it was the
+ * thing that made this look like a chat product pasted into an editorial app. Nothing here is a
+ * filled chip, a pill, or a coloured surface: the mark of emphasis is a rule, not a bubble.
+ */
+.assistant-ui {
+  container-type: inline-size;
+  white-space: normal;
+  margin: 18px 0 6px;
+  min-width: 0;
+}
+.assistant-ui button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* --- blocks ---------------------------------------------------------------- */
+.aui-stack { display: grid; gap: 14px; padding: 0; min-width: 0; }
+.aui-columns { display: grid; gap: 16px; min-width: 0; }
+.aui-card {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  min-width: 0;
+  background: color-mix(in oklab, var(--sand) 3%, transparent);
+}
+.aui-card > * + * { margin-top: 10px; }
+.aui-card h3, .aui-barchart h4 {
+  font-family: var(--font-prose);
+  font-size: 1.02em;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+  margin: 0 0 4px;
+  color: var(--heading);
+}
+.aui-card p { margin: 0 0 10px; }
+.aui-text { line-height: 1.65; white-space: pre-wrap; overflow-wrap: break-word; }
+/* A figure: the rule is the frame, as in the app's own side panels. */
+.aui-label {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.aui-muted { display: block; color: var(--muted); font-size: var(--size-xs); }
+.aui-desc { margin: 0 0 10px; color: var(--muted); font-size: var(--size-xs); line-height: 1.6; }
+.aui-detail { display: block; color: var(--muted); font-size: var(--size-xs); line-height: 1.5; }
+.aui-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 0 2px 12px;
+  border-left: 1px solid var(--border);
+  min-width: 0;
+}
+.aui-value {
+  color: var(--heading);
+  font-family: var(--font-prose);
+  font-size: 1.65em;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
+}
+
+/* --- tables: ruled, never boxed -------------------------------------------- */
+.aui-table { max-width: 100%; overflow-x: auto; }
+.aui-table table {
+  display: table;
+  margin: 0;
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--size-sm);
+  line-height: 1.5;
+}
+.aui-table :is(th, td) {
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  padding: 7px 18px 7px 0;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+.aui-table th {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom-color: var(--border);
+  padding-bottom: 6px;
+}
+.aui-table td:last-child, .aui-table th:last-child { padding-right: 0; }
+.aui-table tr:last-child td { border-bottom: 0; }
+
+/* Below the width a four-column table can hold, a table is not a table: the header row is gone and
+   each row becomes a ruled block of label/value pairs. Better a column of readable facts than a
+   grid that splits "Reminders" across two lines. */
+@container (max-width: 420px) {
+  .aui-table table, .aui-table thead, .aui-table tbody, .aui-table tr, .aui-table th, .aui-table td { display: block; }
+  .aui-table thead { display: none; }
+  .aui-table tr { padding: 8px 0; border-bottom: 1px solid var(--divider); }
+  .aui-table tr:last-child { border-bottom: 0; }
+  .aui-table td { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px; border: 0; padding: 2px 0; }
+  .aui-table td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    line-height: 1.75;
+  }
+  .aui-table tr td:first-child { color: var(--heading); }
+}
+
+/* --- bar chart ------------------------------------------------------------- */
+.aui-barchart { padding: 0; min-width: 0; }
+.aui-bar-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-top: 10px; font-size: var(--size-xs); color: var(--text); }
+.aui-bar-row strong { color: var(--heading); font-weight: 600; font-variant-numeric: tabular-nums; }
+.aui-bar-track { grid-column: 1 / -1; height: 4px; background: var(--divider); border-radius: 2px; overflow: hidden; }
+.aui-bar { height: 100%; border-radius: inherit; background: var(--accent-deep); transform-origin: left center; animation: bar-grow 620ms var(--ease-settle) both; }
+@keyframes bar-grow { from { transform: scaleX(0); } }
+
+/* --- a suggested next turn: a line of type, not a button-shaped box --------- */
+.aui-followup button {
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--size-sm);
+  color: var(--heading);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 7px 0;
+  text-align: left;
+  width: 100%;
+  transition: color var(--dur-med) ease;
+}
+.aui-followup button::after { content: ' →'; color: var(--faint); transition: color var(--dur-med) ease, transform var(--dur-enter) var(--ease-settle); display: inline-block; }
+.aui-followup button:hover::after { color: var(--accent-deep); transform: translateX(3px); }
+.aui-fallback { padding: 10px 0; color: var(--muted); font-size: var(--size-xs); }
+.aui-fallback summary { cursor: pointer; }
+.aui-fallback pre { overflow: auto; max-height: 260px; white-space: pre-wrap; }
+
+/* Entrances: each block settles into place rather than appearing. */
+.assistant-ui > .aui-stack > *, .assistant-ui > .aui-card { animation: aui-in var(--dur-enter) var(--ease-settle) both; }
+.assistant-ui > .aui-stack > :nth-child(2) { animation-delay: 40ms; }
+.assistant-ui > .aui-stack > :nth-child(3) { animation-delay: 80ms; }
+.assistant-ui > .aui-stack > :nth-child(4) { animation-delay: 120ms; }
+@keyframes aui-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@container (min-width: 520px) {
+  .aui-stack:has(> .aui-metric) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+  .aui-stack:has(> .aui-metric) > :not(.aui-metric) { grid-column: 1 / -1; }
+}
+@container (min-width: 660px) {
+  .aui-columns:not(:has(.aui-diagram)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 1100px) { .aui-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* --- the empty conversation ------------------------------------------------- */
+/* The width a start has to work in is the welcome's, so the welcome is the container the starts
+   query: the plan's axis lies down when there is room and stands up in the side panel. */
+.assistant-welcome { padding: 34px 20px 24px; max-width: 560px; margin: auto; container-type: inline-size; }
+.panel-scroll:has(.chat:not(:empty)) > .assistant-welcome { display: none; }
+/* The note page's ornament, centred: hairline, dot, hollow diamond, dot, hairline. */
+.assistant-welcome-mark { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--sand); opacity: 0.7; }
+.assistant-welcome-mark::before, .assistant-welcome-mark::after { content: ''; width: 34px; height: 1px; background: currentColor; opacity: 0.4; }
+.assistant-welcome-mark b { width: 2px; height: 2px; border-radius: 50%; background: currentColor; opacity: 0.6; }
+.assistant-welcome-mark i { width: 5px; height: 5px; border: 1px solid currentColor; transform: rotate(45deg); }
+.assistant-welcome > h2 {
+  font-family: var(--font-prose);
+  font-size: clamp(18px, 1em + 0.35vw, 23px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--heading);
+  text-align: center;
+  margin: 16px 0 6px;
+  text-wrap: balance;
+}
+.assistant-welcome > p { font-size: var(--size-sm); color: var(--muted); line-height: 1.65; margin: 0 auto 26px; max-width: 38ch; text-align: center; text-wrap: balance; }
+/* One ruled band in equal thirds: three peers, centred under the title. */
+.assistant-suggestions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--divider); }
+.assistant-suggestions button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 14px 6px 13px;
+  transition: color var(--dur-med) ease;
+}
+.assistant-suggestions button + button::before {
+  content: ''; position: absolute; left: 0; top: 30%; bottom: 30%; width: 1px; background: var(--divider);
+}
+.assistant-suggestions button:hover { color: var(--heading); }
+.assistant-suggestions button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.assistant-suggestions strong { font-size: var(--size-sm); font-weight: 500; letter-spacing: 0.02em; }
+/* The welcome's diamond, small, filling in the accent for the start under the pointer. */
+.assistant-suggestion-go {
+  width: 5px; height: 5px;
+  border: 1px solid var(--faint);
+  transform: rotate(45deg);
+  opacity: 0.6;
+  transition: background var(--dur-med) ease, border-color var(--dur-med) ease, opacity var(--dur-med) ease, transform var(--dur-enter) var(--ease-settle);
+}
+.assistant-suggestions button:hover .assistant-suggestion-go, .assistant-suggestions button:focus-visible .assistant-suggestion-go {
+  opacity: 1; background: var(--accent-deep); border-color: var(--accent-deep); transform: rotate(45deg) scale(1.15);
+}
+.assistant-suggestions button:disabled { opacity: 0.5; cursor: default; }
+/* Too narrow for thirds: the band stands up, still centred. */
+@container (max-width: 250px) {
+  .assistant-suggestions { grid-template-columns: 1fr; }
+  .assistant-suggestions button { flex-direction: row; justify-content: center; padding: 10px 6px; }
+  .assistant-suggestions button + button::before { inset: 0 30% auto; width: auto; height: 1px; top: 0; }
+}
+
+/* The welcome arrives as one quiet movement, its rows a beat apart. */
+.assistant-welcome > * { animation: welcome-in var(--dur-enter) var(--ease-settle) both; }
+.assistant-welcome > :nth-child(2) { animation-delay: 50ms; }
+.assistant-welcome > :nth-child(3) { animation-delay: 90ms; }
+.assistant-welcome > :nth-child(4) { animation-delay: 130ms; }
+@keyframes welcome-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* Until it is wanted, the welcome is the ornament alone. Pointing at the ornament brings the
+   question, its line and the starts up the way they used to arrive, a beat apart; they stay
+   while the pointer is anywhere on the welcome (on the way to a start) or a start has the focus,
+   and go when it leaves (assistantWelcome.js). They keep their room, so the ornament never moves.
+   The padding widens the ornament's target; the margin takes it back out of the layout. */
+.assistant-welcome-mark { padding: 12px 0; margin-block: -12px; }
+.assistant-welcome > :is(h2, p, .assistant-suggestions) {
+  animation: none; opacity: 0; transform: translateY(8px); visibility: hidden;
+  transition: opacity 200ms ease, transform 200ms ease, visibility 0s linear 200ms;
+}
+:is(.assistant-welcome.is-revealed, .assistant-welcome:focus-within) > :is(h2, p, .assistant-suggestions) {
+  opacity: 1; transform: none; visibility: visible;
+  transition: opacity var(--dur-enter) var(--ease-settle) var(--rise-delay, 0s), transform var(--dur-enter) var(--ease-settle) var(--rise-delay, 0s), visibility 0s;
+}
+.assistant-welcome > p { --rise-delay: 40ms; }
+.assistant-welcome > .assistant-suggestions { --rise-delay: 80ms; }
+
+.body-row.is-assistant-wide .assistant-welcome { padding: clamp(36px, 13vh, 150px) 32px 32px; }
+.assistant-welcome:has(.assistant-start) { padding-top: 20px; max-width: 640px; }
+.body-row.is-assistant-wide .assistant-welcome > h2 { font-size: clamp(22px, 1.7vw, 28px); }
+.body-row.is-assistant-wide .assistant-suggestions { max-width: 440px; margin-inline: auto; }
+.body-row.is-assistant-wide .chat:empty { padding: 0; }
+.msg:has(.assistant-ui) { width: 100%; max-width: 100%; min-width: 0; }
+.body-row.is-assistant-wide .chat:has(.assistant-ui) { max-width: 1240px; }
+.msg:has(.assistant-ui) > .md { max-width: 780px; }
+
+/* --- the relationship diagram ---------------------------------------------- */
+.aui-diagram { margin: 0; min-width: 0; overflow-x: auto; }
+.aui-diagram figcaption { color: var(--heading); font-family: var(--font-prose); font-size: 1.02em; font-weight: 600; margin-bottom: 10px; }
+.aui-diagram svg { display: block; width: 100%; height: auto; }
+.aui-diagram rect { fill: var(--panel); stroke: var(--divider-strong); stroke-width: 1; }
+.aui-diagram text { fill: var(--text); font: 12px var(--font-ui); }
+.aui-diagram .aui-edge { fill: none; stroke: var(--accent-deep); stroke-width: 1.4; opacity: 0.9; }
+.aui-diagram marker path { fill: var(--accent-deep); }
+.aui-diagram .aui-edge-label { fill: var(--faint); font-size: 10px; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.aui-diagram details { font-size: var(--size-xs); color: var(--muted); margin-top: 10px; }
+.aui-diagram summary { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-ui *, .assistant-welcome * { animation: none !important; transition: none !important; }
+}

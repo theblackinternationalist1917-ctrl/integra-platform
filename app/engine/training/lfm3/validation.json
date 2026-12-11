@@ -1,0 +1,54 @@
+{
+  "train": {
+    "examples": 456,
+    "cases": 192,
+    "maximum_tokens": 2445,
+    "mean_tokens": 1745.3,
+    "supervised_tokens": 14241,
+    "families": {
+      "compound-edit": 72,
+      "unicode-edit": 72,
+      "recover-exact-edit": 72,
+      "grounded-lookup": 48,
+      "untrusted-note": 24,
+      "insufficient-evidence": 24,
+      "create-note": 48,
+      "grading": 96
+    }
+  },
+  "validation": {
+    "examples": 76,
+    "cases": 32,
+    "maximum_tokens": 2439,
+    "mean_tokens": 1747.8,
+    "supervised_tokens": 2381,
+    "families": {
+      "compound-edit": 12,
+      "unicode-edit": 12,
+      "recover-exact-edit": 12,
+      "grounded-lookup": 8,
+      "untrusted-note": 4,
+      "insufficient-evidence": 4,
+      "create-note": 8,
+      "grading": 16
+    }
+  },
+  "test": {
+    "examples": 114,
+    "cases": 48,
+    "maximum_tokens": 2437,
+    "mean_tokens": 1746.7,
+    "supervised_tokens": 3566,
+    "families": {
+      "compound-edit": 18,
+      "unicode-edit": 18,
+      "recover-exact-edit": 18,
+      "grounded-lookup": 12,
+      "untrusted-note": 6,
+      "insufficient-evidence": 6,
+      "create-note": 12,
+      "grading": 24
+    }
+  },
+  "truncation_negative_control": "passed"
+}

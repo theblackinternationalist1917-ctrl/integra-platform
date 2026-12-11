@@ -1,0 +1,9 @@
+{
+  "Index.md": "# Index\nSee [[Alpha]] and [[Meta]].\n",
+  "notes/Alpha.md": "The alphabet.\nSee [[Beta|the second one]].\n",
+  "meta/Meta.md": "Meta note.\n```\n[[Alpha]] in a code block is an example, not a link\n```\n",
+  "Twins/One/Same.md": "the first twin\n",
+  "Twins/Two/Same.md": "the second twin\n",
+  "Hub.md": "points at [[Same]] and [[Nowhere]]\n",
+  "Self.md": "I link to [[Self]]\n"
+}

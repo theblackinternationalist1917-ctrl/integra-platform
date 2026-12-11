@@ -1,0 +1,245 @@
+/*
+ * The three starts: what an empty conversation opens into.
+ *
+ * One surface at a time takes the welcome's place, and each one is shaped by its own gesture —
+ * so the three do not read as one form with three labels:
+ *
+ *   Summarize  a ladder. The length is drawn as rules before the answer exists.
+ *   Plan       a calendar. The deadline is a day, found on a month grid you can walk.
+ *   Review     a ledger. A double rule under its head, lenses checked off, a tally counting them.
+ *
+ * Everything here uses the app's furniture: hairlines, 10px micro-caps, the serif for nouns. The
+ * accent is a signal — a filled diamond, a tick, a focus ring — never a surface.
+ */
+
+.assistant-start { display: grid; align-content: start; min-width: 0; }
+
+/* --- the frame every start wears ------------------------------------------ */
+.start-back {
+  justify-self: start;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  margin: 0 0 10px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--faint);
+  cursor: pointer;
+  transition: color var(--dur-med) ease, transform var(--dur-enter) var(--ease-settle);
+}
+.start-back:hover { color: var(--heading); transform: translateX(-2px); }
+.start-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.start-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--divider);
+}
+.start-kicker {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.start-title {
+  margin: 10px 0 8px;
+  /* Focus lands here when a surface opens, to announce it; the heading is not a control, so the
+     ring a control would wear is the one thing it must not draw. */
+  outline: none;
+  font-family: var(--font-prose);
+  font-size: clamp(18px, 1.05em + 0.3vw, 24px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  color: var(--heading);
+  text-wrap: balance;
+}
+.start-hint {
+  margin: 0 0 16px;
+  font-size: var(--size-sm);
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 46ch;
+}
+
+/* One action per surface, and it is a box: it is what you act in. */
+.start-run {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--size-sm);
+  color: var(--heading);
+  cursor: pointer;
+  transition: border-color var(--dur-med) ease, color var(--dur-med) ease;
+}
+.start-run-go { color: var(--faint); transition: color var(--dur-med) ease, transform var(--dur-enter) var(--ease-settle); }
+.start-run:hover { border-color: var(--accent-edge); }
+.start-run:hover .start-run-go { color: var(--accent-deep); transform: translateX(3px); }
+.start-run:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.start-run[disabled] { opacity: 0.45; cursor: default; }
+.start-run[disabled] .start-run-go, .start-run[disabled]:hover .start-run-go { color: var(--faint); transform: none; }
+
+/* --- Summarize: the ladder of lengths ------------------------------------- */
+.digest-ladder { display: grid; margin: 0 0 14px; }
+.digest-option {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 10px;
+  gap: 11px;
+  align-items: center;
+  padding: 10px 2px;
+  border: 0;
+  border-top: 1px solid var(--divider);
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+.digest-option:last-child { border-bottom: 1px solid var(--divider); }
+.digest-option:hover { color: var(--heading); }
+.digest-option.is-on { color: var(--heading); }
+.digest-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The length, drawn: one rule, three, six. */
+.digest-glyph { display: grid; gap: 3px; align-content: center; height: 24px; }
+.digest-glyph i {
+  display: block;
+  height: 1px;
+  background: var(--divider-strong);
+  transform-origin: left center;
+  transition: background var(--dur-med) ease;
+}
+.digest-glyph i:last-child { width: 62%; }
+.digest-option.is-on .digest-glyph i { background: var(--sand); animation: glyph-draw 380ms var(--ease-settle) both; }
+.digest-option.is-on .digest-glyph i:nth-child(2) { animation-delay: 40ms; }
+.digest-option.is-on .digest-glyph i:nth-child(3) { animation-delay: 80ms; }
+.digest-option.is-on .digest-glyph i:nth-child(4) { animation-delay: 120ms; }
+.digest-option.is-on .digest-glyph i:nth-child(5) { animation-delay: 160ms; }
+.digest-option.is-on .digest-glyph i:nth-child(6) { animation-delay: 200ms; }
+@keyframes glyph-draw { from { transform: scaleX(0); } }
+
+.digest-words { display: grid; gap: 2px; min-width: 0; }
+.digest-name { font-size: var(--size-md); line-height: 1.35; }
+.digest-size { font-size: 10px; letter-spacing: 0.04em; color: var(--faint); font-variant-numeric: tabular-nums; }
+.digest-option.is-on .digest-size { color: var(--muted); }
+
+/* The welcome's ornament, at 8px, as a radio mark. */
+.digest-mark {
+  width: 8px;
+  height: 8px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--faint);
+  transform: rotate(45deg);
+  transition: border-color var(--dur-med) ease;
+}
+.digest-mark i { width: 4px; height: 4px; background: transparent; transition: background var(--dur-med) ease; }
+.digest-option.is-on .digest-mark { border-color: var(--accent-deep); }
+.digest-option.is-on .digest-mark i { background: var(--accent-deep); }
+
+.digest-quote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  background: none;
+  font: inherit;
+  font-size: var(--size-sm);
+  color: var(--muted);
+  cursor: pointer;
+}
+.digest-quote.is-on { color: var(--text); }
+.digest-quote:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.digest-quote-mark {
+  width: 7px;
+  height: 7px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--faint);
+  transform: rotate(45deg);
+}
+.digest-quote-mark i { width: 3px; height: 3px; background: transparent; }
+.digest-quote.is-on .digest-quote-mark { border-color: var(--accent-deep); }
+.digest-quote.is-on .digest-quote-mark i { background: var(--accent-deep); }
+
+/* --- Plan: white pills, and a calendar for the deadline -------------------- */
+.plan-form { display: grid; }
+/* The writing surfaces are the page's one sheet of white: white pills, black ink. The question sits
+   above the pill in the page's own voice, so the pill holds only what the person writes. */
+.assistant-start[data-start='plan'] {
+  --field-paper: #fff;
+  --field-ink: #0b0b0c;
+  --field-hint: #5f5f5f;
+  --field-wash: rgba(11, 11, 12, 0.07);
+  --field-line: rgba(11, 11, 12, 0.28);
+  --field-rule: rgba(11, 11, 12, 0.5);   /* the calendar's head rule: seen, not sensed */
+}
+.plan-fields, .plan-when { display: grid; min-width: 0; align-content: start; }
+.plan-field { display: grid; gap: 5px; margin: 0 0 8px; }
+.plan-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  /* The question is the label, the example is the placeholder: the label must not be the dimmer
+     of the two, or a first-time user reads the example as the instruction. */
+  color: var(--muted);
+  transition: color var(--dur-med) ease;
+}
+.plan-field:focus-within .plan-label { color: var(--text); }
+/* One answer's shape, and every answer is the same shape: a pill at rest that grows with what is
+   written in it. The radius is the resting half-height — an exact capsule on one line, a rounded
+   box on four, and never an arc reaching the first line (16/9 of padding against an 18px corner). */
+.plan-pill {
+  padding: 9px 16px;
+  border-radius: 18px;
+  background: var(--field-paper);
+  transition: box-shadow var(--dur-med) ease;
+}
+.plan-pill:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.plan-answer {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  font-family: var(--font-prose);
+  font-size: var(--size-lg);
+  line-height: 1.45;
+  color: var(--field-ink);
+  caret-color: var(--field-ink);
+  resize: none;
+  overflow: hidden;                  /* it is always as tall as its own text */
+}
+.plan-answer:focus { outline: none; }
+.plan-answer::placeholder { color: var(--field-hint); opacity: 1; }
+
+.plan-kicker { margin: 2px 0 6px; }
+
+/* Wide enough for a column, the deadline sits beside the fields instead of under them: the surface
+   then reads as a sheet you fill on the left and date on the right, and the button stays in view. */
+@container (min-width: 540px) {
+  .plan-form { grid-template-columns: minmax(0, 1fr) auto; column-gap: 30px; align-items: start; }
+  .plan-form .plan-when { width: 300px; }
+  .plan-form > .start-run { grid-column: 1 / -1; }
+  .plan-kicker { margin-top: 0; }
+}

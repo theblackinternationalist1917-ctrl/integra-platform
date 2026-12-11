@@ -1,0 +1,29 @@
+/* Note-wide prose layout. Literal code retains its alignment and whitespace. */
+:root[data-text-size='small'] { --text-scale: 0.85; }
+:root[data-text-size='large'] { --text-scale: 1.2; }
+.cm-editor .cm-content { font-size: calc(var(--size-editor) * var(--zoom) * var(--text-scale, 1)); }
+:root[data-text-align='center'] .cm-editor .cm-content { text-align: center; }
+:root[data-text-align='right'] .cm-editor .cm-content { text-align: right; }
+:root[data-text-wrap='balance'] .cm-editor .cm-line:not(.code-block) { text-wrap: balance; }
+:root[data-text-wrap='pretty'] .cm-editor .cm-line:not(.code-block) { text-wrap: pretty; }
+:root[data-text-wrap='one'] .cm-editor .cm-content { white-space: pre; overflow-wrap: normal; }
+.cm-editor .code-block,
+.cm-editor .cm-code-label { text-align: left; }
+
+.editor-head .save-state {
+  min-width: 0;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Title preferences stay independent of the prose. */
+:root[data-title-align='left'] .cm-editor :is(.inline-title, .cm-note-title) { text-align: left; }
+:root[data-title-wrap='fill'] .cm-editor :is(.inline-title, .cm-note-title) { text-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .toolbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); }
+  .tb-groups { overflow-x: auto; min-width: 0; }
+  .tb-groups > * { flex-shrink: 0; }
+}

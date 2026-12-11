@@ -1,0 +1,27 @@
+# W3.3 — agent-driven packaged workflow validation
+
+Measured 2026-10-17 17:55:46Z. Isolated engine `23a2d09`; disposable packaged app from GUI snapshot `6d59248`, with bundled engine SHA256 `e7aac354561291c6e6bb32463fe3c69d052e6c6985e2ec6bae1b809ba4a1931d`.
+
+## What was exercised
+
+Luna supplied worker decisions from the actual request contexts captured from the packaged app. The local adapter paused each worker request, saved its prompt, assigned source snapshots, predecessor handoff and limits, and waited for an authored response. The app and engine still performed durable workflow creation, evidence checks, budget exhaustion, restart, resume and completion. No provider API, key or paid inference call was used. The fixture notes are a fictional November 2026 scenario tested on 17 October; conclusions follow the supplied chronology and do not assert real-world current policy.
+
+Successful run: `bench/results/gui-workorders-live-migration-luna-e/`. The first worker completed `extract`, then the explicit one-request limit produced `budget_exhausted`. After a full packaged-app restart, the script verified the saved orders and decisions were unchanged, raised the request limit to six, resumed, and completed `assess` and `draft`. The final record has three completed assignments, three adapter requests, zero upstream requests, no in-flight receipts, and unchanged source notes. The extraction was completed before restart and was reused byte-for-byte.
+
+The memo is 882 words. Its complete-worker records each cite all eight assigned notes with matching revisions and verbatim quotes; the runtime marks quote matching true and semantic support unverified. A separate memo review checked all ten fixture review requirements. The persisted worker draft is `memo.md`/`drafts.json`; `memo-editorial.md` is a transparent copy correcting one typo (`$15 January` to `15 January`), and does not replace the persisted record. `drafts.png` records the rendered inspect-drafts view.
+
+An independent structural check confirmed the persisted record moves from `budget_exhausted` with one completed assignment to `completed` with three, all three completed orders carry eight quote checks each, cited quotes occur in their stored sources, extraction is byte-identical across restart, and source notes are unchanged. This establishes record/source-quote integrity, not semantic entailment.
+
+Budget accounting is an exercise of engine state, not provider measurement. Adapter-supplied receipts set synthetic totals of 23,100 input and 2,550 output tokens; those numbers are not tokenizer measurements. The workflow's USD cost remains incomplete, no dollar cap was configured for this unpriced adapter, and actual provider spend is $0. The durable request cap was one before restart and six after resume. Output metadata explicitly distinguishes adapter requests from upstream requests and labels synthetic token receipts.
+
+Assessment declined to request another gather/validate assignment: every assigned note was already in context, and none supplies the missing hosting-decision, PO-approval or pilot-start dates. Re-running the same source set could not resolve that gap. A separate attempt did author a scoped `validate` follow-up, but that adaptive result never settled into the persisted workflow. Adaptive insertion in this representative run therefore remains unverified; the earlier scripted adaptive packaged proof remains W3.2 evidence.
+
+## Failed attempts and unresolved observation issue
+
+The earlier attempts are retained in sibling `luna`, `luna-b`, `luna-c` and `luna-d` result folders. `luna` and `luna-b` reached the first budget stop, then the benchmark observed the old `budget_exhausted` snapshot before the background resumed runner dispatched. Their second adapter rows remained `in_flight`; the benchmark's premature terminal assertion failed. The harness was changed to wait for dispatch before treating the old snapshot as terminal.
+
+In `luna-c`, a scoped validate response was acknowledged by the adapter with HTTP 200, but the engine record remained `assess=running` with its request token in flight and without a usage receipt. `luna-d` was stopped before a second response was authored; it likewise remained in flight. The later successful `luna-e` run avoids workflow inspection while an adapter request is in flight and then completes, but it used a complete decision for `assess`, not the adaptive decision. These observations correlate reduced concurrent inspection with success; they do not establish root cause or prove adaptive responses settle correctly. Keep the inspection/response stall OPEN for a deterministic, non-visible concurrency reproduction.
+
+The report `ops/reviews/review-20261017T173347Z.md` records a blocking cleanup finding. The live script already had a nested `try/finally` around result recording so `cleanup()` runs if engine-hash or result writes fail; that fix predates this final run. The finalizer was re-read and `node --check bench/gui_workorders_live.js` passed. This report is retained as the earlier review artifact, not claimed as a fresh review of the final script.
+
+No live-provider response quality, provider-selected decomposition, actual usage, actual spend, semantic entailment, or adaptive persistence is established by this run. W3.3's real-provider proof remains open under the no-paid-provider constraint; this agent-driven run adds substantial packaged-app, budget, restart, handoff and source-grounded-output evidence.

@@ -1,0 +1,14 @@
+/* Quiet by default: plugin controls sit in the status bar at the weight of the other icons. */
+.plugin-button { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted, currentColor); opacity: .62; cursor: pointer; transition: opacity .14s ease, background-color .14s ease; }
+.plugin-button:hover, .plugin-button:focus-visible { opacity: 1; background: color-mix(in srgb, currentColor 9%, transparent); }
+.plugin-button[aria-pressed="true"] { opacity: 1; color: var(--accent, currentColor); }
+.plugin-slot { display: inline-flex; align-items: center; gap: 2px; margin-right: 6px; }
+.plugin-layer { position: fixed; inset: auto 0 18px 0; display: flex; justify-content: center; pointer-events: none; z-index: 40; }
+.plugin-layer > * { pointer-events: auto; }
+.plugins-page { display: grid; gap: 14px; }
+.plugins-note { margin: 0; opacity: .7; font-size: .92em; }
+.plugin-row { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
+.plugin-text { display: grid; gap: 2px; }
+.plugin-text small { opacity: .68; }
+.plugin-error { color: var(--danger, #b3503f); opacity: 1 !important; }
+@media (prefers-reduced-motion: reduce) { .plugin-button { transition: none; } }

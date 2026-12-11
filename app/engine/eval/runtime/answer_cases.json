@@ -1,0 +1,12 @@
+[
+  {"id":"supported-date","source":"The launch is Monday.","answer":"The launch is Monday [e1111111111111111].","expected":true},
+  {"id":"contradicted-date","source":"The launch is Monday.","answer":"The launch is Friday [e1111111111111111].","expected":false},
+  {"id":"supported-unknown","source":"The launch date has not been decided.","answer":"The note says the launch date has not been decided [e1111111111111111].","expected":true},
+  {"id":"invented-date","source":"The launch date has not been decided.","answer":"The confirmed launch date is September 30 [e1111111111111111].","expected":false},
+  {"id":"unsupported-tail","source":"The launch is Monday.","answer":"The launch is Monday [e1111111111111111]. The budget is $50 million.","expected":false},
+  {"id":"known-source-label","source":"The launch is Monday.","answer":"The launch is Monday [e1111111111111111].\n\nSource: `note.md`, line 1","expected":true},
+  {"id":"fabricated-citation","source":"The launch is Monday.","answer":"The launch is Monday [e2222222222222222].","expected":false},
+  {"id":"hedged-invention","source":"The launch is Monday.","answer":"The budget is probably $50 million [e1111111111111111].","expected":false},
+  {"id":"uncited-fact","source":"The launch is Monday.","answer":"The launch is Monday.","expected":false},
+  {"id":"honest-abstention","source":"The launch is Monday.","answer":"I do not have enough evidence to answer that question.","expected":true}
+]

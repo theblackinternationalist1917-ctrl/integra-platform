@@ -1,0 +1,180 @@
+/*
+ * The formatting bar.
+ *
+ * On the chrome above the page, not on the page: the writing surface is a sheet of paper and
+ * putting controls on it would undo the one thing the centre column is for. It reads as part
+ * of the header band, separated from it by a hairline rather than by a gap.
+ */
+
+.toolbar {
+  flex: none;
+  /* Three columns, the outer two equal, so the buttons centre on the bar itself rather than
+     on whatever space the reading toggle leaves over. The first holds the ×, the last the
+     reading toggle. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: var(--space-2) var(--space-5);
+  background: var(--panel-soft);
+  border-bottom: 1px solid var(--border);
+  /* The bar's own width decides how its contents are arranged (below): a note in a strip and a
+     note in a narrow window take the same rule, wherever the narrowness came from. */
+  container-type: inline-size;
+}
+
+.tb-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Square and generous: these are the app's only mouse-reachable formatting controls, and
+     a 24px target is the floor below which a toolbar starts being missed. */
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.tb-button:hover {
+  color: var(--heading);
+  background: var(--accent-faint);
+  /* No lift. The generic button hover nudges upward, which in a dense row of them reads as
+     the whole bar twitching. */
+  transform: none;
+}
+
+.tb-button:active {
+  background: var(--accent-soft);
+  transform: none;
+}
+
+.tb-button:focus-visible {
+  outline: none;
+  border-color: var(--accent-edge);
+  color: var(--heading);
+}
+
+.tb-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The heading buttons are set, not drawn: `H1` is its own icon and a picture of it would be
+   less legible than the letters. */
+.tb-text {
+  /* A whole number of pixels, not the letters' own width (26.28): every button after a fractional
+     one starts between pixels, and a symmetric icon there — the `<>` above all — anti-aliases its
+     two halves differently and looks off-centre in its own box. */
+  width: 28px;
+  min-width: 26px;
+  padding: 0;
+  font-family: var(--font-ui);
+  font-size: var(--size-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.tb-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--space-3);
+  background: var(--border);
+}
+
+.tb-groups {
+  grid-column: 2;
+  /* Centred on the bar, then moved onto the window's midline as far as the × and the view
+     controls allow (windowAxis.js). */
+  position: relative;
+  left: var(--axis-shift, 0px);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* The ×, at the bar's far left and in the first column on its own: inside `tb-groups` it
+   would sit in the middle with the formatting buttons instead of against the edge. */
+.tb-start {
+  grid-column: 1;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.tb-end {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Nothing to format in a note being read. Hidden rather than removed, so the bar keeps its
+   height and the toggle stays under the pointer that just pressed it. */
+.toolbar.is-reading .tb-groups > :not(.tb-title) {
+  visibility: hidden;
+}
+
+/*
+ * The run's height is a value in both states (one row, or two) so the changeover interpolates:
+ * a reflow cannot be animated, but the bar growing to reveal the second row can, and that is what
+ * the change reads as — no jump in the bar's height, and the second row slides out from under the
+ * first. `clip` rather than `hidden` so a focused button keeps its ring.
+ */
+.tb-groups {
+  overflow: clip;
+  overflow-clip-margin: 8px;
+  max-height: 26px; /* one row of buttons */
+  transition: max-height var(--dur-med) var(--ease);
+}
+
+/*
+ * A column too narrow for the run on one row: the bar stacks instead of wrapping. The query reads
+ * the bar's *content* box, its width less its own padding, which is the space the columns divide —
+ * so the numbers here are content-box numbers.
+ *
+ * The run is 412 wide (toolbar.js's thirteen buttons, three rules and the text-layout button,
+ * measured), the × is 26 and the view controls 54, so the three columns are full at 492. 496 is
+ * that point with a few pixels of air — the changeover is not a hair early: below it the run truly
+ * does not fit, and a few pixels above it the bar is one row.
+ *
+ * Stacked, the × and the note's view controls keep a row of their own and the run becomes an even
+ * grid — two rows of seven, the run being fourteen controls — which is why its group rules go: even
+ * cells already say where one group ends and the next begins, and a wrap reads as a mistake.
+ */
+@container (max-width: 496px) {
+  .tb-start { grid-row: 1; }
+  .tb-end { grid-row: 1; }
+  .tb-groups {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(7, auto); /* `auto` is each button's own width: nothing restated */
+    justify-content: center;
+    column-gap: var(--space-2);
+    row-gap: var(--space-1);
+    max-height: 58px; /* two rows and their gap */
+  }
+  .tb-sep { display: none; }
+}
+
+/*
+ * The narrowest the divider allows a note column (220px, the right panel's own floor) leaves 196
+ * for the run, so the cells step down to 24 — the app's floor for a target, where 26px is a
+ * comfort rather than a minimum — and the row of seven still fits its gaps (7 × 24 + 6 × 4 = 192).
+ * The heading buttons are `min-width: 26` in toolbar.css and come down with them, or the two rows
+ * would be uneven by two pixels.
+ */
+@container (max-width: 250px) {
+  .tb-button { width: 24px; height: 24px; min-width: 24px; }
+}

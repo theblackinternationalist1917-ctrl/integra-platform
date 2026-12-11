@@ -1,0 +1,171 @@
+/*
+ * The composer's controls: the permissions picker and, in the side panel, its place above the
+ * prompt (assistantComposer.js moves them with the layout). The + menu and research mode chip are
+ * at the end.
+ */
+
+/* Permissions sit beside the draft, including inside the expanded prompt. */
+.assistant-controls { display: block; opacity: 1; }
+.assistant-controls > div { display: flex; align-items: center; gap: 4px; overflow: visible; }
+.assistant-controls select { display: none; }
+.mode-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  font-size: var(--size-xs);
+  color: var(--faint);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+.mode-trigger::after {
+  content: '';
+  display: block;
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.45;
+  transition: opacity var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+.mode-trigger:hover::after,
+.mode-trigger[aria-expanded='true']::after { opacity: 0.9; }
+.mode-trigger[aria-expanded='true']::after { background-color: currentColor; }
+.mode-trigger:hover { color: var(--heading); background: var(--accent-faint); transform: none; }
+.mode-trigger:active { transform: none; }
+.mode-trigger:focus-visible { outline: 1px solid var(--edge-strong); outline-offset: 1px; color: var(--heading); }
+/* A session that can write without asking says so in the one colour this app uses for it. */
+.assistant-controls[data-mode='full-access'] .mode-trigger,
+.assistant-controls[data-mode='vault-full'] .mode-trigger { color: var(--warning); }
+
+.mode-menu {
+  position: fixed;
+  z-index: 80;
+  display: grid;
+  min-width: 176px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel-soft);
+  box-shadow: var(--shadow-low);
+  animation: plus-in 120ms var(--ease) both;
+}
+.mode-menu[hidden] { display: none; }
+.mode-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  font-size: var(--size-sm);
+  color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.mode-menu-item:hover,
+.mode-menu-item:focus-visible { background: var(--accent-faint); color: var(--heading); transform: none; outline: none; }
+.mode-menu-item.is-selected { color: var(--heading); }
+.mode-menu-item.is-warn:hover,
+.mode-menu-item.is-warn.is-selected { color: var(--warning); }
+.mode-menu-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  flex: none;
+}
+.mode-menu-item.is-selected .mode-menu-dot { opacity: 0.9; }
+
+/* The side panel: the picker alone, above the prompt. It is a state and an entry point, not a
+   row of options — the menu keeps the alternatives together. */
+.composer-mode { display: flex; align-items: center; justify-content: center; padding: 0 2px 6px; }
+.composer-mode:empty { display: none; }
+.body-row.is-assistant-wide .composer-mode { display: none; }
+
+/* --- the + menu (assistantAttach.js): attach, or research ------------------ */
+/* Compact and right above the +: an icon and a word per line, a mode as a switch on its line. */
+.plus-menu {
+  position: fixed; z-index: 60; display: grid; min-width: 200px; padding: 4px;
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--panel-soft);
+  box-shadow: var(--shadow-low); animation: plus-in 140ms var(--ease) both;
+}
+@keyframes plus-in { from { opacity: 0; transform: translateY(4px); } }
+.plus-menu[hidden] { display: none; }
+.plus-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 8px; border: 0; border-radius: var(--radius-sm); background: none;
+  font: inherit; font-size: var(--size-sm); color: var(--text); text-align: left; cursor: pointer;
+}
+.plus-item .g-icon { flex: none; width: 14px; height: 14px; color: var(--muted); }
+.plus-item-name { flex: 1; }
+.plus-item:hover, .plus-item:focus-visible { background: var(--accent-faint); color: var(--heading); outline: none; }
+.plus-item:hover .g-icon, .plus-item:focus-visible .g-icon { color: var(--heading); }
+.plus-item input.switch { flex: none; pointer-events: none; }
+.attach-button.is-on { color: var(--heading); background: var(--accent-faint); }
+
+/* A mode that is on: a pill beside the +, in the composer's own bar. */
+.mode-pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 4px 0 9px;
+  border: 1px solid var(--accent-edge); border-radius: var(--radius-pill);
+  font-size: var(--size-sm); color: var(--heading); white-space: nowrap;
+  animation: gw-in 200ms var(--ease);
+}
+.mode-pill[hidden] { display: none; }
+.mode-pill > .g-icon { width: 13px; height: 13px; color: var(--sand); }
+.mode-pill-x {
+  display: grid; place-items: center; width: 18px; height: 18px; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: var(--faint); cursor: pointer;
+}
+.mode-pill-x .g-icon { width: 10px; height: 10px; }
+.mode-pill-x:hover { color: var(--heading); background: var(--accent-faint); }
+/* The side panel: the pill sits just above the prompt. */
+.composer > .mode-pill { margin: 0 0 7px; }
+
+/* --- an unfinished task (assistantResume.js): one quiet line ------------ */
+.resume-line {
+  display: flex; align-items: baseline; gap: 12px; min-width: 0;
+  padding: 0 4px 8px; font-size: var(--size-xs); color: var(--muted);
+}
+.resume-line:not([hidden]) { container-type: inline-size; }
+.resume-line[hidden] { display: none; }
+.resume-kicker { flex: none; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--warning); }
+.resume-what { flex: 1 1 60px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.resume-act { flex: none; padding: 0; border: 0; background: none; font: inherit; color: var(--heading); cursor: pointer; }
+.resume-act.is-quiet { color: var(--faint); }
+.resume-act:hover { text-decoration: underline; text-underline-offset: 3px; }
+.resume-act[data-armed] { color: var(--error); }
+
+/* --- standing instructions (assistantRules.js) ----------------------------- */
+.rule-chip {
+  align-self: flex-end; display: inline-flex; align-items: center; gap: 7px;
+  margin: -4px 2px 2px; padding: 2px 4px; border: 0; background: none;
+  font: inherit; font-size: var(--size-xs); color: var(--faint); cursor: pointer;
+}
+.rule-chip-mark { width: 5px; height: 5px; border: 1px solid var(--sand); transform: rotate(45deg); }
+.rule-chip-edit { color: var(--muted); }
+.rule-chip:hover .rule-chip-edit { color: var(--heading); text-decoration: underline; text-underline-offset: 3px; }
+.rule-chip[data-forgotten] { text-decoration: line-through; opacity: 0.6; }
+/* Settings → AI reads this, in its "Current conversation" section. */
+.rules-empty { margin: 0; color: var(--muted); line-height: 1.6; }
+
+/* Narrow: the line drops its label before it drops what the work was. */
+@container (max-width: 320px) { .resume-kicker { display: none; } .resume-line > * { gap: 8px; } }
+
+.change-set { border-left: 2px solid var(--sand); padding: 12px; margin-block: 12px; }
+.change-set > strong { color: var(--heading); }
+.change-set > p, .change-set > ul { font-size: var(--size-xs); color: var(--muted); line-height: 1.6; }
+.change-set > ul { padding-left: 18px; }
+.change-set-cards > .msg { margin: 12px 0 0; border-top: 1px solid var(--divider); padding-top: 10px; }

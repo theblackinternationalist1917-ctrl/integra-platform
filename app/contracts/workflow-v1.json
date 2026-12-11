@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "capabilities": {
+    "version": 1,
+    "completion": "causal-declarations-v1",
+    "privacy": "viewer-projections-v1",
+    "transport": "workflow-events-v1",
+    "migration": "staged-generations-v1"
+  },
+  "plan": {
+    "schema": 1,
+    "id": "workflow_fixture",
+    "vault": "fixture_vault",
+    "group": null,
+    "parentGroup": null,
+    "type": "goal",
+    "revision": 0,
+    "title": "Shared research",
+    "items": [
+      { "id": "report", "title": "Finish the report", "detail": "", "parent": null, "dependencies": [], "contribution": "group", "policy": "any", "materials": [] }
+    ],
+    "requirements": [],
+    "mode": null,
+    "objectives": [],
+    "overview": { "kind": "inline", "content": "Purpose and working agreements", "note": null },
+    "created": "2026-10-25T00:00:00.000Z",
+    "updated": "2026-10-25T00:00:00.000Z"
+  },
+  "rules": {
+    "any": "one current member may declare or retract the shared outcome",
+    "assigned": "all required logical people declare independently",
+    "participants": "all frozen curriculum participants declare independently",
+    "individual": "owner-controlled and excluded from collective readiness",
+    "conflict": "contradictory causal heads remain incomplete until reconciled",
+    "assessment": "never supplies a completion declaration"
+  }
+}

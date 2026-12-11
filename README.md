@@ -4,6 +4,12 @@ Developer prototype for the modular Integra workspace. The [platform specificati
 
 ## Run the prototype
 
+The existing Integra desktop source, including the source checkout's in-progress
+changes as of the initial platform import, is available in `app/`. Install its dependencies
+with `npm --prefix app ci`, then launch it with `npm run app`. This development
+checkout uses a separate settings and key directory named Integra Platform Preview.
+The assistant needs its configured engine, as in the existing app.
+
 Use Node.js 24 or later. The local demo and unit tests use Node's built-in SQLite and test runner. Run these commands from the checkout.
 
 ```sh

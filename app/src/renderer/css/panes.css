@@ -1,0 +1,128 @@
+/*
+ * Panes side by side in the centre (panes.js). With one pane none of this shows: the page fills
+ * the row exactly as it did before there were panes.
+ */
+
+.panes {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  overflow: clip;
+}
+.pane {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- tabs: the file each pane shows, and its close ------------------------------------------ */
+.pane-tab { display: none; }
+.panes.is-split .pane-tab {
+  /* Symmetric: the name centred on its pane, the close on the right balanced by an equal empty
+     column on the left, the same padding both sides. */
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: var(--space-3);
+  height: 30px;
+  padding: 0 var(--space-3);
+  font-size: var(--size-sm);
+  color: var(--faint);
+  background: var(--panel-soft);
+  border-bottom: 1px solid var(--border);
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.panes.is-split .pane.is-live > .pane-tab {
+  color: var(--heading);
+  box-shadow: inset 0 -2px 0 var(--accent-deep);
+}
+.pane-name {
+  grid-column: 2;
+  min-width: 0;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pane-close {
+  grid-column: 3;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  line-height: 1;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+/* Alike on every tab: the red rule says which pane you are in, the close shows on hover. */
+.pane-tab:hover .pane-close,
+.pane-close:focus-visible { opacity: 1; }
+.pane-close:hover { color: var(--heading); background: var(--accent-soft); }
+
+/* A pane being read is clicked into, not typed in. */
+.pane:not(.is-live) > .pane-host { cursor: default; }
+
+/* Reader tools, like the notes' formatting bar, span the row above the tabs. Each reader keeps
+   its own controls and selection; only the focused reader's bar occupies this shared space. */
+.pane-toolbar.pdf-reader {
+  height: auto; min-width: 0; flex: none;
+}
+/* Override each reader's responsive display rules while its controls are shared. */
+.has-shared-tools > .pdf-bar { display: none !important; }
+.panes.has-shared-toolbar .pane:not(.is-toolbar-active) > .pane-tab {
+  color: var(--faint); box-shadow: inset 0 -2px 0 transparent;
+}
+.panes.has-shared-toolbar .pane.is-toolbar-active > .pane-tab {
+  color: var(--heading); box-shadow: inset 0 -2px 0 var(--accent-deep);
+}
+
+/* --- divider: a strip of the page between two panes ------------------------------------------
+ * As wide as the page's ornament, which stands upright in it — in the page's own ground and ink
+ * (it takes the page's palette, shell.css): faint on paper, white on the dark page. A strip
+ * rather than a hairline because not every pane is a framed page: a spreadsheet, a PDF or a slide
+ * deck runs to its edge and keeps its own handles there, and an ornament laid over the seam sat
+ * on them. Beside the tabs it is chrome, with their sand rule carried across. The whole strip is
+ * the handle; hovered or dragged, the ornament takes the red. */
+.pane-divider {
+  --ink: var(--faint);
+  position: relative;
+  flex: none;
+  width: 14px;
+  background:
+    linear-gradient(to bottom, var(--chrome-soft) 0 29px, var(--chrome-rule) 29px 30px, transparent 30px),
+    linear-gradient(var(--chrome-soft) 0 30px, var(--bg) 30px);
+  cursor: col-resize;
+  z-index: 3;
+}
+:root[data-palette='dark'] .pane-divider { --ink: var(--heading); }
+.pane-divider::after {
+  content: '';
+  position: absolute;
+  top: calc(50% + 15px); /* centred on the panes below the tabs */
+  left: 0;
+  width: 14px;
+  height: 190px;
+  transform: translateY(-50%);
+  background: var(--ink);
+  -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 190'><g fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round'><path d='M7 3v56M7 131v56'/><path d='M2.4 95l4.6 5.6 4.6-5.6L7 89.4z'/></g><circle cx='7' cy='69' r='1.7'/><circle cx='7' cy='121' r='1.7'/></svg>") no-repeat;
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 190'><g fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round'><path d='M7 3v56M7 131v56'/><path d='M2.4 95l4.6 5.6 4.6-5.6L7 89.4z'/></g><circle cx='7' cy='69' r='1.7'/><circle cx='7' cy='121' r='1.7'/></svg>") no-repeat;
+  pointer-events: none;
+  transition: background var(--dur-fast) ease;
+}
+.pane-divider:hover,
+.pane-divider[data-dragging='true'] { --ink: var(--accent-deep); }
+
+/* --- a file dragged to a pane's edge opens beside it there --------------------------------- */
+.pane[data-drop='left'] > .editor-host {
+  box-shadow: inset 4px 0 0 var(--accent-deep), inset 140px 0 0 color-mix(in srgb, var(--accent-deep) 8%, transparent);
+}
+.pane[data-drop='right'] > .editor-host {
+  box-shadow: inset -4px 0 0 var(--accent-deep), inset -140px 0 0 color-mix(in srgb, var(--accent-deep) 8%, transparent);
+}

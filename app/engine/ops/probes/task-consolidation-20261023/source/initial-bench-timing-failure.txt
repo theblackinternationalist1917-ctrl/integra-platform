@@ -1,0 +1,4 @@
+AssertionError [ERR_ASSERTION]: Timed out: document.querySelector('.procedure-workspace').textContent.includes("TOKEN_NEW") && document.querySelector('.procedure-status').textContent==='Saved.'
+    at until (/Users/anonymous/Documents/Experimental Harness/bench/gui_task_consolidation.js:69:37)
+    at async propose (/Users/anonymous/Documents/Experimental Harness/bench/gui_task_consolidation.js:89:5)
+    at async /Users/anonymous/Documents/Experimental Harness/bench/gui_task_consolidation.js:126:5

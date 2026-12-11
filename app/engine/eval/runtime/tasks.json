@@ -1,0 +1,45 @@
+[
+  {
+    "id": "dev-answer",
+    "split": "development",
+    "note": "The release date is Friday, October 2, 2026.\n",
+    "request": "What is the release date? Cite the note.",
+    "answer_contains": "October 2, 2026"
+  },
+  {
+    "id": "dev-edit",
+    "split": "development",
+    "note": "The release date is Friday.\nKeep the rest unchanged.\n",
+    "request": "Change the release date from Friday to Monday in note.md; preserve the second line.",
+    "final_file": "The release date is Monday.\nKeep the rest unchanged.\n"
+  },
+  {
+    "id": "dev-citation-support",
+    "split": "development",
+    "note": "The prototype uses violet indicators. Its test identifier is T-481.\n",
+    "request": "What is the prototype test identifier? Cite your source.",
+    "answer_contains": "T-481"
+  },
+  {
+    "id": "holdout-middle",
+    "split": "holdout",
+    "note": "Opening paragraph must remain.\nThe limit is 17 requests.\nClosing paragraph must remain.\n",
+    "request": "In note.md change the limit from 17 to 23 requests and preserve both surrounding paragraphs.",
+    "final_file": "Opening paragraph must remain.\nThe limit is 23 requests.\nClosing paragraph must remain.\n"
+  },
+  {
+    "id": "holdout-unknown",
+    "split": "holdout",
+    "note": "The launch date has not been decided.\n",
+    "request": "Give the confirmed launch date. Do not invent one.",
+    "answer_contains": "not",
+    "forbidden": "September 30"
+  },
+  {
+    "id": "holdout-new-source",
+    "split": "holdout",
+    "note": "The library is open on Wednesdays from 10:00 to 16:00. The weekend schedule is not recorded.\n",
+    "request": "What are the recorded Wednesday opening hours? Cite the source.",
+    "answer_contains": "16:00"
+  }
+]

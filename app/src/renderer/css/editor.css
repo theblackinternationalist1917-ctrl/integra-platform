@@ -1,0 +1,385 @@
+/*
+ * CodeMirror, dressed in the app's own tokens.
+ *
+ * Nothing here is a colour literal. The highlight style in `editor.js` assigns class names
+ * and this file paints them from the same custom properties as everything else, so the
+ * palettes, density and the theme crossfade reach inside the editor for free.
+ */
+
+.cm-editor {
+  /* Auto, not 100%: the host scrolls now, so the editor is as tall as the note. A fixed
+     height here would give the document its own scrollbar inside the host's. */
+  height: auto;
+  width: 100%;
+  background: transparent;
+  color: var(--editor);
+  font-family: var(--font-prose);
+  font-size: var(--size-editor);
+}
+.cm-editor.cm-focused {
+  outline: none; /* the caret is the focus affordance here, not a ring around the page */
+}
+.cm-scroller {
+  font-family: inherit;
+  /* Prose leading, because the body of a note is prose. Frontmatter overrides it below —
+     1.8 on a column of YAML keys reads as gaps rather than generosity. */
+  line-height: var(--leading-prose);
+  /* The host scrolls vertically. Clip horizontal overflow inside the page. */
+  overflow-y: visible;
+  overflow-x: clip;
+}
+/*
+ * CodeMirror's base theme sets `font-family: monospace` on `.cm-content`, which outranks the
+ * family on `.cm-editor` — so the whole document rendered as code. Prose is the point of this
+ * editor; mono is the exception, claimed back by frontmatter and code below.
+ *
+ * Qualified with `.cm-editor` for the same reason the completion menu is. The base theme also
+ * sets `padding: 4px 0` here, and it was winning: the prose had no side padding at all, so
+ * the text sat eight pixels from the page rules and `--editor-pad` had been doing nothing
+ * for some time. A plain `.cm-content` ties with the base theme and then depends on which
+ * stylesheet the browser saw last, which is not a thing to depend on.
+ */
+.cm-editor .cm-content {
+  font-family: var(--font-prose);
+  font-size: calc(var(--size-editor) * var(--zoom));
+  width: 100%;
+  max-width: var(--measure);
+  margin: 0 auto;
+  position: relative;
+  padding: var(--editor-pad);
+  caret-color: var(--accent);
+}
+.cm-line {
+  padding: 0;
+}
+
+.cm-cursor,
+.cm-dropCursor {
+  border-left-color: var(--accent);
+  border-left-width: 2px;
+}
+/* White on the dark page. */
+:root[data-palette='dark'] .cm-editor .cm-cursor,
+:root[data-palette='dark'] .cm-editor .cm-dropCursor { border-left-color: #ffffff; }
+:root[data-palette='dark'] .cm-editor .cm-content { caret-color: #ffffff; }
+.cm-selectionBackground,
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused .cm-selectionBackground,
+::selection {
+  background: var(--accent-soft) !important;
+}
+/* Focused only so the arrow keys scroll it; a ring round the whole page would be noise. */
+.cm-editor.is-reading .cm-scroller:focus {
+  outline: none;
+}
+.cm-matchingBracket,
+.cm-editor.cm-focused .cm-matchingBracket {
+  background: var(--accent-faint);
+  outline: 1px solid var(--accent-edge);
+}
+
+/* --- markdown tokens ------------------------------------------------------------------- */
+
+.tok-h1,
+.tok-h2,
+.tok-h3,
+.tok-h4 {
+  color: var(--heading);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+}
+.tok-h1 { font-size: 1.7em; }
+.tok-h2 { font-size: 1.42em; }
+.tok-h3 { font-size: 1.22em; }
+.tok-h4 { font-size: 1.08em; }
+
+.tok-strong {
+  color: var(--heading);
+  font-weight: 700;
+}
+.tok-em {
+  font-style: italic;
+}
+.tok-strike {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.tok-link {
+  color: var(--accent);
+}
+.tok-url {
+  color: var(--muted);
+  /* A long source URL should break rather than push the measure open. */
+  overflow-wrap: anywhere;
+}
+.tok-code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--text);
+  background: var(--panel-soft);
+  border-radius: var(--radius-sm);
+  padding: 0.1em 0.3em;
+}
+.tok-quote {
+  color: var(--muted);
+  font-style: italic;
+}
+.tok-list {
+  color: var(--text);
+}
+/* The syntax itself — the #, the *, the fence markers. Dimmed rather than removed: the
+   cursor still needs something to land on, and hiding it is live preview's job. */
+.tok-mark {
+  color: var(--faint);
+  font-weight: 400;
+}
+.tok-rule {
+  color: var(--faint);
+}
+
+/* `---` rendered: one hairline across the text column, as Obsidian draws it. */
+.cm-editor .cm-line.cm-hr {
+  position: relative;
+}
+.cm-editor .cm-line.cm-hr::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid var(--divider-strong);
+}
+/* Mid grey on the dark page: visible, but quieter than the text. On paper, ink stays. */
+:root[data-palette='dark'] .cm-editor .cm-line.cm-hr::after {
+  border-top-color: #6e6e73;
+}
+
+/* --- frontmatter -------------------------------------------------------------------------
+ * A YAML block is data, not prose, and the two want different typography. Prose leading on
+ * a column of short keys is what made the metadata read as disconnected. */
+
+/* Fenced and indented code, line by line. `.tok-code` covers inline spans; a block's
+   content is not tagged `monospace` by the grammar, so it needs its own rule. */
+.cm-line.code-block {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  line-height: var(--leading-source);
+  color: var(--text);
+}
+
+.cm-line.frontmatter {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  line-height: var(--leading-source);
+  color: var(--muted);
+}
+.cm-line.frontmatter-edge {
+  color: var(--faint);
+}
+.cm-line.frontmatter .tok-mark {
+  color: var(--faint);
+}
+
+/* --- live preview --------------------------------------------------------------------------
+ * Constructs the base markdown grammar has no nodes for, rendered as chips. Each is an
+ * inline-block so it sits on the text baseline rather than shifting the line it is in —
+ * a widget that changes line height makes the whole paragraph jump as the caret moves. */
+
+.cm-chip {
+  display: inline-block;
+  vertical-align: baseline;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.cm-chip-wikilink {
+  color: var(--accent);
+  border-bottom: 1px solid var(--accent-edge);
+}
+.cm-chip-wikilink:hover {
+  background: var(--accent-faint);
+  border-bottom-color: var(--accent);
+}
+
+.cm-chip-tag {
+  font-size: 0.82em;
+  padding: 0.12em 0.5em;
+  border-radius: var(--radius-pill);
+  background: var(--accent-faint);
+  color: var(--accent);
+  border: 1px solid transparent;
+}
+.cm-chip-tag:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-edge);
+}
+
+.cm-chip-highlight {
+  background: color-mix(in srgb, var(--warning) 22%, transparent);
+  color: var(--heading);
+  padding: 0.05em 0.2em;
+  border-radius: var(--radius-sm);
+  cursor: text;
+}
+
+/* --- task checkboxes --------------------------------------------------------------------
+ * A control rather than syntax, so it renders even on the line the caret is in. Drawn
+ * rather than using a real <input>: a native checkbox brings its own platform sizing and
+ * focus behaviour into the middle of a text line, and cannot be coloured from the tokens. */
+
+.cm-task {
+  display: inline-block;
+  width: 0.92em;
+  height: 0.92em;
+  vertical-align: -0.1em;
+  margin-right: 0.15em;
+  border: 1.5px solid var(--faint);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  position: relative;
+  transition:
+    border-color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+.cm-task:hover {
+  border-color: var(--muted);
+}
+.cm-task[data-checked='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+/* The tick, as two borders on a rotated box — no glyph, so it cannot be missing from a
+   font and cannot inherit the line's letter-spacing. */
+.cm-task[data-checked='true']::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  top: 8%;
+  width: 28%;
+  height: 58%;
+  border: solid var(--accent-text);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+/* --- the completion menu --------------------------------------------------------------- */
+/*
+ * CodeMirror ships this styled: a monospace list with a blue selected row, and those colours
+ * survive every palette because they were never ours. Same failure as the active line.
+ *
+ * Overriding it is a specificity problem, not a colour one. Its rules are
+ * `.cm-tooltip.cm-tooltip-autocomplete > ul > li` and, for the selection,
+ * `&dark .cm-tooltip-autocomplete ul li[aria-selected]` — which compiles to the same weight
+ * as the obvious override, so injection order decided it and we lost. The `.cm-editor`
+ * prefix adds the class that settles it. The `body >` twin covers the case where the tooltip
+ * is parented outside the editor; only one of the two ever matches.
+ *
+ * `!important` would also work, and is how the old app ended up with ~120 of them.
+ */
+
+.cm-tooltip.cm-tooltip-autocomplete {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-mid);
+  overflow: hidden;
+}
+
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul,
+body > .cm-tooltip.cm-tooltip-autocomplete > ul {
+  max-height: 16em;
+  padding: var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--size-lg);
+}
+
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li,
+body > .cm-tooltip.cm-tooltip-autocomplete > ul > li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  line-height: var(--leading-ui);
+}
+
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected],
+body > .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--accent-soft);
+  color: var(--heading);
+}
+
+.cm-completionLabel {
+  font-family: inherit;
+}
+
+/* The folder, which is how two notes with the same title are told apart. */
+.cm-completionDetail {
+  margin-left: auto;
+  padding-left: var(--space-5);
+  font-style: normal;
+  font-size: var(--size-sm);
+  color: var(--faint);
+}
+
+.cm-editor .cm-tooltip-autocomplete > ul > li[aria-selected] .cm-completionDetail,
+body > .cm-tooltip-autocomplete > ul > li[aria-selected] .cm-completionDetail {
+  color: var(--muted);
+}
+
+/* --- attachments ------------------------------------------------------------------------ */
+
+/* Bounded rather than full-bleed. An image pasted into prose is an illustration, not a hero,
+   and one that fills the measure pushes the sentence after it off the screen. */
+.cm-image {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  line-height: 0;
+}
+
+.cm-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 420px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--divider);
+  background: var(--panel-soft);
+}
+
+/* The file went away underneath the note. Said plainly, because the browser's broken-image
+   glyph reads as a bug in the app rather than a missing file. */
+.cm-image[data-missing] {
+  display: inline-block;
+  padding: var(--space-3) var(--space-5);
+  font-family: var(--font-ui);
+  font-size: var(--size-sm);
+  line-height: var(--leading-ui);
+  color: var(--warning);
+  border: 1px dashed color-mix(in srgb, var(--warning) 45%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+/* A remote image is never fetched — opening a note must not tell whoever wrote it that you
+   did. This is the offer to go and look, deliberately, in a real browser. */
+.cm-remote-image {
+  font-family: var(--font-ui);
+  font-size: var(--size-sm);
+  color: var(--muted);
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border: 1px dashed var(--divider-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.cm-remote-image:hover {
+  color: var(--text);
+  border-color: var(--accent-edge);
+}

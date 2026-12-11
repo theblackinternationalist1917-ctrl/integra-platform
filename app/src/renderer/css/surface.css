@@ -1,0 +1,101 @@
+/*
+ * Behaviours that apply to the whole surface: scrollbars, the theme crossfade, the motion
+ * preference, and the mark.
+ *
+ * Split from `shell.css` when it hit the line ceiling. That file lays the window out — the
+ * title bar, the three columns, the resizers. These are the rules that cut across all of it
+ * and belong to no column in particular.
+ */
+
+/* --- scrollbars -------------------------------------------------------------------------- */
+
+/* One red for every scroll pill: the page's deeper one, not the shell crimson, so a pill in
+   the assistant or the tree matches the one beside the note. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-deep) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+/* The transparent border plus content-box clip leaves the thumb a 4px pill inside an 8px
+   gutter, which is what stops it reading as a bar jammed against the edge. */
+*::-webkit-scrollbar-thumb {
+  background-color: var(--accent-deep);
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--heading);
+}
+
+/* --- motion preference --------------------------------------------------------------------
+ * Overrides durations only — never an animation name — so toggling this mid-flight cannot
+ * restart anything. */
+
+:root[data-motion='reduced'] * {
+  animation-duration: 0.12s !important;
+  transition-duration: 0.12s !important;
+}
+:root[data-motion='off'] * {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+:root[data-motion='off'] button:hover,
+:root[data-motion='off'] button:active {
+  transform: none;
+}
+
+
+/* --- the mark ------------------------------------------------------------------------------
+ * Painted through its own alpha with `currentColor`. The source logo is white on solid
+ * black with no transparency, so used directly it would put a black square on the light
+ * palettes; `npm run brand` turns it into a mask, and this is what makes one file work on
+ * every theme. */
+
+.logo {
+  background-color: currentColor;
+  -webkit-mask-image: url('../../../assets/brand/logo-mask.png');
+  mask-image: url('../../../assets/brand/logo-mask.png');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+:root[data-logo='emblem'] .logo {
+  -webkit-mask-image: url('../../../assets/brand/emblem-mask.png');
+  mask-image: url('../../../assets/brand/emblem-mask.png');
+}
+/* The emblem is the Integra mark's own slot, so it takes the surface's accent rather than a
+   literal: blood red on the grey page, the crimson it always was on the dark ground. */
+:root[data-logo='emblem'] .logo-hero {
+  color: var(--accent);
+}
+.logo-hero {
+  width: 176px;
+  height: 176px;
+  /* The mark is crimson. It is painted through its own alpha with `currentColor`, so this
+     is the whole of it — one colour, both themes. */
+  color: var(--accent);
+  opacity: 0.85;
+  transition: opacity var(--dur-slow) ease;
+}
+/* Keep the reference red opaque on the light writing surface. */
+:root:not([data-palette='dark']) .logo-hero { opacity: 1; }
+.empty-state:hover .logo-hero {
+  opacity: 1;
+}
+/* Centred on the title bar, out of the flex row entirely.
+ *
+ * Absolute rather than a pair of flex spacers: spacers centre the mark between its
+ * neighbours, so it would drift every time the vault name changed length. This centres it
+ * on the window, which is what reads as deliberate. `pointer-events: none` keeps it out of
+ * the way of the drag region — a mark you cannot drag the window by is a small, constant
+ * annoyance. */

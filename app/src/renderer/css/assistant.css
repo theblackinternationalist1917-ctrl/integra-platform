@@ -1,0 +1,292 @@
+/*
+ * The assistant panel. The verifier works in the background: what it decides about answers is
+ * not drawn here; only its warnings on proposed edits are, because those ask for a decision.
+ */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.msg {
+  max-width: 92%;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  font-size: var(--size-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  animation: rise var(--dur-enter) var(--ease-settle);
+}
+.msg[data-from='you'] {
+  align-self: flex-end;
+  background: var(--border);
+  color: var(--text);
+  max-width: 85%;
+}
+.msg[data-from='assistant'] {
+  align-self: flex-start;
+  background: var(--panel-soft);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+/* Not an answer: the assistant stopped, or is not there. Shown as its own kind so it can never
+   be mistaken for something the model said. A line that only says something is a line of type
+   with a rule at its left — the dashed box it used to be drew a frame around the word "Finished";
+   one that carries something to decide keeps its box, because the box is what you act in. */
+.msg[data-from='system'] {
+  align-self: stretch;
+  max-width: none;
+  background: transparent;
+  border: 0;
+  padding: 0 0 0 8px;
+  border-left: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--size-xs);
+  line-height: 1.5;
+}
+/* A model still loading (a remote GPU starting): one quiet shimmer, the same whatever the provider. */
+.msg[data-loading] { border-left-color: transparent; padding-left: 0; }
+.msg-loading {
+  display: block; height: 6px; width: min(180px, 60%); margin: 6px 0; border-radius: 3px;
+  background: linear-gradient(90deg, var(--border) 0%, var(--divider-strong) 50%, var(--border) 100%);
+  background-size: 200% 100%; animation: msg-loading 1.6s ease-in-out infinite;
+}
+@keyframes msg-loading { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .msg-loading { animation: none; } }
+.msg[data-from='system']:has(button, details) {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* --- composer ------------------------------------------------------------------------------ */
+
+.composer {
+  flex: none;
+  padding: var(--space-4);
+  border-top: 1px solid var(--border);
+  background: var(--panel-soft);
+}
+.prompt-box { position: relative; }
+
+/*
+ * --- the prompt is a raised grey -------------------------------------------------------------
+ * The one place you write in this panel, so it is a field of its own: the shell's own panel,
+ * warmed by the sand, lifted off the near-black band the composer sits on. One token does it — the
+ * ink ramp is the shell's already and its light end reads on grey exactly as it read on black — and
+ * the send circle inverts that same pair as it always did (disc in the text's colour, arrow in the
+ * panel's), so the box needs no colour rules of its own. No palette condition: the shell is dark on
+ * both themes.
+ */
+.prompt-box {
+  --bg: var(--composer-surface);
+  border: 1px solid var(--composer-outline);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.prompt-box .prompt { border: 0; background: transparent; box-shadow: none; }
+.prompt-box:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--composer-outline) 16%, transparent); }
+
+.prompt {
+  display: block;
+  width: 100%;
+  resize: none;
+  font-size: var(--size-sm);
+  line-height: 1.5;
+  max-height: 40vh;
+  padding-right: 68px;                    /* the text never runs under the + or the send button */
+}
+
+/* In the side panel, reserve a separate lane for the buttons. Padding alone keeps text
+   clear but leaves the textarea's scrollbar underneath Send on long prompts. */
+.body-row:not(.is-assistant-wide) .prompt-box > .prompt {
+  width: calc(100% - 68px);
+  padding-right: 8px;
+}
+
+/* Send, and Stop during a turn, as in Claude Code: one circle, with an arrow while idle (dimmed
+   until there is something to send); during a turn the arrow turns and shrinks away as a filled
+   square grows in. */
+.send {
+  position: absolute; right: 7px; bottom: 7px; width: 26px; height: 26px; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer;
+  color: var(--panel-soft); background: var(--text);
+  transition: opacity var(--dur-med) ease;
+}
+.send:disabled { opacity: .3; cursor: default; }
+.send:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.send svg { width: 14px; height: 14px; }
+.send-arrow { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.send-stop { fill: currentColor; }
+.send-arrow, .send-stop {
+  transform-box: fill-box; transform-origin: center;
+  transition: transform var(--dur-slow) var(--ease), opacity var(--dur-med) ease;
+}
+.send[data-state='send'] .send-stop { opacity: 0; transform: scale(.3); }
+.send[data-state='stop'] .send-arrow { opacity: 0; transform: rotate(90deg) scale(.3); }
+
+/* --- the assistant pill in the title bar -------------------------------------------------------- */
+
+/* A dot while the assistant is well; its words appear only for a demo engine or a failure. */
+.assistant-pill {
+  font-size: 10px;
+  color: var(--faint);
+  transition: color var(--dur-med) ease;
+}
+.assistant-pill[data-state='idle'], .assistant-pill[data-state='ready'] {
+  width: 6px; height: 6px; flex: none;
+  border-radius: 50%; background: currentColor; opacity: 0.45;
+  font-size: 0; overflow: hidden;
+}
+.assistant-pill[data-state='ready'] { color: var(--success); }
+.assistant-pill[data-state='down'] { color: var(--error); }
+
+/* Controls and message buttons use the app's theme and typography. */
+.assistant-controls select, .msg button, .assistant-settings button,
+.assistant-settings input, .assistant-settings select {
+  font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border);
+  padding: 6px 8px; border-radius: 4px; max-width: 100%;
+}
+.msg button:hover { background: var(--panel-soft); }
+.assistant-controls :focus-visible, .msg button:focus-visible, .assistant-settings :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.assistant-controls :disabled, .msg button:disabled { opacity: .55; cursor: default; }
+.msg button { display: inline-block; margin: 8px 8px 0 0; cursor: pointer; }
+.msg small { display: block; color: var(--warning); margin-bottom: 8px; }
+.assistant-diff { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; font-size: 12px; }
+.assistant-settings { margin: 16px 12px; padding: 12px; border-top: 1px solid var(--border); }
+.assistant-settings label { display: grid; gap: 6px; margin: 12px 0; color: var(--muted); }
+.assistant-settings p { white-space: normal; }
+
+/* Settings and the vault switcher, anchored below the file tree. */
+.sidebar-footer { flex: none; height: var(--foot-height); display: flex; align-items: center; gap: 6px; padding: 0 12px; border-top: 1px solid var(--border); background: var(--panel-soft); }
+
+/* Permissions follow the draft between layouts (assistantComposer.js). */
+.composer { position: relative; }                                  /* the attach popover's containing block */
+
+/* Settings → AI folds into sections (aiSettingsParts.js): a title with a chevron that turns open.
+   The title says what a section is, so the legends inside it would repeat it. */
+.ai-section > summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; }
+.ai-section > summary::-webkit-details-marker { display: none; }
+.ai-section > summary::after { content: '›'; transition: transform var(--dur-med) ease; }
+.ai-section[open] > summary::after { transform: rotate(90deg); }
+.ai-section legend { display: none; }
+.ai-help { margin-top: 4px; }
+
+/* Keys: write-only fields beside what the Keychain says about them. */
+.assistant-keys { margin: 20px 0 8px; padding: 4px 14px 2px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.assistant-keys legend { padding: 0 6px; color: var(--text); font-size: var(--size-sm); }
+.assistant-settings .key-row { grid-template-columns: 1fr auto; align-items: center; }
+.key-row input { grid-column: 1 / -1; }
+.key-row small { color: var(--muted); font-size: var(--size-xs); }
+.verifier-local { display: block; margin: 6px 0 0; color: var(--muted); font-size: var(--size-xs); }
+.settings-dialog .key-row button { justify-self: end; margin: 0; }
+
+/* Replies (Settings → Appearance). Plain text, the default: the model's words sit on the panel
+   like prose, and each new piece fades in as it is revealed (reveal.js). Bubbles: the framed
+   look above, with text appearing as it arrives. */
+:root:not([data-replies='bubbles']) .msg[data-from='assistant'] {
+  align-self: stretch; max-width: none; padding: 0; background: transparent; border: 0;
+}
+.msg .reveal { animation: reveal 360ms ease-out both; }
+@keyframes reveal { from { opacity: 0; } }
+:root[data-motion='off'] .msg .reveal { animation: none; }
+
+/* The model's reasoning, when it sends any: one quiet line, opened to read it. */
+.thinking { font-size: var(--size-xs); color: var(--faint); }
+.thinking summary { cursor: pointer; list-style: none; width: max-content; }
+.thinking summary::-webkit-details-marker { display: none; }
+.thinking summary::before { content: '▸'; display: inline-block; margin-right: var(--space-3); font-size: 9px;
+  transition: transform var(--dur-med) var(--ease); }
+.thinking[open] summary::before { transform: rotate(90deg); }
+.thinking summary:hover { color: var(--muted); }
+/* The body scrolls, so its own edge is what says where the reasoning ends: a hairline on all four
+   sides in --faint (3.97:1 on the panel ground, the quietest step that reads — --border's 20% line
+   paints 1.55:1, so as the only mark it left the text looking cut off). Still quieter than the text
+   itself, which is --muted at 7.52:1, and the left rule it replaces is kept in spirit by the box. */
+.thinking-body { margin-top: var(--space-3); padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--faint); border-radius: var(--radius-sm);
+  color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; }
+
+/* Citations: a numbered mark in the sentence, the same number on its source below. */
+.msg .cite { font-size: 10px; line-height: 0; margin-left: 1px; padding: 0 2px; color: var(--accent); cursor: pointer; border-radius: 3px; }
+.msg .cite:hover, .msg .cite:focus-visible { background: var(--accent-edge); outline: none; }
+.msg .sources { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 4px; }
+.msg .sources button, .msg .sources a { font-size: var(--size-xs); color: var(--muted); }
+
+/* A proposal the verifier could not fully account for: the change is shown, with why. */
+.msg .proposal-warning { margin: 8px 0; padding: 6px 10px; border-left: 2px solid var(--warning); color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 8%, transparent); font-size: var(--size-xs); white-space: pre-wrap; }
+
+/* --- notes attached by dragging from the file tree (assistantAttach.js) --- */
+.panel-right { position: relative; }
+.attach-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.attach-chips:not(:empty) { margin-bottom: 7px; }
+.attach-chips .gw-chip, .attach-item { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 2px 4px 2px 8px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--heading); font-size: var(--size-xs); animation: gw-in 220ms var(--ease); }
+.attach-chips .gw-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-chips .g-icon, .attach-item .g-icon { width: 12px; height: 12px; color: var(--muted); }
+.attach-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.attach-item { padding-right: 8px; }
+.attach-veil { position: absolute; inset: 44px 10px 10px; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 8px; border: 1.5px dashed var(--sand); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--panel) 86%, transparent); color: var(--heading); font-size: var(--size-md); opacity: 0; pointer-events: none; transform: scale(0.98); transition: opacity 180ms ease, transform 220ms var(--ease); }
+.attach-veil .g-icon { width: 22px; height: 22px; color: var(--sand); }
+.panel-right.is-attaching .attach-veil { opacity: 1; transform: none; }
+
+/* Attach (assistantAttach.js, attachPicker.js): the + beside Send, and the list it opens
+   above the prompt — the vault's notes and folders, searched as you type.
+   It rests at the ramp's step below --muted and lifts to --heading on hover, so the control
+   stays out of the way until you reach for it. Shell surface, so no palette condition: the
+   shell ground is dark in both palettes. */
+.attach-button {
+  position: absolute; right: 38px; bottom: 7px; width: 26px; height: 26px; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--faint); cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.attach-button:hover { color: var(--heading); background: var(--accent-faint); }
+.attach-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* The + is a one-glyph mark, so it carries the send arrow's ink weight: 2.4 on the 24 grid draws
+   1.5px at this size, where the shared 1.6 would come out 1.0px and read as a smudge beside it. */
+.attach-button .g-icon { width: 15px; height: 15px; stroke-width: 2.4; }
+.ap {
+  position: absolute; left: var(--space-4); right: var(--space-4); bottom: calc(100% - var(--space-2)); z-index: 5;
+  display: flex; flex-direction: column; max-height: min(320px, 50vh);
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--panel-soft);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.28); animation: rise var(--dur-med) var(--ease);
+}
+.ap[hidden] { display: none; }
+.ap-search {
+  margin: 6px; padding: 5px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text); font: inherit; font-size: var(--size-sm);
+}
+.ap-search:focus-visible { outline: none; border-color: var(--divider-strong); }
+.ap-list { overflow-y: auto; padding: 0 4px 4px; }
+.ap-row { display: flex; align-items: center; gap: 7px; padding: 4px 8px; border-radius: var(--radius-sm); cursor: pointer; font-size: var(--size-sm); }
+.ap-row.is-on { background: var(--accent-soft); }
+.ap-row .g-icon { flex: none; width: 13px; height: 13px; color: var(--muted); }
+.ap-name { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--heading); }
+.ap-where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--faint); font-size: var(--size-xs); }
+.ap-empty { padding: 8px; color: var(--faint); font-size: var(--size-xs); }
+
+.assistant-tasks { max-height: 320px; overflow: auto; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+.assistant-tasks[hidden] { display: none; }
+.assistant-tasks article { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.assistant-tasks p { margin: 0 0 4px; }
+.assistant-tasks small { display: block; margin-bottom: 5px; }
+.assistant-tasks button { margin: 3px 8px 3px 0; }
+
+/* Retrieved media shares the response column in both assistant layouts. */
+.chat-media { display: block; width: fit-content; max-width: 100%; margin: 12px 0; padding: 9px;
+  border: 1px solid var(--border); border-radius: calc(var(--radius-sm) + 6px);
+  background: var(--panel-soft); box-shadow: 0 2px 12px rgb(0 0 0 / .08); }
+.chat-media img, .chat-media video { display: block; max-width: 100%; max-height: min(520px, 65vh);
+  width: auto; height: auto; object-fit: contain; border-radius: var(--radius-sm); background: var(--panel-soft); }
+.chat-media audio { display: block; width: min(100%, 560px); }
+.chat-media-caption { display: block; margin: 8px 3px 1px; color: var(--muted); font-size: var(--size-xs); overflow-wrap: anywhere; }
+.chat-media [hidden] { display: none; }

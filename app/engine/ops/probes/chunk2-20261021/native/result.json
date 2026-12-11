@@ -1,0 +1,49 @@
+{
+  "checks": [
+    "Memory UI saves scopes; actual engine context includes private personal and current source facts.",
+    "A changed source invalidates its fact in the actual next model request, even with the excerpt still present.",
+    "Real ledger/task checkpoints survive app restart; lost save receipt retries without inference or duplicate output and retains measured attempt usage.",
+    "Changed-source refresh spends no request for unchanged revisions and refreshes the existing occurrence when a selected source moves.",
+    "Actual research source-check protocol reads a saved draft and rejects changed source revisions without another generation request.",
+    "Scheduled form and history render the saved source, priority, caps, checkpoints and outputs through the preload API.",
+    "After a full restart into another vault, only the app-scoped personal fact is visible."
+  ],
+  "failure": null,
+  "requests": 5,
+  "engine": "/var/folders/m4/q8l7zl6j4nj9886rd2f0yyxh0000gn/T/integra-chunk2-dEtQq8/engine",
+  "supportReport": {
+    "judge": "local-entailment",
+    "sources": 1,
+    "supplied": 1,
+    "provenance": [
+      {
+        "index": 0,
+        "name": "Source.md",
+        "path": "Source.md",
+        "revision": "8161f277b27dec5a870c3c4f5bbc492afdb6b270dadfc9979cb7856b75c1271f",
+        "supplied": 75,
+        "read": 75,
+        "empty": false,
+        "truncated": false
+      }
+    ],
+    "excerpt_chars": 75,
+    "excerpt_pieces": 19,
+    "window_pieces": 413,
+    "goals": 1,
+    "checked": 1,
+    "unreadable": 0,
+    "past_bound": 0,
+    "claims_cut": 0,
+    "status": "no_unsupported_found",
+    "unsupported": [],
+    "note": "All 1 draft passages read were found consistent with the sources; this is not a claim that the draft is correct.",
+    "bound": 16,
+    "workflow_id": "b74da565-e573-4c17-a3ca-be2b1c5f2cd1",
+    "order_id": "one",
+    "record_revision": 6,
+    "artifact_name": "Draft",
+    "semantic_support_verified": false
+  },
+  "evidenceMode": "real native source app and source engine; localhost synthetic provider"
+}

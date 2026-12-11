@@ -1,0 +1,37 @@
+[
+  {
+    "mutation": "branch_checkpoint",
+    "rc": 1,
+    "test_selection": "each_unfinished"
+  },
+  {
+    "mutation": "stable_ids",
+    "rc": 1,
+    "test_selection": "each_unfinished"
+  },
+  {
+    "mutation": "cas",
+    "rc": 1,
+    "test_selection": "changed_inputs"
+  },
+  {
+    "mutation": "completed_cache",
+    "rc": 1,
+    "test_selection": "completed_checkpoint_returns"
+  },
+  {
+    "mutation": "validate_before_commit",
+    "rc": 1,
+    "test_selection": "invalid_branch"
+  },
+  {
+    "mutation": "session_close_cleanup",
+    "rc": 1,
+    "test_selection": "session_close"
+  },
+  {
+    "mutation": "full_objective",
+    "rc": 1,
+    "test_selection": "hosted_provider"
+  }
+]

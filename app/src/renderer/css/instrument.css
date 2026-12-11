@@ -1,0 +1,162 @@
+/*
+ * The instrument look: black ground, grey steps, the page's muted white for what is live, red for where you are.
+ *
+ * tokens.css sets the four colours; this file is where they are spent, in one place, so the rule
+ * is visible: a surface is black or a grey step above it, the thing in use is white, and red is
+ * a line — never a fill — marking the current item. Loaded last so it reads as the final word
+ * on the chrome without raising anyone's specificity.
+ */
+
+/* --- the top band ------------------------------------------------------------------------- */
+
+/* The darkest step, with a red filament along its lower edge: brightest under the view
+   buttons, gone before it reaches the window's corners. */
+.titlebar { background: var(--titlebar-bg); }
+.titlebar::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: min(560px, 48%);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--accent) 50%, transparent);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.titlebar .goals-toggle:hover { color: var(--heading); }
+
+/* The straight panel dividers echo the title bar's filament, fading at both ends.
+   Card layouts retain their rounded frames; the resize hit targets are unchanged. */
+:root:not([data-layout='floating']):not([data-layout='studio']) :is(.panel-left, .panel-right) {
+  --panel-line: var(--edge-strong);
+  border-image-source: linear-gradient(180deg, transparent, var(--panel-line) 50%, transparent);
+  border-image-slice: 1;
+}
+/* The red themes' own colour is their accent; every other theme's line is its tinted edge ink. */
+:root:is([data-theme='oxblood'], [data-theme='oxblood-metallic']) :is(.panel-left, .panel-right) {
+  --panel-line: color-mix(in srgb, var(--accent) 75%, transparent);
+}
+
+/* --- where you are ------------------------------------------------------------------------ */
+
+/* In the file tree the open note is not boxed: its name comes up to full white, and the page's own
+   ornament — a small diamond, in red — sits where a folder would have its arrow. The list keeps
+   its even texture, and the eye still lands on one row. */
+.tree .row[data-active='true'] { background: transparent; color: var(--heading); }
+.tree .row[data-active='true']:hover { background: var(--accent-faint); }
+.tree .row[data-active='true']:not([data-pinned='true'])::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--space-4) + var(--depth, 0) * 13px + 2px);
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  transform: translateY(-50%) rotate(45deg);
+}
+/* In the palette and in search results, a grey bar with a red edge. */
+.pal-row, .vs-hit { position: relative; }
+.pal-row[data-selected='true']::after,
+.vs-hit.is-at::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 24%;
+  bottom: 24%;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.vs-excerpt mark { background: rgb(244 244 242 / 0.16); }
+
+/* Folders are the tree's structure and notes its contents: one step of grey apart, so the
+   shape of the vault reads before any name does. */
+.tree .row[data-kind='dir'] { color: var(--text); }
+.tree .row[data-kind='dir'] .chev { color: var(--muted); }
+
+/* A header tool that is on: no box behind it. The icon goes to full white and a short red tick
+   sits on the bar's lower rule beneath it — the same mark as the current row, turned on its
+   side. Hover only brightens the icon; a grey tile under every icon the pointer crossed made
+   the bar flicker. */
+.files-tools button,
+.assistant-tools button { position: relative; }
+.files-tools button:hover,
+.assistant-tools button:hover,
+.assistant-expand:hover { background: transparent; color: var(--heading); }
+.files-tools button.is-on,
+.assistant-tools button.is-on,
+.panel-head button[aria-pressed='true'] { background: transparent; box-shadow: none; color: var(--heading); }
+.files-tools button::before,
+.assistant-tools button::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: translateX(-50%) scaleX(0);
+  opacity: 0;
+  transition: transform var(--dur-slow) var(--ease), opacity var(--dur-med) ease;
+  pointer-events: none;
+}
+.files-tools button.is-on::before,
+.assistant-tools button.is-on::before { transform: translateX(-50%) scaleX(1); opacity: 1; }
+
+/* --- floating surfaces: one grey step up, a lit top edge ---------------------------------- */
+
+.vault-menu { background: var(--float); }
+/* The two that open over the whole window are slightly see-through, so what you left is still
+   faintly there behind them. The blur is on the panel itself, with a translucent ground — the
+   earlier attempt blurred the scrim and lost the panel's own background. */
+.pal-panel,
+.settings-dialog {
+  background: color-mix(in srgb, var(--float) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* --- the composer: the edge whitens when it has the caret --------------------------------- */
+
+.prompt-box { transition: border-color var(--dur-med) ease, box-shadow var(--dur-med) ease; }
+.prompt-box:focus-within { border-color: var(--edge-strong); }
+
+/* --- small readouts in the mono face ------------------------------------------------------ */
+
+/* Counts, group labels and shortcuts are read as data, not prose: the mono face at a small
+   size with open tracking sets them apart from the serif they sit beside. */
+.pal-group,
+.vs-status,
+.prop-count,
+.statusbar .status-counts {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.pal-group { letter-spacing: 0.1em; }
+.statusbar .status-counts { text-transform: uppercase; }
+
+/* The assistant's ornament in grey: on this chrome the warm sand was the one colour outside the four. */
+.assistant-welcome-mark { color: var(--muted); }
+
+/* --- bookmarks: the same rules as the files below them ------------------------------------- */
+
+/* A bookmark folder is structure like any folder, so it takes the folder's step of grey. */
+.tree .row[data-kind='pin-group'] { color: var(--text); }
+.tree .row[data-kind='pin-group'] .chev { color: var(--muted); }
+/* The seal brightens under the pointer and is red only once the thing is bookmarked — hover is
+   a look, red is a state, as everywhere else on the chrome. */
+.bookmark-seal:not(.is-pinned):hover { color: var(--heading); }
+.statusbar .mark-pin:not(:disabled):not(.is-pinned):is(:hover, :focus-visible) { color: var(--note-seal-active, var(--statusbar-mark, var(--heading))); }
+
+/* The footer's top edge echoes the title bar's filament, fading to nothing at both ends. It takes
+   the bar's own text colour (so it is the theme's tone and always readable on the bar); Oxblood's
+   own colour is red. */
+.statusbar {
+  border-image-source: linear-gradient(90deg, transparent, var(--footer-fade, color-mix(in srgb, var(--statusbar-text, var(--faint)) 85%, transparent)) 50%, transparent);
+  border-image-slice: 1;
+}
+:root:is([data-theme='oxblood'], [data-theme='oxblood-metallic']) { --footer-fade: color-mix(in srgb, var(--accent) 75%, transparent); }

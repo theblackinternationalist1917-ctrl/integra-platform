@@ -1,0 +1,218 @@
+/*
+ * Research: a run as a card in the conversation (assistantResearch.js).
+ *
+ * A hairline rail for the run's assignments with the welcome's diamond as the mark on it; 10px
+ * micro-caps for states and labels, the serif for what the person wrote and what the model
+ * drafted. The accent is a signal — the step that is running, a focus ring — never a surface;
+ * buttons are words, not boxes.
+ */
+
+.msg.research-card {
+  align-self: stretch; max-width: 780px; width: 100%; box-sizing: border-box;
+  padding: 2px 14px 10px; white-space: normal;
+  border: 1px solid var(--divider); border-radius: var(--radius-md); background: transparent;
+  color: var(--text);
+}
+/* `.msg button` boxes every button in the chat; on the card they are words. */
+.msg.research-card :where(button) { display: revert; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; color: inherit; }
+.msg.research-card button:hover { background: none; }
+.msg.research-card :is(button, input, textarea, summary, .research-draft):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* --- shared furniture ------------------------------------------------------ */
+.research-kicker, .research-state, .research-count, .research-step-state, .research-limit {
+  font-size: var(--size-xs);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.research-kicker { color: var(--muted); }
+.research-count { color: var(--faint); font-variant-numeric: tabular-nums; }
+.research-state { color: var(--muted); }
+.research-state.is-running { color: var(--heading); }
+.research-head .research-state.is-running::before {
+  content: ''; display: inline-block; width: 5px; height: 5px; margin-right: 7px; vertical-align: 1px;
+  background: var(--accent-deep); transform: rotate(45deg); animation: research-beat 1.6s ease-in-out infinite;
+}
+.research-state:is(.is-needs_input, .is-failed, .is-interrupted, .is-budget_exhausted) { color: var(--warning); }
+.research-state.is-completed { color: var(--success); }
+
+.research-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 6px 0 8px; border-bottom: 1px solid var(--divider);
+}
+
+.research-card .research-act {
+  font: inherit;
+  font-size: var(--size-sm);
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 4px 6px;
+  margin: 0 -6px;
+  cursor: pointer;
+  transition: color var(--dur-med) ease, background var(--dur-med) ease;
+}
+.research-card .research-act:hover { color: var(--heading); background: var(--accent-faint); }
+.research-card .research-act.is-quiet { color: var(--muted); }
+.research-card .research-act.is-quiet:hover { color: var(--heading); }
+.research-card .research-act[data-armed] { color: var(--error); }
+.research-card .research-act.is-primary { margin: 0; padding: 5px 14px; color: var(--ink-button-text); background: var(--ink-button); border: 1px solid var(--accent-edge); }
+.research-card .research-act.is-primary:hover { background: var(--accent-deep); color: var(--accent-text); border-color: var(--accent-deep); }
+.research-card .research-act:disabled { opacity: 0.5; cursor: default; }
+
+/* One diamond per assignment on a hairline: the run's shape at a glance. */
+.research-track {
+  display: inline-flex; align-items: center; gap: 9px; padding: 0 1px;
+  background: linear-gradient(var(--divider-strong), var(--divider-strong)) center / 100% 1px no-repeat;
+}
+.research-track i { width: 5px; height: 5px; background: var(--panel); border: 1px solid var(--faint); transform: rotate(45deg); }
+.research-track i.is-completed { background: var(--sand); border-color: var(--sand); }
+.research-track i.is-running { background: var(--accent-deep); border-color: var(--accent-deep); animation: research-beat 1.6s ease-in-out infinite; }
+
+/* --- the card ---------------------------------------------------------------- */
+.research-objective {
+  margin: 12px 0 4px; max-width: 72ch;
+  font-family: var(--font-prose); font-size: var(--size-lg); line-height: 1.7; color: var(--heading);
+  white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.research-objective.is-whole { display: block; cursor: default; }
+.research-error { margin: 8px 0 0; padding-left: 10px; border-left: 1px solid var(--error); color: var(--error); line-height: 1.6; overflow-wrap: anywhere; }
+
+/* The rail: a hairline down the left, a diamond on it for each assignment. */
+.research-steps { list-style: none; margin: 14px 0 6px; padding: 0; position: relative; }
+.research-step { position: relative; padding-left: 22px; }
+.research-step::before {
+  content: ''; position: absolute; left: 3px; top: 0; bottom: 0; width: 1px; background: var(--divider-strong);
+}
+.research-step:first-child::before { top: 15px; }
+.research-step:last-child::before { bottom: auto; height: 15px; }
+.research-step:only-child::before { display: none; }
+.research-step.is-completed + .research-step::before, .research-step.is-completed:not(:last-child)::before { background: color-mix(in srgb, var(--sand) 45%, transparent); }
+
+.research-mark {
+  position: absolute; left: 0; top: 12px;
+  width: 7px; height: 7px; box-sizing: border-box;
+  background: var(--panel); border: 1px solid var(--faint); transform: rotate(45deg);
+  transition: background var(--dur-med) ease, border-color var(--dur-med) ease;
+}
+.is-completed > .research-step-head .research-mark { background: var(--sand); border-color: var(--sand); }
+.is-running > .research-step-head .research-mark { background: var(--accent-deep); border-color: var(--accent-deep); animation: research-beat 1.6s ease-in-out infinite; }
+:is(.is-failed, .is-needs_input) > .research-step-head .research-mark { border-color: var(--warning); }
+
+.research-card .research-step-head {
+  display: flex; align-items: baseline; gap: 12px; width: 100%;
+  padding: 7px 0; text-align: left;
+  font: inherit; color: var(--text); background: none; border: 0;
+}
+button.research-step-head { cursor: pointer; }
+.research-step-title { flex: 1; font-family: var(--font-prose); font-size: var(--size-lg); color: var(--heading); transition: color var(--dur-med) ease; }
+.is-queued > .research-step-head .research-step-title { color: var(--muted); }
+button.research-step-head:hover .research-step-title { color: var(--heading); text-decoration: underline; text-decoration-color: var(--divider-strong); text-underline-offset: 3px; }
+.research-step-state { color: var(--faint); }
+.is-running > .research-step-head .research-step-state { color: var(--heading); }
+.is-completed > .research-step-head .research-step-state { color: var(--muted); }
+:is(.is-failed, .is-needs_input) > .research-step-head .research-step-state { color: var(--warning); }
+.research-step-head[aria-expanded]::after {
+  content: ''; flex: none; width: 5px; height: 5px; margin: 0 2px 2px 0; align-self: center;
+  border: solid var(--faint); border-width: 0 1px 1px 0; transform: rotate(45deg);
+  transition: transform var(--dur-enter) var(--ease-settle);
+}
+.research-step-head[aria-expanded='true']::after { transform: rotate(-135deg); margin-bottom: -2px; }
+
+.research-step-body { display: grid; gap: 10px; padding: 2px 0 16px; min-width: 0; animation: research-open var(--dur-enter) var(--ease-settle) both; }
+.research-step-body[hidden] { display: none; }
+.research-question { margin: 0; max-width: 72ch; color: var(--muted); line-height: 1.6; }
+/* The draft reads as a page, not a field: Markdown drawn as the chat draws answers (chatMarkdown.css),
+   in the serif, at its own measure, with a rule at its left. It is not scrolled inside the card. */
+.research-draft {
+  max-width: 72ch;
+  padding: 2px 0 2px 14px; border-left: 1px solid var(--accent-edge);
+  font-family: var(--font-prose); font-size: var(--size-lg); line-height: 1.75; color: var(--editor);
+  white-space: normal; overflow-wrap: anywhere;
+}
+.research-draft-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 72ch; }
+.research-note { color: var(--faint); font-size: var(--size-xs); line-height: 1.5; }
+
+.research-sources { max-width: 72ch; border-top: 1px solid var(--divider); }
+.research-sources summary {
+  padding: 8px 0; cursor: pointer; list-style: none;
+  font-size: var(--size-xs); font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
+}
+.research-sources summary::-webkit-details-marker { display: none; }
+.research-sources summary::after { content: ' +'; color: var(--faint); }
+.research-sources[open] summary::after { content: ' −'; }
+.research-source { padding: 4px 0 10px; }
+.research-source-path { display: block; color: var(--text); font-size: var(--size-xs); margin-bottom: 4px; overflow-wrap: anywhere; }
+.research-source blockquote {
+  margin: 0; padding-left: 10px; border-left: 1px solid var(--divider-strong);
+  color: var(--muted); font-family: var(--font-prose); line-height: 1.6; white-space: pre-wrap;
+  max-height: 200px; overflow: auto;
+}
+.research-open { max-width: 72ch; }
+.research-open ul { margin: 6px 0 0; padding-left: 16px; color: var(--muted); line-height: 1.6; }
+.research-open li::marker { color: var(--faint); }
+.research-step-body > .research-act { justify-self: start; }
+
+.research-foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding: 10px 0 2px; border-top: 1px solid var(--divider);
+}
+.research-usage { color: var(--faint); font-size: var(--size-xs); font-variant-numeric: tabular-nums; }
+.research-controls { display: flex; gap: 14px; margin-left: auto; }
+.research-limit { display: inline-flex; align-items: center; gap: 8px; color: var(--faint); }
+.research-limit input {
+  width: 6ch; padding: 3px 4px; text-align: center;
+  font: inherit; font-size: var(--size-sm); letter-spacing: 0; color: var(--text);
+  background: transparent; border: 0; border-bottom: 1px solid var(--divider-strong); border-radius: 0;
+  -moz-appearance: textfield;
+}
+.research-limit input::-webkit-inner-spin-button, .research-limit input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+/* --- forms: starting a run, steering a step -------------------------------- */
+.research-form { display: grid; gap: 14px; padding-top: 4px; }
+.research-field { display: grid; gap: 6px; }
+.research-card .research-field textarea {
+  width: 100%; box-sizing: border-box; resize: vertical; margin: 0; min-height: 0;
+  padding: 8px 10px; font: inherit; font-size: var(--size-sm); line-height: 1.6;
+  color: var(--text); background: transparent; border: 1px solid var(--divider-strong); border-radius: var(--radius-sm);
+}
+.research-card .research-field textarea::placeholder { color: var(--faint); }
+.research-card .research-field textarea:focus-visible { outline: none; border-color: var(--accent-edge); }
+.research-form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
+.research-form-actions .research-limit { margin-right: auto; }
+.research-steer { padding: 4px 0 2px; max-width: 72ch; }
+@keyframes research-beat { 50% { opacity: 0.45; } }
+@keyframes research-open { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .research-card * { animation: none !important; transition: none !important; }
+}
+
+.research-title { display: inline-flex; align-items: baseline; gap: 10px; min-width: 0; }
+/* Labels are words: they never break inside one, whatever the card's width. */
+.research-head { word-break: normal; overflow-wrap: normal; }
+.research-head > *, .research-title > * { white-space: nowrap; }
+/* A draft's headings sit inside a card, a step below the chat's answer scale. */
+.msg.research-card .research-draft :is(h1, h2) { font-size: 1.08em; }
+.msg.research-card .research-draft h3 { font-size: 1em; }
+.research-card { container-type: inline-size; }
+.research-step-title { min-width: 0; overflow-wrap: break-word; }
+/* The side panel: the state words give way to the marks on the rail, which already say it. */
+@container (max-width: 360px) {
+  .research-step-state { display: none; }
+  .research-title > .research-kicker { display: none; }
+  .research-foot { gap: 8px 14px; }
+  .research-controls { margin-left: 0; }
+}
+
+/* General work stays on one quiet status line. Details appear only on demand. */
+.assistant-task-work { white-space: normal; font-size: var(--size-sm); }
+.task-summary { cursor: pointer; color: var(--muted); }
+.task-work-body { margin-top: 10px; padding-left: 12px; border-left: 1px solid var(--divider-strong); }
+.task-work-objective { margin: 0 0 10px; color: var(--text); }
+.task-assignment { margin: 8px 0; }
+.task-assignment > summary { cursor: pointer; color: var(--muted); }
+.task-assignment-result { margin: 8px 0; white-space: pre-wrap; color: var(--text); overflow-wrap: anywhere; }
+.task-work-usage { display: block; color: var(--faint); margin-top: 12px; }
+.msg .task-cancel { padding: 4px 0; margin: 8px 0 0; border: 0; background: none; color: var(--muted); }

@@ -1,0 +1,26 @@
+/* Read aloud: a hairline pill at the foot of the page, quiet until used. */
+[data-plugin="read-aloud"][hidden] { display: none; }
+.cm-line.cm-reading-aloud, .web-reader-article .is-reading-aloud { background-color: color-mix(in srgb, gray 25%, transparent); border-radius: 4px; }
+.ra-pill { position: relative; display: grid; gap: 6px; width: min(460px, calc(100vw - 32px)); padding: 9px 12px 8px; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--bg, Canvas) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--text, CanvasText); font-size: 12.5px; box-shadow: 0 6px 24px rgba(0,0,0,.14); animation: ra-in .18s ease both; }
+.ra-pill[hidden] { display: none; }
+.ra-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .78; font-style: italic; min-height: 1.3em; }
+.ra-bar { height: 1px; background: color-mix(in srgb, currentColor 14%, transparent); }
+.ra-bar i { display: block; height: 1px; background: currentColor; opacity: .55; transition: width .3s ease; }
+.ra-controls { display: flex; align-items: center; gap: 2px; }
+.ra-btn, .ra-text { border: 0; background: none; color: inherit; border-radius: 6px; cursor: pointer; opacity: .66; transition: opacity .14s ease, background-color .14s ease; }
+.ra-btn { width: 26px; height: 24px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.ra-btn[hidden] { display: none; }
+.ra-text { padding: 3px 7px; font: inherit; font-size: 11.5px; letter-spacing: .02em; }
+.ra-btn:hover, .ra-text:hover, .ra-btn:focus-visible, .ra-text:focus-visible { opacity: 1; background: color-mix(in srgb, currentColor 9%, transparent); }
+.ra-speed { margin-left: auto; }
+@keyframes ra-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ra-pill { animation: none; } .ra-bar i, .ra-btn, .ra-text { transition: none; } }
+
+.ra-menu { position: absolute; right: 8px; bottom: calc(100% + 6px); display: grid; min-width: 190px; max-height: 280px; overflow: auto; padding: 4px; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--bg, Canvas) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 6px 24px rgba(0,0,0,.14); }
+.ra-menu[hidden] { display: none; }
+.ra-menu button { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; padding: 5px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; font-size: 12px; cursor: pointer; text-align: left; opacity: .8; }
+.ra-menu button small { opacity: .55; font-size: 11px; }
+.ra-menu button:hover, .ra-menu button:focus-visible { background: color-mix(in srgb, currentColor 9%, transparent); opacity: 1; }
+.ra-menu button[aria-selected="true"] { opacity: 1; }
+.ra-menu button[aria-selected="true"] span::after { content: " ·"; }
+.ra-heading { padding: 6px 8px 2px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .45; }

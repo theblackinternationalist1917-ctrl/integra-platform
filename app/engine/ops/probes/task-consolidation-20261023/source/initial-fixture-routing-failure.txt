@@ -1,0 +1,5 @@
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(await app.page.js(`window.events.some(e=>e.type==='answer'&&e.text.includes('TOKEN_NEW'))`))
+
+    at /Users/anonymous/Documents/Experimental Harness/bench/gui_task_consolidation.js:128:48

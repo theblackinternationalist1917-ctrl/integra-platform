@@ -1,0 +1,45 @@
+{
+  "made": "2026-11-02",
+  "sources": [
+    {
+      "layer": "countries",
+      "from": "Natural Earth ne_50m_admin_0_countries",
+      "url": "https://www.naturalearthdata.com/",
+      "licence": "Public domain",
+      "features": 242,
+      "bytes": 1497823
+    },
+    {
+      "layer": "lakes",
+      "from": "Natural Earth ne_50m_lakes",
+      "url": "https://www.naturalearthdata.com/",
+      "licence": "Public domain",
+      "features": 412,
+      "bytes": 328650
+    },
+    {
+      "layer": "rivers",
+      "from": "Natural Earth ne_50m_rivers_lake_centerlines",
+      "url": "https://www.naturalearthdata.com/",
+      "licence": "Public domain",
+      "features": 462,
+      "bytes": 422127
+    },
+    {
+      "layer": "places",
+      "from": "Natural Earth ne_50m_populated_places_simple",
+      "url": "https://www.naturalearthdata.com/",
+      "licence": "Public domain",
+      "features": 1251,
+      "bytes": 204196
+    },
+    {
+      "layer": "regions",
+      "from": "Natural Earth ne_10m_admin_1_states_provinces v5.1.2 (label coordinates)",
+      "url": "https://www.naturalearthdata.com/",
+      "licence": "Public domain",
+      "features": 4589,
+      "bytes": 632891
+    }
+  ]
+}

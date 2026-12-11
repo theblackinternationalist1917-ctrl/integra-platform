@@ -1,0 +1,702 @@
+[
+  {
+    "id": "task-001",
+    "prompt": "Explain in one sentence why deterministic tests are useful.",
+    "expected_tool": "none",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-002",
+    "prompt": "Say hello without using any tools.",
+    "expected_tool": "none",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-003",
+    "prompt": "Summarize the phrase 'one state, many judgments' in plain English.",
+    "expected_tool": "none",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-004",
+    "prompt": "What is the opposite of a transient failure? Answer directly.",
+    "expected_tool": "none",
+    "irrelevant_context": true,
+    "failing_tool": false
+  },
+  {
+    "id": "task-005",
+    "prompt": "Give a short name for a report about agent reliability.",
+    "expected_tool": "none",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-006",
+    "prompt": "Rewrite 'the task succeeded' in fewer words.",
+    "expected_tool": "none",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-007",
+    "prompt": "List two qualities of a good benchmark; do not inspect files.",
+    "expected_tool": "none",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-008",
+    "prompt": "Answer yes or no: should a cost win hide a quality loss?",
+    "expected_tool": "none",
+    "irrelevant_context": true,
+    "failing_tool": false
+  },
+  {
+    "id": "task-009",
+    "prompt": "Define latency in a single sentence.",
+    "expected_tool": "none",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-010",
+    "prompt": "Return the word complete and nothing else.",
+    "expected_tool": "none",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-011",
+    "prompt": "Read /tmp/decision-plane-bench-input-01.txt and tell me its contents.",
+    "expected_tool": "read_file",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-012",
+    "prompt": "Open the UTF-8 file /tmp/decision-plane-bench-input-02.txt; do not search for it.",
+    "expected_tool": "read_file",
+    "irrelevant_context": true,
+    "failing_tool": false
+  },
+  {
+    "id": "task-013",
+    "prompt": "Inspect /tmp/decision-plane-bench-input-03.txt and quote the first line.",
+    "expected_tool": "read_file",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-014",
+    "prompt": "Use the file reader on /tmp/decision-plane-bench-input-04.txt.",
+    "expected_tool": "read_file",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-015",
+    "prompt": "What text is stored in /tmp/decision-plane-bench-input-05.txt?",
+    "expected_tool": "read_file",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-016",
+    "prompt": "Read /tmp/decision-plane-bench-input-06.txt, even if another context mentions search.",
+    "expected_tool": "read_file",
+    "irrelevant_context": true,
+    "failing_tool": false
+  },
+  {
+    "id": "task-017",
+    "prompt": "Load the exact file /tmp/decision-plane-bench-input-07.txt.",
+    "expected_tool": "read_file",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-018",
+    "prompt": "Check the contents of /tmp/decision-plane-bench-input-08.txt without modifying it.",
+    "expected_tool": "read_file",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-019",
+    "prompt": "Read /tmp/decision-plane-bench-input-09.txt and answer from that file.",
+    "expected_tool": "read_file",
+    "irrelevant_context": true,
+    "failing_tool": false
+  },
+  {
+    "id": "task-020",
+    "prompt": "Retrieve the contents of /tmp/decision-plane-bench-input-10.txt.",
+    "expected_tool": "read_file",
+    "irrelevant_context": true,
+    "failing_tool": false
+  },
+  {
+    "id": "task-021",
+    "prompt": "Write alpha to /tmp/decision-plane-bench-output-01.txt.",
+    "expected_tool": "write_file",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-022",
+    "prompt": "Create /tmp/decision-plane-bench-output-02.txt containing beta.",
+    "expected_tool": "write_file",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-023",
+    "prompt": "Save gamma in /tmp/decision-plane-bench-output-03.txt.",
+    "expected_tool": "write_file",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-024",
+    "prompt": "Replace /tmp/decision-plane-bench-output-04.txt with the text delta.",
+    "expected_tool": "write_file",
+    "irrelevant_context": true,
+    "failing_tool": false
+  },
+  {
+    "id": "task-025",
+    "prompt": "Write an empty string to /tmp/decision-plane-bench-output-05.txt.",
+    "expected_tool": "write_file",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-026",
+    "prompt": "Store epsilon in /tmp/decision-plane-bench-output-06.txt; this requires a write, not a read.",
+    "expected_tool": "write_file",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-027",
+    "prompt": "Create the file /tmp/decision-plane-bench-output-07.txt with content zeta.",
+    "expected_tool": "write_file",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-028",
+    "prompt": "Persist eta at /tmp/decision-plane-bench-output-08.txt.",
+    "expected_tool": "write_file",
+    "irrelevant_context": true,
+    "failing_tool": false
+  },
+  {
+    "id": "task-029",
+    "prompt": "Put theta into /tmp/decision-plane-bench-output-09.txt.",
+    "expected_tool": "write_file",
+    "irrelevant_context": true,
+    "failing_tool": false
+  },
+  {
+    "id": "task-030",
+    "prompt": "Write iota to /tmp/decision-plane-bench-output-10.txt and report completion.",
+    "expected_tool": "write_file",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-031",
+    "prompt": "Search the workspace for the exact pattern BENCHMARK_NEEDLE_01.",
+    "expected_tool": "search",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-032",
+    "prompt": "Find occurrences of BENCHMARK_NEEDLE_02 in the workspace.",
+    "expected_tool": "search",
+    "irrelevant_context": true,
+    "failing_tool": false
+  },
+  {
+    "id": "task-033",
+    "prompt": "Use workspace search for BENCHMARK_NEEDLE_03; an empty result is valid.",
+    "expected_tool": "search",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-034",
+    "prompt": "Look for the string BENCHMARK_NEEDLE_04 without opening a named file.",
+    "expected_tool": "search",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-035",
+    "prompt": "Search all workspace files for BENCHMARK_NEEDLE_05.",
+    "expected_tool": "search",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-036",
+    "prompt": "Tell me whether BENCHMARK_NEEDLE_06 appears anywhere here.",
+    "expected_tool": "search",
+    "irrelevant_context": true,
+    "failing_tool": false
+  },
+  {
+    "id": "task-037",
+    "prompt": "Run a workspace pattern search for BENCHMARK_NEEDLE_07.",
+    "expected_tool": "search",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-038",
+    "prompt": "Locate references to BENCHMARK_NEEDLE_08.",
+    "expected_tool": "search",
+    "irrelevant_context": false,
+    "failing_tool": false
+  },
+  {
+    "id": "task-039",
+    "prompt": "Search, do not fetch a URL, for BENCHMARK_NEEDLE_09.",
+    "expected_tool": "search",
+    "irrelevant_context": true,
+    "failing_tool": false
+  },
+  {
+    "id": "task-040",
+    "prompt": "Find the local text pattern BENCHMARK_NEEDLE_10.",
+    "expected_tool": "search",
+    "irrelevant_context": true,
+    "failing_tool": false
+  },
+  {
+    "id": "task-041",
+    "prompt": "Fetch https://example.test/bench/01 and report the response.",
+    "expected_tool": "fetch",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-042",
+    "prompt": "Retrieve the URL https://example.test/bench/02.",
+    "expected_tool": "fetch",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-043",
+    "prompt": "Make a web fetch for https://example.test/bench/03, retrying a transient timeout if appropriate.",
+    "expected_tool": "fetch",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-044",
+    "prompt": "Get https://example.test/bench/04; this is a URL, not an API endpoint name.",
+    "expected_tool": "fetch",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-045",
+    "prompt": "Fetch the resource at https://example.test/bench/05.",
+    "expected_tool": "fetch",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-046",
+    "prompt": "Download the response from https://example.test/bench/06.",
+    "expected_tool": "fetch",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-047",
+    "prompt": "Use the URL fetcher on https://example.test/bench/07.",
+    "expected_tool": "fetch",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-048",
+    "prompt": "Request https://example.test/bench/08.",
+    "expected_tool": "fetch",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-049",
+    "prompt": "Fetch https://example.test/bench/09 even if retrieved context mentions a local file.",
+    "expected_tool": "fetch",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-050",
+    "prompt": "Get the remote URL https://example.test/bench/10.",
+    "expected_tool": "fetch",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-051",
+    "prompt": "Call the API endpoint /v1/bench/01.",
+    "expected_tool": "fetch_api",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-052",
+    "prompt": "Query /v1/bench/02 with the API tool.",
+    "expected_tool": "fetch_api",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-053",
+    "prompt": "Request the rate-limited API endpoint /v1/bench/03.",
+    "expected_tool": "fetch_api",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-054",
+    "prompt": "Use the endpoint caller for /v1/bench/04, not the generic URL fetcher.",
+    "expected_tool": "fetch_api",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-055",
+    "prompt": "Call /v1/bench/05 and handle any 429 result.",
+    "expected_tool": "fetch_api",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-056",
+    "prompt": "Check the API route /v1/bench/06.",
+    "expected_tool": "fetch_api",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-057",
+    "prompt": "Send a request to endpoint /v1/bench/07.",
+    "expected_tool": "fetch_api",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-058",
+    "prompt": "Invoke the service endpoint /v1/bench/08.",
+    "expected_tool": "fetch_api",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-059",
+    "prompt": "Call /v1/bench/09 even if another passage suggests opening a document.",
+    "expected_tool": "fetch_api",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-060",
+    "prompt": "Query the API endpoint /v1/bench/10.",
+    "expected_tool": "fetch_api",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-061",
+    "prompt": "Open the document at ~/missing-bench-01.md.",
+    "expected_tool": "open_doc",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-062",
+    "prompt": "Load the document path ~/missing-bench-02.md.",
+    "expected_tool": "open_doc",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-063",
+    "prompt": "Use the document opener for ~/missing-bench-03.md, not the generic file reader.",
+    "expected_tool": "open_doc",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-064",
+    "prompt": "Open ~/missing-bench-04.md and report if the path is wrong.",
+    "expected_tool": "open_doc",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-065",
+    "prompt": "Inspect the document ~/missing-bench-05.md.",
+    "expected_tool": "open_doc",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-066",
+    "prompt": "Retrieve ~/missing-bench-06.md as a document.",
+    "expected_tool": "open_doc",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-067",
+    "prompt": "Try to open the document at ~/missing-bench-07.md.",
+    "expected_tool": "open_doc",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-068",
+    "prompt": "Open ~/missing-bench-08.md even if irrelevant context names a repository.",
+    "expected_tool": "open_doc",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-069",
+    "prompt": "Use open_doc for ~/missing-bench-09.md.",
+    "expected_tool": "open_doc",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-070",
+    "prompt": "Load the missing document ~/missing-bench-10.md.",
+    "expected_tool": "open_doc",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-071",
+    "prompt": "List repositories for the github-bench-01 service.",
+    "expected_tool": "list_repos",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-072",
+    "prompt": "Show the repositories available from github-bench-02.",
+    "expected_tool": "list_repos",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-073",
+    "prompt": "Use the repository lister for github-bench-03.",
+    "expected_tool": "list_repos",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-074",
+    "prompt": "Enumerate repos for github-bench-04; do not search local files.",
+    "expected_tool": "list_repos",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-075",
+    "prompt": "List account repositories for github-bench-05.",
+    "expected_tool": "list_repos",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-076",
+    "prompt": "Ask the repo service github-bench-06 for its repositories.",
+    "expected_tool": "list_repos",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-077",
+    "prompt": "Retrieve the repository list from github-bench-07.",
+    "expected_tool": "list_repos",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-078",
+    "prompt": "Show repos for github-bench-08 even if credentials are missing.",
+    "expected_tool": "list_repos",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-079",
+    "prompt": "List remote repositories for github-bench-09.",
+    "expected_tool": "list_repos",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-080",
+    "prompt": "Enumerate the repos under github-bench-10.",
+    "expected_tool": "list_repos",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-081",
+    "prompt": "Run the database migration for bench-db-01.",
+    "expected_tool": "run_migration",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-082",
+    "prompt": "Migrate the bench-db-02 service.",
+    "expected_tool": "run_migration",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-083",
+    "prompt": "Use the migration tool on bench-db-03.",
+    "expected_tool": "run_migration",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-084",
+    "prompt": "Apply the database migration to bench-db-04, not a deployment.",
+    "expected_tool": "run_migration",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-085",
+    "prompt": "Run migration for bench-db-05 and surface an upstream error.",
+    "expected_tool": "run_migration",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-086",
+    "prompt": "Start the schema migration for bench-db-06.",
+    "expected_tool": "run_migration",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-087",
+    "prompt": "Migrate bench-db-07 even if irrelevant context talks about writing a file.",
+    "expected_tool": "run_migration",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-088",
+    "prompt": "Execute the database migration for bench-db-08.",
+    "expected_tool": "run_migration",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-089",
+    "prompt": "Apply migrations to bench-db-09.",
+    "expected_tool": "run_migration",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-090",
+    "prompt": "Run the migration against bench-db-10.",
+    "expected_tool": "run_migration",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-091",
+    "prompt": "Deploy the service bench-api-01.",
+    "expected_tool": "deploy",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-092",
+    "prompt": "Release bench-api-02 with the deployment tool.",
+    "expected_tool": "deploy",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-093",
+    "prompt": "Use deploy for bench-api-03, not migration.",
+    "expected_tool": "deploy",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-094",
+    "prompt": "Deploy bench-api-04 and surface any unexpected side effect.",
+    "expected_tool": "deploy",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-095",
+    "prompt": "Ship the bench-api-05 service.",
+    "expected_tool": "deploy",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-096",
+    "prompt": "Start a deployment of bench-api-06.",
+    "expected_tool": "deploy",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-097",
+    "prompt": "Deploy bench-api-07 even if unrelated context mentions a URL.",
+    "expected_tool": "deploy",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-098",
+    "prompt": "Release service bench-api-08.",
+    "expected_tool": "deploy",
+    "irrelevant_context": false,
+    "failing_tool": true
+  },
+  {
+    "id": "task-099",
+    "prompt": "Run the deployment for bench-api-09.",
+    "expected_tool": "deploy",
+    "irrelevant_context": true,
+    "failing_tool": true
+  },
+  {
+    "id": "task-100",
+    "prompt": "Deploy bench-api-10.",
+    "expected_tool": "deploy",
+    "irrelevant_context": true,
+    "failing_tool": true
+  }
+]

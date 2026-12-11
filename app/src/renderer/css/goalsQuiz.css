@@ -1,0 +1,130 @@
+/*
+ * The Goals pane's overlays: a problem set and its review (goalsQuiz.js), and a new plan
+ * (goalsWizard.js). Both cover the pane on its own ground, like a page turned rather than a
+ * dialog on top — one card at a time, centred at a reading width.
+ */
+
+/* --- a problem set -------------------------------------------------------------------------- */
+.gq { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--bg); }
+.gq-head { flex: none; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-5) var(--space-7) var(--space-4); }
+.gq-titles { flex: 1; min-width: 0; display: grid; }
+.gq-kicker { color: var(--g-done-ink); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.gq-title { margin: 0; color: var(--heading); font-size: var(--size-title); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gq-count { color: var(--muted); font-size: var(--size-sm); font-variant-numeric: tabular-nums; }
+.gq-bar { flex: none; height: 3px; margin: 0 var(--space-7); border-radius: 2px; background: var(--divider); overflow: hidden; }
+.gq-bar-fill { display: block; height: 100%; width: 0; background: var(--g-done); transition: width 420ms var(--ease); }
+.gq-stage { flex: 1; min-height: 0; overflow-y: auto; display: flex; justify-content: center; padding: var(--space-8) var(--space-7); }
+.gq-card { width: 100%; max-width: 640px; }
+.gq-q { color: var(--faint); font-size: var(--size-xs); letter-spacing: 0.08em; text-transform: uppercase; }
+.gq-prose { color: var(--heading); font-family: var(--font-prose); font-size: 17px; line-height: 1.65; }
+.gq-prose p { margin: var(--space-3) 0; }
+.gq-prose code, .gq-explain code { padding: 1px 5px; border-radius: 4px; background: var(--accent-soft); font-family: var(--font-mono); font-size: 0.88em; }
+.gq-math.is-display { display: block; margin: var(--space-4) 0; padding: 0.2em 0; overflow-x: auto; overflow-y: hidden; }
+.gq-math.is-display > .katex-display { display: grid; justify-content: safe center; margin: 0; }
+.gq-choices { display: grid; gap: var(--space-3); margin-top: var(--space-6); }
+.gq-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--g-card);
+  color: var(--text);
+  text-align: left;
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms var(--ease);
+}
+.gq-choice:hover { border-color: var(--divider-strong); background: var(--g-card); transform: translateX(3px); }
+.gq-choice.is-on { border-color: var(--heading); background: var(--accent-soft); }
+.gq-letter { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border: 1px solid var(--divider-strong); border-radius: 50%; color: var(--muted); font-size: var(--size-xs); font-weight: 600; transition: background 180ms ease, color 180ms ease; }
+.gq-choice.is-on .gq-letter { background: var(--heading); border-color: var(--heading); color: var(--bg); }
+.gq-choice-text { font-size: var(--size-lg); line-height: 1.5; }
+.gq-choice-text p { margin: 2px 0; }
+.gq-answer { width: 100%; margin-top: var(--space-6); padding: var(--space-4) var(--space-5); font-size: 16px; line-height: 1.55; resize: vertical; }
+.gq-foot { flex: none; display: flex; align-items: center; gap: var(--space-5); padding: var(--space-5) var(--space-7); border-top: 1px solid var(--divider); }
+.gq-dots { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.gq-dot { width: 9px; height: 9px; padding: 0; border: 1px solid var(--divider-strong); border-radius: 50%; }
+.gq-dot:hover { transform: scale(1.3); }
+.gq-dot.is-answered { background: var(--g-done); border-color: var(--g-done); }
+.gq-dot.is-here { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--heading); }
+.gq-status { color: var(--muted); font-size: var(--size-sm); }
+
+/* The review. */
+.gq-review { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-6) var(--space-7) 60px; }
+.gq-review > * { max-width: 680px; margin-left: auto; margin-right: auto; }
+.gq-summary { display: flex; align-items: center; gap: var(--space-7); margin-bottom: var(--space-7); padding: var(--space-6) var(--space-7); border-radius: var(--radius-lg); background: var(--g-done-soft); }
+.gq-summary.is-fail { background: var(--g-fail-soft); }
+.gq-summary.is-fail .g-ring-arc { stroke: var(--g-fail); }
+.gq-figure { position: relative; display: grid; place-items: center; flex: none; }
+.gq-ring .g-ring-arc { transition-duration: 1100ms; }
+.gq-score { position: absolute; top: 26px; color: var(--heading); font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gq-outof { position: absolute; top: 58px; color: var(--muted); font-size: var(--size-xs); }
+.gq-words { display: grid; gap: 5px; }
+.gq-verdict { color: var(--heading); font-size: 22px; }
+.is-fail .gq-verdict { color: var(--g-fail); }
+.gq-points { color: var(--g-done-ink); font-weight: 600; }
+.gq-item { padding: var(--space-6) 0; border-top: 1px solid var(--divider); }
+.gq-item-head { display: flex; align-items: center; gap: 6px; }
+.gq-item-head .g-icon { width: 15px; height: 15px; stroke-width: 2; }
+.gq-item.is-right .gq-item-head { color: var(--g-done-ink); }
+.gq-item.is-wrong .gq-item-head { color: var(--g-fail); }
+.gq-item.is-disputed { opacity: 0.7; }
+.gq-item .gq-prose { font-size: 15.5px; }
+.gq-facts { display: grid; grid-template-columns: 120px 1fr; gap: 4px var(--space-4); margin: var(--space-3) 0; font-size: var(--size-md); }
+.gq-facts dt { color: var(--faint); }
+.gq-facts dd { margin: 0; color: var(--heading); }
+.gq-feedback { margin: var(--space-2) 0; color: var(--text); font-style: italic; }
+.gq-explain { color: var(--text); font-size: var(--size-md); line-height: 1.6; }
+.gq-explain p { margin: var(--space-2) 0; }
+.gq-quote { margin: var(--space-3) 0; padding: var(--space-2) var(--space-5); border-left: 2px solid var(--g-done); color: var(--muted); font-family: var(--font-prose); line-height: 1.55; }
+.gq-back { display: flex; margin-top: var(--space-7); }
+
+/* --- a new plan ----------------------------------------------------------------------------- */
+.gw { position: absolute; inset: 0; z-index: 22; overflow-y: auto; display: flex; justify-content: center; align-items: flex-start; padding: 6vh var(--space-6) var(--space-8); background: color-mix(in oklab, var(--bg) 82%, transparent); backdrop-filter: blur(3px); }
+.gw-card { width: 100%; max-width: 560px; padding: var(--space-7) var(--space-8) var(--space-7); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--g-card); box-shadow: var(--shadow-high); }
+.gw-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-5); }
+.gw-title { margin: 0; color: var(--heading); font-size: 22px; font-weight: 600; }
+.gw-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-bottom: var(--space-7); padding: 4px; border-radius: var(--radius-md); background: var(--accent-faint); }
+.gw-tab { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px; border-radius: calc(var(--radius-md) - 2px); font-size: var(--size-md); }
+.gw-tab.is-on { background: var(--g-card); color: var(--heading); font-weight: 600; box-shadow: 0 1px 4px rgb(0 0 0 / 0.12); }
+.gw-tab.is-on .g-icon { color: var(--g-done); }
+.gw-input { width: 100%; font-size: var(--size-lg); line-height: 1.5; resize: vertical; }
+.gw-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+.gw-row select { width: 100%; }
+.gw-drop { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1.5px dashed var(--divider-strong); border-radius: var(--radius-md); transition: border-color 200ms ease, background 200ms ease; }
+.gw-drop.is-over { border-color: var(--g-done); background: var(--g-done-soft); }
+.gw-drop-lead { margin: 0; color: var(--muted); font-size: var(--size-sm); text-align: center; }
+.gw-search { font-size: var(--size-md); }
+.gw-results { list-style: none; margin: 0; padding: 0; }
+.gw-results:empty { display: none; }
+.gw-result { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 8px; text-align: left; color: var(--text); font-size: var(--size-sm); }
+.gw-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: calc(var(--space-3) * -1) 0 var(--space-5); }
+.gw-chips:empty { display: none; }
+.gw-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 3px 4px 3px 8px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--heading); font-size: var(--size-sm); animation: gw-in 240ms var(--ease); }
+.gw-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gw-chip .g-icon { width: 13px; height: 13px; color: var(--muted); }
+.gw-chip.is-bad { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); }
+.gw-chip-x { width: 18px; height: 18px; padding: 0; border-radius: 50%; line-height: 1; }
+@keyframes gw-in { from { opacity: 0; transform: scale(0.8); } }
+.gw-off { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-6) 0; text-align: center; color: var(--text); }
+.gw-off > .g-icon { width: 30px; height: 30px; color: var(--g-done); }
+.gw-off p { margin: 0; max-width: 400px; line-height: 1.55; }
+.gw-progress { display: grid; gap: 6px; margin-bottom: var(--space-4); }
+.gw-shimmer { height: 3px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--g-done), transparent) 0 0 / 40% 100% no-repeat, var(--divider); animation: gw-slide 1.3s ease-in-out infinite; }
+@keyframes gw-slide { from { background-position: -40% 0, 0 0; } to { background-position: 140% 0, 0 0; } }
+.gw-progress-text { color: var(--muted); font-size: var(--size-sm); }
+.gw-error { min-height: 1em; margin: 0 0 var(--space-3); color: var(--accent); font-size: var(--size-sm); }
+.gw-error:empty { display: none; }
+/* Goals the sources do not ground (goalsGrounding.js): a question to answer, so it reads as a hint,
+   not as the milestone error above it. */
+.gw-grounds { margin: 0 0 var(--space-3); padding-left: var(--space-6); color: var(--faint); font-size: var(--size-xs); line-height: 1.6; }
+.gw-grounds li { margin-left: var(--space-2); }
+.gw-foot { display: flex; align-items: center; gap: var(--space-5); margin-top: var(--space-4); }
+
+/* The problem-set format in a new AI plan: two choices, each with what it means. */
+.gw-format { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin: calc(var(--space-2) * -1) 0 var(--space-5); }
+.gw-format[hidden] { display: none; }
+.gw-format-opt { display: grid; gap: 4px; align-content: start; padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); text-align: left; color: var(--text); font-size: var(--size-xs); line-height: 1.45; }
+.gw-format-opt strong { color: var(--heading); font-size: var(--size-md); }
+.gw-format-opt:hover { background: var(--accent-faint); }
+.gw-format-opt.is-on { border-color: var(--g-done); background: var(--g-done-soft); box-shadow: inset 0 0 0 1px var(--g-done); }

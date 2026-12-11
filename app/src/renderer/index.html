@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!--
+      The app renders three kinds of text it did not write: note content (often pasted from
+      the web), model output, and remote images. So the policy is restrictive by default:
+      no inline script, no remote script, no remote fonts. `font-src 'self'` is the same
+      decision as self-hosting the faces, arrived at from the other side.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';
+               script-src 'self' integra-plugin: 'sha256-fKVC8cE/wD4HULxZlPCvuwy2YPVR8AIv5mDNbqjMukQ=';
+               style-src 'self' integra-plugin: 'unsafe-inline';
+               font-src 'self';
+               img-src 'self' data: integra-media: integra-news: integra-plugin:;
+               media-src integra-media: integra-plugin: blob:;
+               frame-src integra-media: integra-studio:;
+               connect-src 'none';
+               form-action 'none';
+               base-uri 'none'"
+    />
+    <link rel="stylesheet" href="css/voice.css" />
+    <title>Integra</title>
+
+    <!--
+      Pre-paint, before the stylesheets and before any module. Reads the last palette from
+      localStorage and paints the background, so opening a light vault never flashes dark.
+      Classic, non-deferred, and external so the CSP can stay `script-src 'self'`.
+    -->
+    <script src="js/boot.js"></script>
+
+    <link rel="stylesheet" href="../../node_modules/katex/dist/katex.min.css" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/networks.css" />
+    <link rel="stylesheet" href="css/networkPages.css" />
+    <link rel="stylesheet" href="css/shell.css" />
+    <link rel="stylesheet" href="css/plugins.css" />
+    <link rel="stylesheet" href="css/surface.css" />
+    <link rel="stylesheet" href="css/tree.css" />
+    <link rel="stylesheet" href="css/emptyState.css" />
+    <link rel="stylesheet" href="css/statusbar.css" />
+    <link rel="stylesheet" href="css/pins.css" />
+    <link rel="stylesheet" href="css/editor.css" />
+    <link rel="stylesheet" href="css/properties.css" />
+    <link rel="stylesheet" href="css/propertyFields.css" />
+    <link rel="stylesheet" href="css/toolbar.css" />
+    <link rel="stylesheet" href="css/footnotes.css" />
+    <link rel="stylesheet" href="css/editorKit.css" />
+    <link rel="stylesheet" href="css/markdownExtras.css" />
+    <link rel="stylesheet" href="css/textLayout.css" />
+    <link rel="stylesheet" href="css/embeds.css" />
+    <link rel="stylesheet" href="css/explorer.css" />
+    <link rel="stylesheet" href="css/palette.css" />
+    <link rel="stylesheet" href="css/backlinks.css" />
+    <link rel="stylesheet" href="css/assistant.css" />
+    <link rel="stylesheet" href="css/chatMarkdown.css" />
+    <link rel="stylesheet" href="css/vaultSwitcher.css" />
+    <link rel="stylesheet" href="css/originalsBanner.css" />
+    <link rel="stylesheet" href="css/apple.css" />
+    <link rel="stylesheet" href="css/localModels.css" />
+    <link rel="stylesheet" href="css/assistantWide.css" />
+    <link rel="stylesheet" href="css/research.css" />
+    <link rel="stylesheet" href="css/assistantUI.css" />
+    <link rel="stylesheet" href="css/assistantCharts.css" />
+    <link rel="stylesheet" href="css/assistantStarts.css" />
+    <link rel="stylesheet" href="css/assistantCalendar.css" />
+    <link rel="stylesheet" href="css/composerControls.css" />
+    <link rel="stylesheet" href="css/kernelStudio.css" />
+    <link rel="stylesheet" href="css/activity.css" />
+    <link rel="stylesheet" href="css/activityTabs.css" />
+    <link rel="stylesheet" href="css/reminders.css" />
+    <link rel="stylesheet" href="css/chat.css" />
+    <link rel="stylesheet" href="css/faces.css" />
+    <link rel="stylesheet" href="css/comments.css" />
+    <link rel="stylesheet" href="css/controls.css" />
+    <link rel="stylesheet" href="css/settings.css" />
+    <link rel="stylesheet" href="css/procedures.css" />
+    <link rel="stylesheet" href="css/pdfExport.css" />
+    <link rel="stylesheet" href="vendor/pdfjs/pdf_viewer.css" />
+    <link rel="stylesheet" href="css/pdfReader.css" />
+    <link rel="stylesheet" href="css/pdfSidebar.css" />
+    <link rel="stylesheet" href="css/docx.css" />
+    <link rel="stylesheet" href="css/sheet.css" />
+    <link rel="stylesheet" href="css/slides.css" />
+    <link rel="stylesheet" href="css/deck.css" />
+    <link rel="stylesheet" href="css/officeBar.css" />
+    <link rel="stylesheet" href="css/goals.css" />
+    <link rel="stylesheet" href="css/planBoard.css" />
+    <link rel="stylesheet" href="css/groupHomes.css" />
+    <link rel="stylesheet" href="css/planBoardPress.css" />
+    <link rel="stylesheet" href="css/goalsPress.css" />
+    <link rel="stylesheet" href="css/goalsQuiz.css" />
+    <link rel="stylesheet" href="css/course.css" />
+    <link rel="stylesheet" href="css/courseFigure.css" />
+    <link rel="stylesheet" href="css/curriculum.css" />
+    <link rel="stylesheet" href="css/browser.css" />
+    <link rel="stylesheet" href="../../node_modules/maplibre-gl/dist/maplibre-gl.css" />
+    <link rel="stylesheet" href="css/atlas.css" />
+    <link rel="stylesheet" href="css/news.css" />
+    <link rel="stylesheet" href="css/community.css" />
+    <link rel="stylesheet" href="css/goalPath.css" />
+    <link rel="stylesheet" href="css/goalsCommunity.css" />
+    <link rel="stylesheet" href="css/collab.css" />
+    <link rel="stylesheet" href="css/quickNotes.css" />
+    <link rel="stylesheet" href="css/refs.css" />
+    <link rel="stylesheet" href="css/panes.css" />
+    <link rel="stylesheet" href="css/recovery.css">
+    <link rel="stylesheet" href="css/interactionMotion.css">
+    <link rel="stylesheet" href="css/bookmarks.css">
+    <link rel="stylesheet" href="css/instrument.css">
+    <link rel="stylesheet" href="css/themes.css">
+    <link rel="stylesheet" href="css/materials.css" />
+    <link rel="stylesheet" href="css/layouts.css">
+    <link rel="stylesheet" href="css/selects.css" />
+    <link rel="stylesheet" href="css/treeStyles.css" />
+</head>
+
+  <body>
+    <div class="plugin-layer" id="plugin-layer"></div>
+    <div id="app">
+      <header class="titlebar">
+        <button id="toggle-goals" class="goals-toggle" title="Goals — Shift+G" aria-label="Goals" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3.6" /><circle class="aim-dot" cx="12" cy="12" r="0.9" />
+            <path class="aim-ticks" d="M12 1.6v4.2 M12 18.2v4.2 M1.6 12h4.2 M18.2 12h4.2" />
+          </svg>
+        </button>
+        <button id="toggle-curriculum" class="goals-toggle curriculum-toggle" title="Curriculum — Shift+C" aria-label="Curriculum" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="book-cover" d="M12 6.4c-2.5-1.7-5.2-2-7.8-1v13.2c2.6-1 5.3-.7 7.8 1 2.5-1.7 5.2-2 7.8-1V5.4c-2.6-1-5.3-.7-7.8 1z" />
+            <path class="book-spine" d="M12 6.4v13.2" />
+            <path class="book-lines" d="M6.8 9.2c1.2-.2 2.4 0 3.4.5 M6.8 12.2c1.2-.2 2.4 0 3.4.5 M17.2 9.2c-1.2-.2-2.4 0-3.4.5" />
+          </svg>
+        </button>
+        <button id="toggle-atlas" class="goals-toggle atlas-toggle" title="Atlas — Shift+A" aria-label="Atlas" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.9l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.93l-5.5 2.89 1.05-6.12L3.1 9.37l6.15-.9z" /></svg>
+        </button>
+        <button id="toggle-news" class="goals-toggle news-toggle" title="News — Shift+H" aria-label="News" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h11.5v12.5a1.5 1.5 0 0 0 1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5z M16 9h3.5v9a1.5 1.5 0 0 1-3 0 M7.5 9h5.5 M7.5 12h5.5 M7.5 15h3.5" /></svg>
+        </button>
+        <button id="toggle-browser" class="goals-toggle browser-toggle" title="Web browser — Shift+W" aria-label="Web browser" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18 M5 6h14 M5 18h14"/></svg>
+        </button>
+        <!-- Shared vaults: presence, sharing this vault, and joining another. -->
+        <div class="share-area" id="share-area" hidden>
+          <span class="share-people" id="share-people" aria-label="People here"></span>
+          <button id="share-button" hidden class="share-button" title="Share or join a vault" aria-haspopup="dialog" aria-expanded="false">Social</button>
+        </div>
+      </header>
+
+      <div class="body-row">
+        <aside class="panel panel-left" id="panel-left" data-open="true">
+          <div class="panel-head">
+            <!-- The Files header's tools (treeHeader.js), in Obsidian's order, then the file
+                 explorer (explorer.js), which covers the editor and the assistant. -->
+            <div class="files-tools">
+              <button id="new-note" title="New — Shift+N" aria-label="New note, document, spreadsheet, presentation or folder">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14" /></svg>
+              </button>
+              <button id="tree-sort" title="Change sort order" aria-label="Change sort order">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 19V5 M4.5 8l3-3 3 3 M16.5 5v14 M13.5 16l3 3 3-3" /></svg>
+              </button>
+              <button id="tree-search" title="Search notes — Ctrl+Shift+F" aria-label="Search notes" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z M15.5 15.5L20 20" /></svg>
+              </button>
+              <button id="tree-collapse" title="Collapse all" aria-label="Collapse all">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path class="tc-in" d="M8 4.5l4 4 4-4 M8 19.5l4-4 4 4 M5 12h14" /><path class="tc-out" d="M8 8.5l4-4 4 4 M8 15.5l4 4 4-4" /></svg>
+              </button>
+              <span class="files-tools-sep"></span>
+              <button id="toggle-explorer" title="File explorer — Shift+F" aria-label="File explorer" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h6v6h-6z M13.5 4.5h6v6h-6z M4.5 13.5h6v6h-6z M13.5 13.5h6v6h-6z" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="panel-scroll">
+            <nav id="tree" class="tree" aria-label="Vault files"></nav>
+          </div>
+          <footer class="sidebar-footer">
+            <button id="vault-switcher" class="vault-switcher" type="button" title="Switch vault" aria-label="Switch vault" aria-haspopup="menu" aria-expanded="false" aria-controls="vault-menu">
+              <svg class="vault-switcher-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9 4-4 4 4 M8 15l4 4 4-4" /></svg>
+              <span id="vault-name" class="vault-switcher-name">Open a vault</span>
+            </button>
+            <div class="sidebar-footer-actions">
+              <button id="vault-open-folder" type="button" title="Open in file manager" aria-label="Open in file manager">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7v10.5A1.5 1.5 0 0 0 5 19h14a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 19 8h-7.5L9.8 5.5H5A1.5 1.5 0 0 0 3.5 7z" /></svg>
+              </button>
+              <button id="settings" type="button" title="Settings" aria-label="Settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 3-.5 2-1.7 1-2-.6-2.5 4.3 1.5 1.4v1.8l-1.5 1.4 2.5 4.3 2-.6 1.7 1 .5 2h5l.5-2 1.7-1 2 .6 2.5-4.3-1.5-1.4v-1.8l1.5-1.4-2.5-4.3-2 .6-1.7-1-.5-2z" /><circle cx="12" cy="12" r="3" /></svg>
+              </button>
+            </div>
+          </footer>
+        </aside>
+
+        <div class="resizer" id="resize-left" role="separator" aria-orientation="vertical"></div>
+
+        <main class="center">
+          <div class="editor-head" id="editor-head">
+            <!-- Both panel toggles live here rather than in the title bar: each sits against
+                 the edge of the panel it collapses, which is where it points. -->
+            <button id="toggle-left" title="Toggle files — Shift+Q" aria-label="Toggle files">☰</button>
+            <span class="crumb" id="crumb"></span>
+            <span class="spacer" style="flex: 1"></span>
+            <span class="note-people" id="note-people"></span>
+            <span class="save-state" id="save-state"></span>
+            <!-- Mirrors the files toggle: at the edge of the panel it collapses. -->
+            <button id="toggle-right" title="Toggle assistant — Shift+E" aria-label="Toggle assistant">✦</button>
+          </div>
+          <!-- Filled by toolbar.js; hidden until a note is open. -->
+          <div id="toolbar-host"></div>
+          <!-- Panes side by side (panes.js): the page you are working in moves to the pane clicked;
+               the others show their notes as read. One pane until something opens beside it. -->
+          <div class="panes" id="panes">
+            <div class="pane is-live">
+              <div class="editor-host" id="editor-host">
+                <!-- The mark alone: with nothing to edit, the panel says it by being empty; hovered,
+                     it gives way to what it can make (emptyState.js, emptyState.css). -->
+                <div class="empty-state" id="empty-state"></div>
+              </div>
+            </div>
+          </div>
+          <!-- The note's bar: shown by the layout whenever a note's page is (statusbar.css). -->
+          <footer class="statusbar" id="statusbar">
+            <!-- The Integra seal bookmarks the open note; counts stay at the right. -->
+            <span aria-hidden="true"></span>
+            <button class="mark-pin" id="general-pin" type="button" aria-pressed="false" aria-label="Integra" disabled><span class="logo status-mark"></span></button>
+            <span class="plugin-slot" id="plugin-slot"></span>
+            <span class="status-counts" id="status-counts"></span>
+          </footer>
+        </main>
+
+        <div class="resizer" id="resize-right" role="separator" aria-orientation="vertical"></div>
+
+        <aside class="panel panel-right" id="panel-right" data-open="true">
+          <!-- The toggle for the expanded assistant (assistantView.js), at the left. -->
+          <div class="panel-head assistant-head">
+            <button id="assistant-expand" class="assistant-expand" title="Expand the assistant — Shift+V" aria-label="Expand the assistant" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="exp-out" d="M14 4h6v6 M20 4l-6.5 6.5 M10 20H4v-6 M4 20l6.5-6.5" />
+                <path class="exp-in" d="M20 10h-6V4 M14 10l6.5-6.5 M4 14h6v6 M10 14l-6.5 6.5" />
+              </svg>
+            </button>
+            <!-- The panel's other pages (activity.js): your goals up next, reminders, scheduled tasks,
+                 your edits, the assistant's activity. Each takes the chat's place; the same button returns. -->
+            <div class="assistant-tools">
+              <!-- Community chat stays in the right panel; expanding reveals its conversations and people. -->
+              <button hidden id="toggle-community" title="Community — Shift+U" aria-label="Community" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm14 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM12 7v4m-7 5v-3h14v3" /></svg>
+              </button>
+              <button id="view-notes" title="Quick notes" aria-label="Quick notes" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4.5h13v9.5L13.5 19.5h-8z M13.5 19.5V14h5 M8.5 9h7 M8.5 12h4" /></svg>
+              </button>
+              <button id="view-path" title="Up next" aria-label="Up next" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7.8v2.4 M7 13.8v2.4 M7 4a2 2 0 1 0 0 3.8A2 2 0 0 0 7 4z M7 10.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z M7 16.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z M12 6h7.5 M12 12h7.5 M12 18h5" /></svg>
+              </button>
+              <button id="view-learn" title="Learning" aria-label="Learning" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.4c-2.5-1.7-5.2-2-7.8-1v13.2c2.6-1 5.3-.7 7.8 1 2.5-1.7 5.2-2 7.8-1V5.4c-2.6-1-5.3-.7-7.8 1z M12 6.4v13.2" /></svg>
+              </button>
+              <button id="view-schedule" title="Schedule" aria-label="Schedule" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15z M12 8.5v4l2.5 1.5 M5 3.5l-2 2 M19 3.5l2 2" /></svg>
+              </button>
+              <button id="view-history" title="Activity history" aria-label="Activity history" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6 M3.5 4v4.5H8 M12 8v4.5l3 2" /></svg>
+              </button>
+              <!-- A fresh conversation (assistant.js): the assistant forgets this one; undo of accepted edits stays. -->
+              <button id="assistant-new" title="New conversation" aria-label="New conversation">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19h11a1.5 1.5 0 0 0 1.5-1.5V12 M17.5 4.5l2 2L13 13l-2.8.8.8-2.8z" /></svg>
+              </button>
+            </div>
+            <span class="assistant-pill" id="assistant-pill" data-state="idle" title="Assistant idle">Assistant idle</span>
+          </div>
+          <div class="panel-scroll">
+            <div id="chat" class="chat" aria-live="polite"></div>
+          </div>
+          <form class="composer" id="composer">
+            <div class="prompt-box">
+              <textarea
+                id="prompt"
+                class="prompt"
+                rows="2"
+                placeholder="Ask about this vault"
+                aria-label="Ask the assistant"
+              ></textarea>
+              <!-- Send, and Stop during a turn: the arrow folds into a square (assistant.css). -->
+              <button type="button" id="send" class="send" data-state="send" aria-label="Send" disabled>
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path class="send-arrow" d="M8 12.5V3.5M4 7.5l4-4 4 4" />
+                  <rect class="send-stop" x="4.5" y="4.5" width="7" height="7" rx="1.2" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Generated by `npm run importmap`, which writes this block and the matching
+         sha256 in the CSP above in one pass. Do not edit by hand: the two have to agree
+         byte for byte or the browser silently refuses the script. -->
+    <!-- importmap:begin -->
+    <script type="importmap">
+      {"imports":{"@codemirror/autocomplete":"../../node_modules/@codemirror/autocomplete/dist/index.js","@codemirror/commands":"../../node_modules/@codemirror/commands/dist/index.js","@codemirror/lang-css":"../../node_modules/@codemirror/lang-css/dist/index.js","@codemirror/lang-html":"../../node_modules/@codemirror/lang-html/dist/index.js","@codemirror/lang-javascript":"../../node_modules/@codemirror/lang-javascript/dist/index.js","@codemirror/lang-markdown":"../../node_modules/@codemirror/lang-markdown/dist/index.js","@codemirror/language":"../../node_modules/@codemirror/language/dist/index.js","@codemirror/search":"../../node_modules/@codemirror/search/dist/index.js","@codemirror/state":"../../node_modules/@codemirror/state/dist/index.js","@codemirror/view":"../../node_modules/@codemirror/view/dist/index.js","@lezer/common":"../../node_modules/@lezer/common/dist/index.js","@lezer/css":"../../node_modules/@lezer/css/dist/index.js","@lezer/highlight":"../../node_modules/@lezer/highlight/dist/index.js","@lezer/html":"../../node_modules/@lezer/html/dist/index.js","@lezer/javascript":"../../node_modules/@lezer/javascript/dist/index.js","@lezer/lr":"../../node_modules/@lezer/lr/dist/index.js","@lezer/markdown":"../../node_modules/@lezer/markdown/dist/index.js","@marijn/find-cluster-break":"../../node_modules/@marijn/find-cluster-break/src/index.js","@openuidev/lang-core":"../../node_modules/@openuidev/lang-core/dist/index.mjs","@replit/codemirror-vim":"../../node_modules/@replit/codemirror-vim/dist/index.js","@replit/codemirror-vim-core":"../../node_modules/@replit/codemirror-vim-core/vim.js","ci-info":"../../node_modules/ci-info/index.js","crelt":"../../node_modules/crelt/index.js","docx-preview":"../../node_modules/docx-preview/dist/docx-preview.mjs","dom-serializer":"../../node_modules/dom-serializer/dist/index.js","domelementtype":"../../node_modules/domelementtype/dist/index.js","domhandler":"../../node_modules/domhandler/dist/index.js","domutils":"../../node_modules/domutils/dist/index.js","entities":"../../node_modules/entities/dist/index.js","entities/decode":"../../node_modules/entities/dist/decode.js","fflate":"../../node_modules/fflate/esm/browser.js","htmlparser2":"../../node_modules/htmlparser2/dist/index.js","jszip":"./js/docxZip.js","katex":"../../node_modules/katex/dist/katex.mjs","lib0/array":"../../node_modules/lib0/array.js","lib0/binary":"../../node_modules/lib0/binary.js","lib0/buffer":"../../node_modules/lib0/buffer.js","lib0/decoding":"../../node_modules/lib0/decoding.js","lib0/dom":"../../node_modules/lib0/dom.js","lib0/encoding":"../../node_modules/lib0/encoding.js","lib0/environment":"../../node_modules/lib0/environment.js","lib0/error":"../../node_modules/lib0/error.js","lib0/function":"../../node_modules/lib0/function.js","lib0/iterator":"../../node_modules/lib0/iterator.js","lib0/logging":"../../node_modules/lib0/logging.js","lib0/map":"../../node_modules/lib0/map.js","lib0/math":"../../node_modules/lib0/math.js","lib0/object":"../../node_modules/lib0/object.js","lib0/observable":"../../node_modules/lib0/observable.js","lib0/pair":"../../node_modules/lib0/pair.js","lib0/promise":"../../node_modules/lib0/promise.js","lib0/random":"../../node_modules/lib0/random.js","lib0/set":"../../node_modules/lib0/set.js","lib0/string":"../../node_modules/lib0/string.js","lib0/time":"../../node_modules/lib0/time.js","lib0/webcrypto":"../../node_modules/lib0/webcrypto.js","maplibre-gl":"../../node_modules/maplibre-gl/dist/maplibre-gl.mjs","style-mod":"../../node_modules/style-mod/src/style-mod.js","terra-draw":"../../node_modules/terra-draw/dist/terra-draw.modern.js","terra-draw-maplibre-gl-adapter":"../../node_modules/terra-draw-maplibre-gl-adapter/dist/terra-draw-maplibre-gl-adapter.modern.js","turndown":"../../node_modules/turndown/lib/turndown.browser.es.js","w3c-keyname":"../../node_modules/w3c-keyname/index.js","y-codemirror.next":"../../node_modules/y-codemirror.next/src/index.js","y-protocols/awareness":"../../node_modules/y-protocols/awareness.js","yjs":"../../node_modules/yjs/dist/yjs.mjs","zod/v4":"../../node_modules/zod/v4/index.js","zod/v4/core":"../../node_modules/zod/v4/core/index.js"}}
+    </script>
+    <!-- importmap:end -->
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

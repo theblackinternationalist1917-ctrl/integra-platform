@@ -1,0 +1,37 @@
+/* The launch window's Create and Join pages (launchShare.js), and Auto's Shared option. */
+.share-body { display: grid; gap: var(--space-5); padding: var(--space-6) var(--space-7); align-content: start; overflow: auto; }
+.share-choice { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.share-card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: var(--size-md);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.share-card strong { color: var(--heading); font-size: var(--size-lg); font-weight: 600; }
+.share-card input { position: absolute; opacity: 0; pointer-events: none; }
+.share-card:has(input:checked) { border-color: var(--sand); background: var(--accent-soft); }
+.share-card:has(input:focus-visible) { outline: 2px solid var(--accent-edge); outline-offset: 2px; }
+.share-name { display: grid; gap: var(--space-2); font-size: var(--size-md); color: var(--muted); }
+.share-name[hidden] { display: none; }
+.share-name input, #join-invite, .prompt-share input[type='text'], #auto-alias {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--heading);
+  font: var(--size-lg) / var(--leading-ui) var(--font-ui);
+}
+#join-invite { resize: none; font-family: var(--font-mono); font-size: var(--size-sm); word-break: break-all; }
+.share-preview { margin: 0; min-height: 1.4em; font-size: var(--size-md); color: var(--muted); }
+.share-preview.is-good { color: var(--success); }
+.share-preview.is-bad { color: var(--warning); }
+.prompt-share { display: flex; align-items: center; gap: var(--space-4); font-size: var(--size-md); color: var(--muted); }
+.prompt-share label { display: flex; align-items: center; gap: var(--space-3); cursor: pointer; white-space: nowrap; }
+.prompt-share #auto-alias { flex: 1; min-width: 0; }
+.prompt-share #auto-alias[hidden] { display: none; }

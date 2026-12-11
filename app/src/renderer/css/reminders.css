@@ -1,0 +1,111 @@
+/*
+ * Reminders (remindersView.js), a page of the assistant panel: set like its neighbours in
+ * activity.css — the interface face, rows between hairlines, actions as quiet text.
+ */
+
+.rm-form { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-3); border-bottom: 1px solid var(--divider); }
+.rm-form input, .rm-form select {
+  min-width: 0; padding: 5px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text); font: inherit; font-size: var(--size-sm);
+}
+.rm-form input:focus-visible, .rm-form select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rm-time { color-scheme: light dark; font-variant-numeric: tabular-nums; }
+.rm-row { display: flex; gap: var(--space-2); }
+.rm-row .rm-time { flex: 1; }
+/* Who it is for (a shared vault only): its own line under the time, so the panel stays narrow. */
+.rm-row { flex-wrap: wrap; }
+.rm-row .rm-who { flex: 1 1 100%; order: 3; }
+.rm-who[hidden] { display: none; }
+.rm-add {
+  padding: 4px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--panel-soft); color: var(--heading); font: inherit; font-size: var(--size-sm); cursor: pointer;
+}
+.rm-add:hover { background: var(--accent-faint); }
+.rm-quick { display: flex; flex-wrap: wrap; gap: 2px var(--space-4); }
+.rm-chip {
+  padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--size-xs); cursor: pointer;
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 2px;
+  transition: color var(--dur-fast) var(--ease), text-decoration-color var(--dur-fast) var(--ease);
+}
+.rm-chip:hover { color: var(--heading); text-decoration-color: currentColor; }
+.rm-error { color: var(--sand); font-size: var(--size-xs); }
+.rm-error:empty { display: none; }
+
+.rm-item { display: flex; align-items: flex-start; gap: var(--space-3); padding: 7px var(--space-4); border-bottom: 1px solid var(--divider); }
+.rm-body { flex: 1; min-width: 0; }
+.rm-what { color: var(--text); font-size: var(--size-sm); line-height: 1.45; overflow-wrap: anywhere; }
+.rm-meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin-top: 1px; color: var(--faint); font-size: var(--size-xs); font-variant-numeric: tabular-nums; }
+.rm-by { color: var(--muted); }
+.rm-item.is-shown .rm-what { color: var(--muted); }
+.rm-remove {
+  flex: none; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--faint); cursor: pointer; opacity: 0; transition: opacity var(--dur-fast) var(--ease);
+}
+.rm-item:hover .rm-remove, .rm-remove:focus-visible { opacity: 1; }
+.rm-remove:hover { color: var(--heading); background: var(--accent-faint); }
+.rm-remove .ex-icon { width: 12px; height: 12px; }
+.rm-earlier { display: flex; justify-content: space-between; align-items: baseline; }
+.rm-empty { padding-top: 8vh; }
+
+/*
+ * Expanded (assistantView.js; the frame is activity.css's): the form is one raised box, as the
+ * expanded prompt is — the line to be reminded of across the top, the quick times as pills and the
+ * time, who and Add along its foot.
+ */
+.body-row.is-assistant-wide .rm-form {
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'text text' 'quick row' 'error error';
+  gap: var(--space-5) var(--space-5);
+  margin-bottom: var(--space-4);
+  padding: var(--space-6) var(--space-6) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--page-raised);
+  box-shadow: 0 10px 32px rgb(0 0 0 / 0.22);
+}
+.body-row.is-assistant-wide .rm-form .rm-text {
+  grid-area: text;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--heading);
+  font-size: var(--size-lg);
+}
+.body-row.is-assistant-wide .rm-form .rm-text:focus-visible { outline: none; }
+.body-row.is-assistant-wide .rm-quick { grid-area: quick; align-self: center; gap: var(--space-3); }
+.body-row.is-assistant-wide .rm-chip {
+  height: 26px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-size: var(--size-sm);
+  text-decoration: none;
+}
+.body-row.is-assistant-wide .rm-chip:hover { background: var(--accent-faint); }
+.body-row.is-assistant-wide .rm-row { grid-area: row; flex-wrap: nowrap; align-items: center; gap: var(--space-3); }
+.body-row.is-assistant-wide .rm-row :is(.rm-time, .rm-who) {
+  flex: none;
+  order: 0;
+  height: 26px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--size-sm);
+}
+.body-row.is-assistant-wide .rm-add {
+  height: 26px;
+  padding: 0 var(--space-6);
+  border-color: var(--heading);
+  border-radius: var(--radius-pill);
+  background: var(--heading);
+  color: var(--bg);
+}
+.body-row.is-assistant-wide .rm-add:hover { background: var(--heading); filter: brightness(0.92); }
+.body-row.is-assistant-wide .rm-error { grid-area: error; font-size: var(--size-sm); }
+
+.body-row.is-assistant-wide .rm-item { gap: var(--space-5); padding: var(--space-5) var(--space-6); }
+.body-row.is-assistant-wide .rm-what { font-size: var(--size-md); }
+.body-row.is-assistant-wide .rm-meta { margin-top: 2px; gap: 0 var(--space-5); font-size: var(--size-sm); }
+.body-row.is-assistant-wide .rm-remove { width: 24px; height: 24px; }
+.body-row.is-assistant-wide .rm-empty { padding-top: 12vh; }
+

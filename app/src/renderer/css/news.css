@@ -1,0 +1,191 @@
+/* The News view (plan 01 §5.7): the list owns the space. The centred crumb (which slides to the list of sets),
+   one balanced control row, then the river. Both themes, tokens only; the bar and pills are Atlas's. */
+
+.center:has(.news) { position: relative; }
+
+.news {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--size-lg)/var(--leading-ui) var(--font-ui);
+}
+.news[hidden] { display: none; }
+.news button { font: inherit; color: inherit; cursor: pointer; }
+.news input, .news textarea, .news select {
+  font: var(--size-md)/var(--leading-ui) var(--font-ui);
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+}
+
+/* --- crumb row: the set's name, centred, like Atlas's bar ------------------------------------------- */
+.news-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 45px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-soft);
+}
+.news-crumb {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 60%;
+  padding: 2px 10px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--heading) !important; font-size: var(--size-lg);
+}
+.news-crumb:hover { background: var(--accent-faint); }
+.news-crumb-arrow { position: relative; top: -1px; color: var(--muted); font-size: 19px; line-height: 1; transition: transform 260ms var(--ease); }
+.news-crumb-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.news[data-page='sets'] .news-crumb-arrow { transform: rotate(180deg); }
+
+/* --- the two pages: the river, and the list of sets it slides to -------------------------------------- */
+.news-pages { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.news-page { position: absolute; inset: 0; display: flex; flex-direction: column; transition: transform 280ms var(--ease); }
+.news-sets { transform: translateX(-100%); }
+.news[data-page='sets'] .news-sets { transform: none; }
+.news[data-page='sets'] .news-feed { transform: translateX(100%); }
+@media (prefers-reduced-motion: reduce) { .news-page, .news-crumb-arrow { transition: none; } }
+:root[data-motion='reduced'] :is(.news-page, .news-crumb-arrow), :root[data-motion='off'] :is(.news-page, .news-crumb-arrow) { transition: none; }
+
+/* The river's column: the control row and the cards share one width, so the row is balanced over them. */
+.news-controls, .news-river { padding-left: max(24px, calc((100% - 720px) / 2)); padding-right: max(24px, calc((100% - 720px) / 2)); }
+
+/* --- control row ------------------------------------------------------------------------------------- */
+.news-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding-top: 14px; padding-bottom: 6px; }
+.news-controls[hidden], .news-river[hidden] { display: none; }
+.news-filters { display: flex; padding: 2px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--panel); }
+.news-filter { padding: 4px 12px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted) !important; font-size: var(--size-md) !important; }
+.news-filter:hover { color: var(--heading) !important; }
+.news-filter.is-on { background: var(--accent-soft); color: var(--heading) !important; box-shadow: inset 0 0 0 1px var(--accent-edge); }
+.news-controls-end { flex: 1; justify-content: flex-end; display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.news .news-search { width: 180px; min-width: 72px; flex: 0 1 180px; padding: 4px 12px; border-radius: var(--radius-pill); background: var(--panel); }
+.news .news-search:focus { outline: none; border-color: var(--accent-edge); }
+.news-add-button {
+  width: 28px; height: 28px; border: 1px solid var(--border); border-radius: var(--radius-pill);
+  background: transparent; color: var(--muted) !important; font-size: var(--size-lg); line-height: 1;
+}
+.news-add-button:hover { color: var(--heading) !important; border-color: var(--accent-edge); }
+
+/* --- the river ---------------------------------------------------------------------------------------- */
+.news-river { flex: 1; min-height: 0; overflow: auto; padding-top: 6px; padding-bottom: 24px; }
+.news-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px;
+  padding: 14px 14px; border-bottom: 1px solid var(--divider); border-radius: var(--radius-md); cursor: pointer;
+}
+.news-item:hover, .news-item:focus-visible { background: var(--accent-faint); outline: none; }
+.news-item-text { display: grid; gap: 4px; min-width: 0; }
+.news-item-head { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--muted); font-size: var(--size-sm); }
+.news-pin { width: 12px; height: 12px; color: var(--accent-deep); flex: none; }
+.news-pin path { fill: currentColor; stroke: currentColor; }
+.news-source { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.news-when { flex: none; color: var(--faint); }
+.news-when::before { content: '·'; margin-right: 6px; }
+.news-title { overflow-wrap: anywhere; margin: 0; font: 600 var(--size-editor)/1.3 var(--font-prose); color: var(--text); }
+.news-item.is-read .news-title { color: var(--muted); }
+.news-summary {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  color: var(--muted); font-size: var(--size-md);
+}
+.news-summary p, .news-summary ul, .news-summary ol, .news-summary blockquote { margin: 0; }
+.news-summary a { color: var(--accent); }
+.news-note { overflow-wrap: anywhere; color: var(--faint); font-size: var(--size-sm); font-style: italic; }
+.news-thumb { width: 112px; height: 76px; object-fit: cover; border-radius: var(--radius-sm); background: var(--panel); }
+.news-nothing { padding: 48px 0; text-align: center; color: var(--faint); font-size: var(--size-md); }
+.news-nothing[hidden] { display: none; }
+
+/* --- empty state: one field and one text button, in the middle ------------------------------------------ */
+.news-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); padding-bottom: 8vh; }
+.news-empty[hidden] { display: none; }
+.news .news-paste { width: min(380px, calc(100% - 48px)); padding: 9px 16px; border-radius: var(--radius-pill); text-align: center; font-size: var(--size-lg); }
+.news .news-paste:focus { outline: none; border-color: var(--accent-edge); text-align: left; }
+.news-import { border: 0; background: transparent; color: var(--muted) !important; font-size: var(--size-md) !important; }
+.news-import:hover { color: var(--heading) !important; }
+
+/* --- the list of sets ----------------------------------------------------------------------------------- */
+.news-set-list { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: 48px var(--space-6); overflow: auto; }
+.news-set-group .news-set { width: 100%; }
+.news-set {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  width: min(420px, 100%); padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--panel); text-align: left; font-size: var(--size-editor) !important;
+}
+.news-set:hover { border-color: var(--accent-edge); background: var(--accent-faint); }
+.news-set.is-on { border-color: var(--accent-edge); }
+.news-set-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.news-set-count { color: var(--muted); font-size: var(--size-sm); font-variant-numeric: tabular-nums; }
+.news-set.is-new { justify-content: center; width: auto; margin-top: var(--space-3); padding: 8px 18px; border-radius: var(--radius-pill); background: transparent; color: var(--muted) !important; font-size: var(--size-lg) !important; }
+.news-set.is-new:hover { color: var(--heading) !important; }
+.news-sets .news-ask { width: min(420px, 100%); }
+
+/* --- reading beside the river: News and the browser pane open together split the centre --------------- */
+.center:has(> .news:not([hidden])):has(> .web-browser:not([hidden])) > .news { right: 50%; border-right: 1px solid var(--border); }
+.center:has(> .news:not([hidden])):has(> .web-browser:not([hidden])) > .web-browser { left: 50%; }
+
+/* --- the "N new" pill: what arrived above while you read further down --------------------------------- */
+.news-fresh {
+  position: absolute; top: 62px; left: 50%; z-index: 3; transform: translateX(-50%);
+  padding: 4px 14px; border: 1px solid var(--accent-edge); border-radius: var(--radius-pill);
+  background: var(--panel); color: var(--heading) !important; font-size: var(--size-md) !important; box-shadow: var(--shadow-low);
+  animation: news-fresh-in var(--dur-enter, 320ms) var(--ease-settle, ease-out);
+}
+.news-fresh[hidden] { display: none; }
+@keyframes news-fresh-in { from { opacity: 0; transform: translate(-50%, -6px); } }
+:root[data-motion='reduced'] .news-fresh, :root[data-motion='off'] .news-fresh { animation: none; }
+@media (prefers-reduced-motion: reduce) { .news-fresh { animation: none; } }
+
+/* --- site icons, and sources under their set ------------------------------------------------------------ */
+.news-site { width: 14px; height: 14px; flex: none; border-radius: 3px; }
+.news-set-group { display: flex; flex-direction: column; align-items: center; gap: 2px; width: min(420px, 100%); }
+.news-source-list { display: grid; width: 100%; padding: 4px 0 6px 18px; }
+.news-source-row { display: flex; align-items: center; gap: 8px; padding: 3px 8px; border-radius: 6px; color: var(--muted); font-size: var(--size-md); cursor: default; }
+.news-source-row:hover { background: var(--accent-faint); color: var(--text); }
+.news-source-row.is-muted .news-source-name { text-decoration: line-through; color: var(--faint); }
+.news-source-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.news-source-dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--accent-edge); }
+.news-source-dot.is-failing { background: var(--faint); }
+
+/* --- the add popover ---------------------------------------------------------------------- */
+.news-add {
+  position: absolute;
+  top: 58px; left: 50%; transform: translateX(-50%);
+  z-index: 6; width: min(440px, calc(100% - 28px));
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px;
+  max-height: calc(100% - 72px); overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--accent-edge); border-radius: var(--radius-md);
+  background: var(--panel); box-shadow: var(--shadow-mid);
+}
+.news-add-head { color: var(--heading); font-size: var(--size-lg); }
+.news-add-input { width: 100%; resize: vertical; min-height: 64px; }
+.news-add-find { justify-self: start; padding: 5px 14px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--panel); color: var(--text); }
+.news-add-results { display: grid; gap: 6px; max-height: 220px; overflow: auto; }
+.news-add-result { display: flex; gap: 10px; align-items: flex-start; padding: 6px 8px; border-radius: var(--radius-sm); }
+.news-add-result:hover { background: var(--panel-soft); }
+.news-add-text { display: grid; gap: 2px; min-width: 0; }
+.news-add-title { overflow-wrap: anywhere; color: var(--text); }
+.news-add-sub { color: var(--muted); font-size: var(--size-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.news-add-set select { flex: 1; min-width: 0; max-width: 100%; }
+.news-add-set > span { flex: none; }
+.news-add-set { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: var(--size-md); }
+.news-add-set[hidden] { display: none; }
+.news-add-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.news-add-actions button { padding: 5px 14px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--panel); color: var(--text); }
+.news-add-actions button:first-child { background: var(--ink-button); color: var(--ink-button-text); }
+.news-add :is(button, input):disabled { opacity: 0.55; }
+
+/* --- the one-field ask --------------------------------------------------------------------- */
+.news-ask { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--panel); }
+.news-ask label { display: grid; gap: 6px; color: var(--muted); font-size: var(--size-sm); }
+.news-ask input { width: 100%; }
+
+@container news-pane (max-width: 420px) {
+  .news-item { gap: 10px; padding-inline: 6px; }
+  .news-thumb { width: 72px; height: 56px; }
+}
+.news { container: news-pane / inline-size; }

@@ -1,0 +1,43 @@
+/*
+ * Presenting a note (slides.js): each slide a 1280×720 page in the reading view's type, scaled to
+ * the window. Slides share the writing palette: light grey by default, black in Dark.
+ */
+
+.slides {
+  position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column;
+  background: #000; color: var(--text); outline: none;
+}
+.slides-deck { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; cursor: default; }
+.slide {
+  position: absolute; width: 1280px; height: 720px; box-sizing: border-box; padding: 64px 96px;
+  background: var(--bg); overflow: hidden; transform: scale(var(--slide-scale, 1)); transform-origin: center;
+  display: none; --size-editor: 30px; --zoom: 1;
+}
+.slide.is-current { display: flex; flex-direction: column; }
+.slide-page { width: 100%; }
+.slide.is-title { justify-content: center; text-align: center; }
+.slide.is-title .tok-h1 { font-size: 2em; }
+.slide .cm-line { text-wrap: balance; }
+.slide .cm-editor, .slide .cm-scroller { height: auto !important; overflow: visible !important; background: transparent; }
+.slide .cm-editor .cm-content { padding: 0; max-width: none; font-size: var(--size-editor); line-height: 1.45; }
+.slide .cm-editor .cm-line { padding: 0; }
+.slide .tok-h1 { font-size: 1.9em; }
+.slide .tok-h2 { font-size: 1.55em; }
+.slide img { max-height: 470px; object-fit: contain; }
+
+/* All slides at once (O): a grid of small pages, the current one marked; click one to go there. */
+.slides.is-overview .slides-deck { display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 24px; padding: 32px; overflow-y: auto; }
+.slides.is-overview .slide {
+  position: relative; display: flex; flex-direction: column; flex: none; transform: scale(var(--thumb-scale, 0.2)); transform-origin: top left;
+  margin: 0 calc(1280px * (var(--thumb-scale, 0.2) - 1)) calc(720px * (var(--thumb-scale, 0.2) - 1)) 0; cursor: pointer;
+  outline: 6px solid transparent;
+}
+.slides.is-overview .slide.is-current { outline-color: var(--accent); }
+.slides.is-overview .slide::after { content: attr(data-index); position: absolute; right: 24px; bottom: 16px; font-size: 40px; color: var(--muted); }
+
+/* The presenter's strip (N): this slide's notes, where you are, and the time. */
+.slides-strip { flex: none; display: flex; gap: 32px; align-items: flex-start; max-height: 30vh; padding: 16px 32px; background: #111; color: #eee; font-family: var(--font-ui); }
+.slides-strip[hidden] { display: none; }
+.slides-notes { flex: 1; overflow-y: auto; white-space: pre-wrap; font-size: 18px; line-height: 1.5; }
+.slides-notes.is-empty { color: #888; font-style: italic; }
+.slides-meta { flex: none; font-size: 18px; font-variant-numeric: tabular-nums; color: #bbb; }

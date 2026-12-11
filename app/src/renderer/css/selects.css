@@ -1,0 +1,39 @@
+/* Dark-chrome native selects never flash a bright white/blue Windows OS dropdown. */
+.panel select,
+.composer select,
+.titlebar select,
+.settings-dialog select,
+.net-dialog select {
+  color-scheme: dark;
+}
+select option,
+select optgroup {
+  background-color: var(--float, #17171a);
+  color: var(--text, #e4e4e0);
+}
+
+/* Shared dropdown indicator. Load after surface styles so field padding stays consistent.
+   Multi-select lists, PDF viewer controls, transparent property icons, and the composer's
+   existing indicator retain their own presentation. The native select keeps keyboard input. */
+select:not([multiple]):not([size]):not(.prop-type-select):not(.assistant-controls select):not(.pdf-reader select) {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  padding-inline-end: 32px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 16px center, right 12px center;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+
+/* Keep the indicator visible in system high-contrast modes. */
+@media (forced-colors: active) {
+  select:not([multiple]):not([size]):not(.prop-type-select):not(.assistant-controls select):not(.pdf-reader select) {
+    appearance: auto;
+    -webkit-appearance: auto;
+    background-image: none;
+    padding-inline-end: 8px;
+  }
+}

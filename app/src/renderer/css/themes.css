@@ -1,0 +1,198 @@
+/*
+ * The themes beyond Classic. Loaded after instrument.css.
+ *
+ * A theme is a family of colours with a light and a dark mode (looks.js). The mode — a paper page
+ * or a dark one — is `data-palette`, and every rule that cares which is on already reads that.
+ * A theme here only re-values tokens: on the root for the chrome, and on the writing surfaces
+ * (the same list shell.css scopes its paper to) once for each mode. Material variants reuse
+ * these palettes; materials.css adds their surface finish.
+ */
+
+/* --- Graphite: the side panels in charcoal, the bands above them still black — grey is the
+   panels' colour here, not everything's. ------------------------------------------------------ */
+:root:is([data-theme='graphite'], [data-theme='graphite-metallic']) {
+  --statusbar-bg: #050506; --statusbar-text: #a2a2a9; --statusbar-mark: #a2a2a9; --statusbar-pinned: #f4f4f2;
+  --bg: #1a1b1d; --panel: #2c2d32; --panel-soft: #111214; --raised: #383940; --float: #34353b;
+  --titlebar-bg: #0a0a0b; --composer-surface: #37383e; --composer-outline: #606167;
+  --muted: #b6b7be; --faint: #8a8b93;
+}
+:root:is([data-theme='graphite'], [data-theme='graphite-metallic']):not([data-palette='dark']) :is(.editor-host, .statusbar, .explorer, .ex-menu, .goals, .pdf-reader, .slides, .qn-card, .pane-divider, .web-browser) { --bg: #dedede; --panel: #e9e9e9; --panel-soft: #c9c9c9; --raised: #e9e9e9; --float: #e9e9e9; }
+:root:is([data-theme='graphite'], [data-theme='graphite-metallic'])[data-palette='dark'] :is(.editor-host, .statusbar, .explorer, .ex-menu, .goals, .pdf-reader, .slides, .qn-card, .pane-divider, .web-browser) { --bg: #0b0b0c; --panel: #121215; --panel-soft: #08080a; --raised: #1a1a1e; --float: #17171a; }
+
+/* --- Parchment: warm paper and lamp-black — sand where Classic is grey -------------------------- */
+:root:is([data-theme='parchment'], [data-theme='parchment-metallic']) {
+  --bg: #110f0b; --panel: #1a1711; --panel-soft: #0c0a07; --raised: #252018; --float: #201c14;
+  --accent: #bd3a2a; --accent-deep: #8a1a0b;
+  --titlebar-bg: #080705; --composer-surface: #231f17; --composer-outline: #4f4838;
+  --border: rgb(216 199 159 / 0.16); --edge-strong: rgb(216 199 159 / 0.4);
+  --heading: #f4ecda; --text: #e5dcc8; --editor: #d6ccb6; --muted: #b3a88f; --faint: #857b66;
+  --accent-soft: rgb(216 199 159 / 0.1); --accent-faint: rgb(216 199 159 / 0.06); --accent-edge: rgb(216 199 159 / 0.24);
+  --ink-button: #e5dbc3; --ink-button-text: #16120b;
+}
+:root:is([data-theme='parchment'], [data-theme='parchment-metallic']):not([data-palette='dark']) :is(.editor-host, .statusbar, .explorer, .ex-menu, .goals, .pdf-reader, .slides, .qn-card, .pane-divider, .web-browser) {
+  --bg: #f0e9d7; --panel: #f7f1e2; --panel-soft: #e3d9bd; --raised: #f7f1e2; --float: #f7f1e2;
+  --border: color-mix(in oklab, #2a2114 16%, transparent);
+  --heading: #16120b; --text: #221c12; --editor: #352d20; --muted: #5c5241; --faint: #857a66;
+  --accent: #8a1a0b; --ink-button: #16120b; --ink-button-text: #f4ecda;
+  --frame-ink: rgb(42 33 20 / 0.24);
+  --accent-soft: color-mix(in srgb, #2a2114 8%, transparent); --accent-faint: color-mix(in srgb, #2a2114 5%, transparent);
+  --accent-edge: color-mix(in srgb, #8a1a0b 30%, transparent);
+  --divider: color-mix(in oklab, #2a2114 12%, transparent); --divider-strong: color-mix(in oklab, #2a2114 22%, transparent);
+}
+:root:is([data-theme='parchment'], [data-theme='parchment-metallic'])[data-palette='dark'] :is(.editor-host, .statusbar, .explorer, .ex-menu, .goals, .pdf-reader, .slides, .qn-card, .pane-divider, .web-browser) {
+  --bg: #14110c; --panel: #1c1812; --panel-soft: #0e0c08; --raised: #272219; --float: #221d15;
+  --border: rgb(216 199 159 / 0.16);
+  --heading: #f4ecda; --text: #e5dcc8; --editor: #d6ccb6; --muted: #b3a88f; --faint: #857b66;
+  --accent-soft: rgb(216 199 159 / 0.1); --accent-faint: rgb(216 199 159 / 0.06); --accent-edge: rgb(216 199 159 / 0.24);
+  --divider: rgb(216 199 159 / 0.12); --divider-strong: rgb(216 199 159 / 0.2); --frame-ink: rgb(216 199 159 / 0.2);
+  --ink-button: #e5dbc3; --ink-button-text: #16120b;
+}
+
+/* --- Daylight: no black at all. Light, it is the page's grey-white all the way out, ink on paper;
+   dark, it is dusk — soft greys with the lamp not yet lit. ------------------------------------ */
+:root:is([data-theme='daylight'], [data-theme='daylight-metallic']):not([data-palette='dark']) {
+  color-scheme: light;
+  --bg: #d2d2d2; --panel: #dadada; --panel-soft: #c9c9c9; --raised: #e6e6e6; --float: #ececec;
+  --titlebar-bg: #bdbdbd; --composer-surface: #e6e6e6; --composer-outline: #a6a6a6;
+  --border: rgb(11 11 12 / 0.15); --edge-strong: rgb(11 11 12 / 0.42);
+  --heading: #0b0b0c; --text: #17181b; --editor: #2b2c30; --muted: #4d4d52; --faint: #737378;
+  --accent: #940302; --accent-text: #ffffff;
+  --accent-soft: rgb(11 11 12 / 0.08); --accent-faint: rgb(11 11 12 / 0.045); --accent-edge: rgb(11 11 12 / 0.22);
+  --ink-button: #0b0b0c; --ink-button-text: #f4f4f2;
+  --hairline-light: inset 0 1px 0 rgb(255 255 255 / 0.4);
+  --shadow-low: 0 8px 24px rgb(0 0 0 / 0.1), var(--hairline-light);
+  --shadow-mid: 0 12px 32px rgb(0 0 0 / 0.14), var(--hairline-light);
+  --shadow-high: 0 24px 80px rgb(0 0 0 / 0.2), var(--hairline-light);
+  --success: #3f6b42; --warning: #8a6d1f; --error: #a23a36;
+}
+:root:is([data-theme='daylight'], [data-theme='daylight-metallic'])[data-palette='dark'] {
+  --bg: #2c2c2e; --panel: #353537; --panel-soft: #262628; --raised: #424245; --float: #3e3e41;
+  --titlebar-bg: #1f1f21; --composer-surface: #414144; --composer-outline: #6b6b6f;
+  --border: rgb(244 244 242 / 0.14); --muted: #bdbdc2; --faint: #929298;
+}
+:root:is([data-theme='daylight'], [data-theme='daylight-metallic'])[data-palette='dark'] :is(.editor-host, .statusbar, .explorer, .ex-menu, .goals, .pdf-reader, .slides, .qn-card, .pane-divider, .web-browser) { --bg: #323234; --panel: #3c3c3f; --panel-soft: #2a2a2c; --raised: #464649; --float: #424245; --border: rgb(244 244 242 / 0.14); --muted: #bdbdc2; --faint: #929298; }
+
+/* --- Oxblood: black, white, and one deep red. The red is spent in one place — the two side
+   panels and what floats above them — so the bands, the page and the type stay black and white
+   and the colour reads as a decision, not a wash. ------------------------------------------------ */
+:root:is([data-theme='oxblood'], [data-theme='oxblood-metallic']) {
+  --bg: #0b0b0c; --panel: #1f0a0f; --panel-soft: #050506; --raised: #2e1218; --float: #270f14;
+  --statusbar-bg: #050506; --statusbar-text: #a2a2a9; --statusbar-mark: #a2a2a9; --statusbar-pinned: #f4f4f2;
+  --titlebar-bg: #020202; --composer-surface: #2c1117; --composer-outline: #5e343c;
+  --muted: #b0a6a7; --faint: #7d7172; --accent: #d81b3c;
+}
+:root:is([data-theme='oxblood'], [data-theme='oxblood-metallic'])[data-palette='dark'] :is(.editor-host, .statusbar, .explorer, .ex-menu, .goals, .pdf-reader, .slides, .qn-card, .pane-divider, .web-browser) { --accent: #d81b3c; --panel: #121215; --raised: #1a1a1e; --float: #17171a; }
+:root:is([data-theme='oxblood'], [data-theme='oxblood-metallic']):not([data-palette='dark']) :is(.editor-host, .statusbar, .explorer, .ex-menu, .goals, .pdf-reader, .slides, .qn-card, .pane-divider, .web-browser) { --accent: #8f0a1e; --accent-edge: color-mix(in srgb, #8f0a1e 30%, transparent); }
+
+/* Circuit: teal substrate, mint signals, and copper contacts. */
+:root[data-theme='circuit'] {
+  --bg: #09191d; --panel: #10272b; --panel-soft: #071317; --raised: #19363b; --float: #153036;
+  --titlebar-bg: #061013; --composer-surface: #0b2025; --composer-outline: #3e6868;
+  --heading: #e6f5ef; --text: #cde4dc; --editor: #bad2ca; --muted: #9dbfb6; --faint: #789c94;
+  --accent: #78dfbf; --accent-deep: #49b899; --accent-text: #071c17;
+  --border: rgb(154 217 201 / 0.18); --edge-strong: rgb(154 217 201 / 0.48);
+  --divider: rgb(154 217 201 / 0.12); --divider-strong: rgb(154 217 201 / 0.26);
+  --accent-soft: rgb(120 223 191 / 0.12); --accent-faint: rgb(120 223 191 / 0.055); --accent-edge: rgb(120 223 191 / 0.36);
+  --ink-button: #a0e4cb; --ink-button-text: #08231c;
+  --circuit-contact: #cdb080; --circuit-grid: rgb(125 205 181 / 0.035);
+  --statusbar-bg: #071317; --statusbar-text: #9dbfb6; --statusbar-mark: #9dbfb6; --statusbar-pinned: #a0e4cb;
+  --hairline-light: inset 0 1px 0 rgb(177 237 220 / 0.1);
+}
+:root[data-theme='circuit']:not([data-palette='dark']) :is(.editor-host, .statusbar, .explorer, .ex-menu, .goals, .pdf-reader, .slides, .qn-card, .pane-divider, .web-browser) {
+  --bg: #eef6f3; --panel: #f5faf8; --panel-soft: #d6e6df; --raised: #f9fcfb; --float: #f5faf8;
+  --heading: #102e28; --text: #203e36; --editor: #29483f; --muted: #4c6a60; --faint: #607d72;
+  --accent: #176a52; --accent-deep: #10533f; --accent-text: #f2faf6;
+  --border: rgb(20 66 51 / 0.19); --edge-strong: rgb(20 66 51 / 0.46); --frame-ink: rgb(20 66 51 / 0.25);
+  --divider: rgb(20 66 51 / 0.12); --divider-strong: rgb(20 66 51 / 0.24);
+  --accent-soft: rgb(23 106 82 / 0.1); --accent-faint: rgb(23 106 82 / 0.055); --accent-edge: rgb(23 106 82 / 0.3);
+  --ink-button: #174b3b; --ink-button-text: #edf8f2;
+}
+:root[data-theme='circuit'][data-palette='dark'] :is(.editor-host, .statusbar, .explorer, .ex-menu, .goals, .pdf-reader, .slides, .qn-card, .pane-divider, .web-browser) {
+  --bg: #0b1c20; --panel: #122b30; --panel-soft: #07171b; --raised: #1a373d; --float: #153036;
+  --heading: #e6f5ef; --text: #cde4dc; --editor: #bad2ca; --muted: #9dbfb6; --faint: #789c94;
+  --accent: #78dfbf; --accent-deep: #49b899; --accent-text: #071c17;
+  --border: rgb(154 217 201 / 0.18); --frame-ink: rgb(154 217 201 / 0.26);
+  --divider: rgb(154 217 201 / 0.12); --divider-strong: rgb(154 217 201 / 0.26);
+  --accent-soft: rgb(120 223 191 / 0.12); --accent-faint: rgb(120 223 191 / 0.055); --accent-edge: rgb(120 223 191 / 0.36);
+  --ink-button: #a0e4cb; --ink-button-text: #08231c;
+}
+
+/* Circuit noir: Integra's white plates, black substrate, and deep red signals. */
+:root[data-theme='circuit-noir'] {
+  --bg: #08080a; --panel: #101013; --panel-soft: #050506; --raised: #21191e; --float: #1a1418;
+  --titlebar-bg: #030304; --composer-surface: #110b0f; --composer-outline: #67404c;
+  --heading: #faf8f7; --text: #eae5e7; --editor: #d8d1d5; --muted: #bdb3ba; --faint: #95868e;
+  --accent: #ce2644; --accent-deep: #8a0b24; --accent-text: #ffffff;
+  --border: rgb(249 239 244 / 0.18); --edge-strong: rgb(249 239 244 / 0.48);
+  --divider: rgb(249 239 244 / 0.12); --divider-strong: rgb(249 239 244 / 0.26);
+  --accent-soft: rgb(150 15 42 / 0.24); --accent-faint: rgb(150 15 42 / 0.12); --accent-edge: rgb(206 38 68 / 0.55);
+  --ink-button: #f4f1f2; --ink-button-text: #16090f;
+  --circuit-contact: #f4f1f2; --circuit-grid: rgb(245 238 241 / 0.035);
+  --circuit-ambient: rgb(170 21 51 / 0.075); --circuit-glint: rgb(245 238 241 / 0.055);
+  --statusbar-bg: #050506; --statusbar-text: #bdb3ba; --statusbar-mark: #bdb3ba; --statusbar-pinned: #f4f1f2;
+  --hairline-light: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+:root[data-theme='circuit-noir']:not([data-palette='dark']) :is(.editor-host, .statusbar, .explorer, .ex-menu, .goals, .pdf-reader, .slides, .qn-card, .pane-divider, .web-browser) {
+  --bg: #f4f3f1; --panel: #ffffff; --panel-soft: #e4dfe1; --raised: #ffffff; --float: #ffffff;
+  --heading: #160c12; --text: #2b2027; --editor: #392b34; --muted: #66545f; --faint: #7a6572;
+  --accent: #890b25; --accent-deep: #6c081d; --accent-text: #ffffff;
+  --border: rgb(50 10 28 / 0.18); --edge-strong: rgb(50 10 28 / 0.46); --frame-ink: rgb(50 10 28 / 0.26);
+  --divider: rgb(50 10 28 / 0.12); --divider-strong: rgb(50 10 28 / 0.24);
+  --accent-soft: rgb(137 11 37 / 0.09); --accent-faint: rgb(137 11 37 / 0.045); --accent-edge: rgb(137 11 37 / 0.32);
+  --ink-button: #78091f; --ink-button-text: #ffffff;
+}
+:root[data-theme='circuit-noir'][data-palette='dark'] :is(.editor-host, .statusbar, .explorer, .ex-menu, .goals, .pdf-reader, .slides, .qn-card, .pane-divider, .web-browser) {
+  --bg: #0c0b0e; --panel: #171216; --panel-soft: #060507; --raised: #241b21; --float: #1c151b;
+  --heading: #faf8f7; --text: #eae5e7; --editor: #d8d1d5; --muted: #bdb3ba; --faint: #95868e;
+  --accent: #ce2644; --accent-deep: #8a0b24; --accent-text: #ffffff;
+  --border: rgb(249 239 244 / 0.18); --frame-ink: rgb(249 239 244 / 0.26);
+  --divider: rgb(249 239 244 / 0.12); --divider-strong: rgb(249 239 244 / 0.26);
+  --accent-soft: rgb(150 15 42 / 0.24); --accent-faint: rgb(150 15 42 / 0.12); --accent-edge: rgb(206 38 68 / 0.55);
+  --ink-button: #f4f1f2; --ink-button-text: #16090f;
+}
+
+/* The note bookmark seal and Atlas star share a theme's metal/accent palette.
+   Classic keeps its original treatments; Graphite only makes the seal white. */
+:root:is([data-theme='graphite'], [data-theme='graphite-metallic']) {
+  --note-seal-color: #ffffff; --note-seal-active: #ffffff;
+}
+:root:is([data-theme='parchment'], [data-theme='parchment-metallic']) {
+  --note-seal-color: #d8bc80; --note-seal-active: #f0d9a2;
+  --atlas-star-color: #d8bc80; --atlas-star-hover: #f0d9a2;
+}
+:root:is([data-theme='daylight'], [data-theme='daylight-metallic']) {
+  --note-seal-color: #a7b6cc; --note-seal-active: #d3dceb;
+  --atlas-star-color: #46566f; --atlas-star-hover: #243650;
+}
+:root:is([data-theme='daylight'], [data-theme='daylight-metallic'])[data-palette='dark'] {
+  --atlas-star-color: #b8c3d4; --atlas-star-hover: #e0e7f1;
+}
+:root:is([data-theme='oxblood'], [data-theme='oxblood-metallic']) {
+  --note-seal-color: #ffffff; --note-seal-active: #ffffff;
+  --atlas-star-color: #c23651; --atlas-star-hover: #ec607b;
+}
+:root[data-theme='lysios'] {
+  --note-seal-color: #ffffff; --note-seal-active: #ffffff;
+  --atlas-star-color: #c68c9f; --atlas-star-hover: #e2b1c1;
+}
+:root[data-theme='circuit'] {
+  --note-seal-color: #ffffff; --note-seal-active: #ffffff;
+  --atlas-star-color: #78dfbf; --atlas-star-hover: #a6efd9;
+}
+:root[data-theme='circuit-noir'] {
+  --note-seal-color: #cc3357; --note-seal-active: #f06686;
+  --atlas-star-color: #cc3357; --atlas-star-hover: #f06686;
+}
+.titlebar .atlas-toggle.is-on { color: var(--atlas-star-color, #bd2636); }
+.titlebar .atlas-toggle:hover { color: var(--atlas-star-hover, var(--heading)); }
+.bookmark-seal.bookmark-note-seal { color: var(--note-seal-color, var(--faint)); }
+.bookmark-seal.bookmark-note-seal:is(.is-pinned, :focus-visible) { color: var(--note-seal-active, var(--accent)); }
+.bookmark-seal.bookmark-note-seal:not(.is-pinned):hover { color: var(--note-seal-active, var(--heading)); }
+
+/* The footer under a note is one of the shell's bottom panels, so every themed look gives it the
+   sidebar footer's own colour (Classic keeps its grey page tone). Resolved here, on the root, where
+   --panel-soft is still the shell's rather than the page's. */
+html:root[data-theme]:not([data-theme^='classic']) { --statusbar-bg: var(--panel-soft); }
+html:root:is([data-theme='parchment'], [data-theme='parchment-metallic']) {
+  --statusbar-text: var(--muted); --statusbar-mark: var(--muted); --statusbar-pinned: var(--heading);
+}

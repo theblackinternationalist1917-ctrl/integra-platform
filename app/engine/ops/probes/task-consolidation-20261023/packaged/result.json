@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "checks": [
+    "Internet-only research uses real web search/page reading and records three model requests plus its private result in the canonical task.",
+    "Restart opens the saved research through task controls without repeating inference.",
+    "Interactive orchestration, a real helper backend and the final answer share one task and are billed once each.",
+    "Parent cancellation returns before a delayed backend finishes; the late receipt is retained and no helper result is published.",
+    "Settings → Skills writes a hidden SKILL.md; the / picker lists it; /name turns read it via read_skill, and an edit changes the next turn.",
+    "Research started from the prompt box shows one status line, the report with numbered sources and Save as note — no per-run menus or forms."
+  ],
+  "requests": 21,
+  "scratch": "/var/folders/m4/q8l7zl6j4nj9886rd2f0yyxh0000gn/T/integra-consolidation-Z1HnMx"
+}

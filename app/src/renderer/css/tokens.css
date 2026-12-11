@@ -1,0 +1,266 @@
+/*
+ * Every design decision in the app, as one list.
+ *
+ * Integra proved the palette but expressed colour as JavaScript object literals passed down
+ * as props, which is why its radius and shadow tokens went unused and why it needed ~120
+ * `!important` rules to layer anything on top. Here there is exactly one way to express a
+ * colour, a radius, a duration or a step of space: a custom property. Theming, the
+ * crossfade, density and the motion preference then all fall out of the same mechanism
+ * instead of three.
+ *
+ * The four-step text ramp is doing most of the visual work:
+ *   --heading  >  --text  >  --editor  >  --muted  >  --faint
+ * `--editor` sits deliberately one notch below `--text` so prose reads softer than chrome.
+ */
+
+:root {
+  /*
+   * --- palette: press (default) ------------------------------------------------------
+   *
+   * The Internationalist Communist Association palette, from
+   * `Party Website (Opus 5)/assets/css/base.css`. It is the default rather than an opt-in,
+   * so this is the app's appearance and not a theme sitting on top of one; `night`, the
+   * neutral grey this used to be, is now a palette like any other.
+   *
+   * Sand is the reason. That file's own note: on a dark ground it "does the work grey
+   * cannot, which is to keep the small type from going cold and dead." The neutral greys
+   * this replaces also failed WCAG AA on `--muted` at 4.48:1.
+   */
+  /* Declared first: the rules below read it. */
+  --sand: #d8c79f;
+
+  /* The primary button is ink on either theme: black ground, white letters. */
+  --composer-outline: #48484b;
+  --composer-surface: #202022; /* neutral gray, lifted slightly from the shell */
+  --ink-button: #dedede;      /* on the dark chrome the pair inverts: the page's own grey-white, black letters */
+  --ink-button-text: #0b0b0c;
+
+  --bg: #0b0b0c;        /* their --paper, inverted */
+  --panel: #121215;     /* --paper-2 */
+  --panel-soft: #08080a;
+  /* The chrome's own ground and rule, resolved here so a surface that takes the page's palette
+     (shell.css) can still draw a strip of chrome — the pane divider beside the tabs. */
+  --chrome-soft: var(--panel-soft);
+  --chrome-rule: var(--border);
+  --chrome-panel: var(--panel);
+  --chrome-heading: var(--heading);
+  --chrome-text: var(--text);
+  --chrome-muted: var(--muted);
+  --chrome-faint: var(--faint);
+  --chrome-accent: var(--accent);
+  --chrome-accent-soft: var(--accent-soft);
+  --chrome-accent-faint: var(--accent-faint);
+  --chrome-accent-edge: var(--accent-edge);
+  --chrome-divider: var(--divider);
+  --chrome-divider-strong: var(--divider-strong);
+  /* Four colours carry the chrome — black, white, grey and red — so its rules and washes are
+     white at a low alpha, not sand: a hairline that reads as light on a black instrument rather
+     than as warm paper. Sand stays for the ornament and the gold marks. */
+  --border: rgb(244 244 242 / 0.12);
+  /* The grey steps above the panel: a raised control, then a floating surface (menu, dialog). */
+  --raised: #1a1a1e;
+  /* The top band's own ground, and the brighter edge a control takes under the pointer or the
+     caret: named so a theme (themes.css) can move them with everything else. */
+  --titlebar-bg: #050506;
+  --edge-strong: rgb(244 244 242 / 0.32);
+  --float: #17171a;
+  --hairline-light: inset 0 1px 0 rgb(255 255 255 / 0.07);
+
+  --heading: #f4f4f2;   /* --ink */
+  --text: #e4e4e0;      /* --ink-2 */
+  --editor: #d3d2cd;    /* one notch below --text, per this app's own ramp */
+  --muted: #a2a2a9;     /* neutral grey, 7:1 on the panel */
+  --faint: #73737b;
+
+  /* Red the way the site uses it: the rule under the masthead, the item you are on. A
+     signal, never a surface — so the hover and selection washes below are sand, not
+     crimson, or every hovered row in the tree would light up red. */
+  --accent: #c8102e;
+  --accent-text: #f4f4f2;
+  --accent-soft: rgb(244 244 242 / 0.09);
+  --accent-faint: rgb(244 244 242 / 0.05);
+  --accent-edge: rgb(244 244 242 / 0.2);
+  /* The writing page's red (shell.css), for marks on the dark chrome too: scroll pills, dots,
+     bars, selected outlines, hovered icons. Not for small red text or focus rings on black,
+     where it is too dark to read — those keep --accent. */
+  --accent-deep: #940302;
+
+
+  /*
+   * Dividers, derived from --text rather than fixed.
+   *
+   * A line of the text colour at a few percent reads as grey on the dark palettes and as a
+   * darker grey on parchment, from a single definition — which a literal white could not,
+   * since white over cream is invisible.
+   */
+  --divider: color-mix(in srgb, var(--text) 9%, transparent);
+  --divider-strong: color-mix(in srgb, var(--text) 16%, transparent);
+
+  --success: #8ab78d;
+  --warning: #d5b179;
+  --error: #cc817e;
+
+  /* --- type ------------------------------------------------------------------------- */
+  /* A serif for chrome and prose is the single highest-leverage aesthetic choice here —
+     it is why this does not read as a generic Electron tool. Drop Lora into
+     assets/fonts/lora/ and the @font-face below takes over with no other change. */
+  --font-ui: 'Lora', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-prose: var(--font-ui);
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
+
+  /* One step up from the 10–13px this began at: a serif needs the extra pixel at chrome sizes,
+     and the prose zoom never reaches the chrome. */
+  --size-xs: 11px;
+  --size-sm: 12px;
+  --size-md: 13px;
+  --size-lg: 14px;
+  --size-editor: 15px;
+  --size-title: 18px;
+
+  --leading-tight: 1.3;
+  --leading-ui: 1.45;
+  --leading-prose: 1.8; /* wrapped paragraphs, where generous leading earns its keep */
+  --leading-source: 1.55; /* raw markdown, where most lines are short and 1.8 reads as gaps */
+
+  /* --- space: 2px base, 4px preference ----------------------------------------------- */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 12px;
+  --space-6: 16px;
+  --space-7: 22px;
+  --space-8: 32px;
+  /* The bars along the bottom (the file tree's settings footer, the editor's counts) share one
+     height, so their top edges run as one line. Border included. */
+  --foot-height: 45px;
+
+  /* --- shape ------------------------------------------------------------------------- */
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Each elevation carries a lit top edge as well as its drop: on black, the edge is what
+     says "raised" — the drop alone disappears into the ground. */
+  --shadow-low: 0 8px 24px rgb(0 0 0 / 0.36), var(--hairline-light);
+  --shadow-mid: 0 12px 32px rgb(0 0 0 / 0.5), var(--hairline-light);
+  --shadow-high: 0 24px 80px rgb(0 0 0 / 0.62), 0 0 0 1px rgb(0 0 0 / 0.6), var(--hairline-light);
+
+  /* --- motion ------------------------------------------------------------------------ */
+  --dur-fast: 120ms;
+  --dur-med: 160ms;
+  --dur-slow: 240ms;
+  /* One signature curve. Everything that *moves* uses it; everything that only recolours
+     uses plain ease. A tight overshoot is what makes buttons feel mechanical. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Entrances settle rather than stop: --dur-enter gives the last of the travel somewhere to go,
+     where a 240ms move ends in a stop that reads as a snap. --ease-glide is for something that
+     travels across the layout — a rule moving between tabs — keeping the whole distance at one
+     speed instead of arriving fast and easing at the end. */
+  --dur-enter: 220ms;
+  --dur-panel: 180ms;
+  --ease-panel: cubic-bezier(0.22, 0.7, 0.22, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* --- layout ------------------------------------------------------------------------ */
+  /* The two panels' standard width, the same on both sides, so the note between them — and the
+     logo when nothing is open — is centred under the Goals bulb. The panel hotkeys return to it. */
+  --left-width: 234px;
+  --right-width: 234px;
+  --row-height: 26px;
+  /* The fold arrows' column at the note's left edge — editorKit.css sets that gutter's width from
+     this. It is a margin, not part of the text: the text column is centred on the page by
+     cancelling exactly this width on the right, or the words and the page's own ornament (which is
+     centred on the page, tree.css) sit half a gutter apart — visible, the ornament being directly
+     above the title. */
+  --fold-gutter: 9px;
+  /* Space reserved for the macOS window buttons, set to match `trafficLightPosition` in
+     main.js: x=18 plus three 12px controls at 20px pitch ends at 78px, and 96 leaves a
+     comfortable gap rather than the 4px the previous guess left. Zero elsewhere. */
+  --titlebar-inset: 0px;
+  --measure: 900px; /* the editor's max line length — prose, not code */
+
+  /* Zoom scales the prose and nothing else. Electron's own zoom scales the chrome too,
+     which turns "make the text bigger" into "make the window smaller". */
+  --zoom: 1;
+}
+
+/*
+ * Two themes, not seven.
+ *
+ * They share everything except the writing surface: paper in the default, the shell's own
+ * ground in `dark`. The palettes this replaces — night, ink, moss, paper, parchment, arctic
+ * — could not survive that surface being fixed. It takes its accent from whichever palette
+ * the shell is on, and `night`'s is a near-white, which painted every wikilink invisible on
+ * paper. Six themes each needing their own paper block, or two that share one.
+ */
+:root[data-palette='dark'] {
+  color-scheme: dark;
+}
+
+/* --- density: changes row height and padding far more than font size ------------------ */
+:root[data-density='compact'] {
+  --row-height: 22px;
+  --size-xs: 10px;
+  --size-sm: 11px;
+  --size-md: 12px;
+  --size-lg: 13px;
+  --size-editor: 13px;
+  --editor-pad: var(--space-6) var(--space-7);
+}
+:root[data-density='comfortable'] {
+  --row-height: 26px;
+  --size-editor: 15px;
+  --editor-pad: var(--space-7) var(--space-8);
+}
+:root[data-density='spacious'] {
+  --row-height: 31px;
+  --size-sm: 13px;
+  --size-editor: 16px;
+  --editor-pad: 34px 42px;
+}
+:root {
+  --editor-pad: var(--space-7) var(--space-8);
+}
+
+/* --- corner style --------------------------------------------------------------------- */
+:root[data-corners='sharp'] { --radius-sm: 3px; --radius-md: 4px; --radius-lg: 6px; }
+:root[data-corners='soft']  { --radius-sm: 8px; --radius-md: 14px; --radius-lg: 18px; }
+
+/*
+ * The crimson, wider. Their file carries this override with the note that the sRGB hex is
+ * the floor and P3 makes it "noticeably more saturated without going pink" — which is the
+ * whole difficulty with this particular red, so it comes across too.
+ */
+@media (color-gamut: p3) {
+  :root,
+
+}
+
+/* --- bundled faces ---------------------------------------------------------------------
+ * Self-hosted so the app renders identically on any machine, offline, in ten years. The
+ * files are absent until dropped into assets/fonts/, and the stacks above fall back to a
+ * system serif until they are, so nothing breaks in the meantime.
+ *
+ * `swap` on every face: the text is readable immediately and reflows once, rather than
+ * being invisible while a file loads.
+ *
+ * Every family here must be redistributable (SIL OFL or similar) and ship its licence
+ * beside it — see assets/fonts/README.md. "Free for personal use" faces are the trap.
+ */
+@font-face {
+  font-family: 'Lora';
+  src: url('../../../assets/fonts/lora/Lora-Variable.ttf') format('truetype-variations');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../../../assets/fonts/jetbrains-mono/JetBrainsMono-Variable.ttf') format('truetype-variations');
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+@font-face {font-family:'Lora';src:url('../../../assets/fonts/lora/Lora-VariableItalic.ttf') format('truetype-variations');font-style:italic;font-weight:400 700;font-display:swap}

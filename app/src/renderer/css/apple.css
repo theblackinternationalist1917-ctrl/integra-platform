@@ -1,0 +1,10 @@
+/* Apple Intelligence in Settings → AI and Auto's setup (appleSettings.js). */
+.assistant-apple p { margin: 6px 0; color: var(--muted); font-size: var(--size-xs); line-height: 1.5; }
+.apple-status { display: block; margin: 4px 0 8px; color: var(--muted); font-size: var(--size-xs); }
+.assistant-apple.is-ready .apple-status { color: var(--text); }
+/* Scoped past Settings' own label and input rules (full-width fields, labels stacked over them). */
+.assistant-apple label.apple-choice { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; cursor: pointer; }
+.assistant-apple .apple-choice input[type='checkbox'] { flex: none; width: 16px; height: 16px; margin: 3px 0 0; padding: 0; accent-color: var(--accent-deep); }
+.apple-choice span { display: grid; gap: 1px; }
+.apple-choice strong { font-weight: 500; font-size: var(--size-sm); }
+.apple-choice small { color: var(--muted); font-size: var(--size-xs); }

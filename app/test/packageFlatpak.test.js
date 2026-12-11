@@ -1,0 +1,20 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { manifest } = require('../scripts/package-flatpak');
+test('Flatpak uses Zypak and only the required desktop services', () => {
+  const spec = manifest();
+  assert.equal(spec['app-id'], 'com.integra.gui');
+  assert.equal(spec.base, 'org.electronjs.Electron2.BaseApp');
+  assert.equal(spec['runtime-version'], spec['base-version']);
+  assert.ok(spec['finish-args'].includes('--talk-name=org.freedesktop.secrets'));
+  assert.ok(!spec['finish-args'].some(arg => /session-bus|system-bus|org.freedesktop.Flatpak|filesystem=host/.test(arg)));
+  const launcher = fs.readFileSync(path.join(__dirname, '../build/flatpak/integra'), 'utf8');
+  assert.match(launcher, /exec zypak-wrapper.sh \/app\/integra\/integra "\$@"/);
+  assert.doesNotMatch(launcher, /--no-sandbox|flatpak-spawn/);
+  const desktop = fs.readFileSync(path.join(__dirname, '../build/flatpak/com.integra.gui.desktop'), 'utf8');
+  assert.match(desktop, /Exec=integra %U/);
+  assert.match(desktop, /MimeType=x-scheme-handler\/integra;application\/x-integra-plan;/);
+});

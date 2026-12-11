@@ -1,0 +1,208 @@
+/*
+ * The Goals board (planBoard*.js, planOverview.js): paper cards pinned to a quiet ground.
+ *
+ *   ( + Goal )  Board › Research            ( ↶ ↷ )  ( −  100%  + )  ( ▤ ☰ )  ⋯
+ *
+ * One bar in the office bar's manner — capsules under a hairline, what is on in the soft wash.
+ * Cards carry a title, a line of detail and a foot; everything else is on hover or right-click.
+ * Done is gold, as it is everywhere in Goals; selection is an ink ring; crimson only marks late.
+ */
+
+.gv-board { min-height: 0; overflow: hidden; }
+.pb {
+  --pb-rim: var(--divider);
+  --pb-ground: color-mix(in oklab, var(--bg) 95%, var(--heading));
+  --pb-dot: color-mix(in oklab, var(--heading) 10%, transparent);
+  height: 100%; min-height: 0; display: flex; flex-direction: column; position: relative;
+}
+:root[data-palette='dark'] .pb { --pb-rim: color-mix(in srgb, var(--sand) 16%, transparent); --pb-ground: #060607; --pb-dot: color-mix(in srgb, var(--sand) 10%, transparent); }
+
+/* --- the bar ------------------------------------------------------------------------------ */
+.pb-toolbar { flex: none; display: flex; align-items: center; gap: var(--space-4); min-height: 46px; padding: 0 var(--space-6); border-bottom: 1px solid var(--divider); }
+.pb-capsule { flex: none; display: flex; align-items: center; gap: 1px; padding: 2px; border: 1px solid var(--pb-rim); border-radius: var(--radius-pill); }
+.pb-capsule > [hidden] { display: none; }
+.pb-capsule button { height: 26px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font-size: var(--size-sm); white-space: nowrap; }
+.pb-capsule button:hover:not(:disabled), .pb-tool:hover:not(:disabled) { background: var(--accent-faint); color: var(--heading); }
+.pb-capsule button:disabled { opacity: 0.4; cursor: default; }
+.pb-add { display: inline-flex; align-items: center; gap: 5px; padding: 0 11px; }
+.pb-add.is-main { color: var(--heading); font-weight: 600; padding-left: 8px; }
+.pb-add .g-icon { width: 14px; height: 14px; }
+.pb-tool { display: inline-grid; place-items: center; width: 28px; height: 26px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); }
+.pb-tool .g-icon { width: 15px; height: 15px; }
+.pb-tool.is-on { background: var(--accent-soft); color: var(--heading); }
+.pb-scale { min-width: 46px; padding: 0 4px; font-variant-numeric: tabular-nums; }
+.pb-toolbar > .pb-tool { width: 30px; height: 30px; }
+.pb-crumbs { display: flex; align-items: center; gap: 2px; min-width: 0; overflow: hidden; color: var(--faint); font-size: var(--size-sm); }
+.pb-crumbs[hidden] { display: none; }
+.pb-crumb { max-width: 180px; padding: 3px 6px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); font-size: var(--size-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-crumb:last-child { color: var(--heading); }
+.pb-crumb:hover { background: var(--accent-faint); color: var(--heading); }
+/* Inside a frame: the trail back sits where the add buttons end. */
+.pb-crumbs::before { content: ''; width: 1px; height: 18px; margin-right: var(--space-3); background: var(--divider); }
+@container (max-width: 760px) { .pb-add:not(.is-main) { display: none; } .pb-toolbar { padding: 0 var(--space-4); gap: var(--space-3); } }
+
+/* --- the Overview: the plan's opening page, above the board ------------------------------- */
+.pb-overview-host { flex: none; max-height: 34%; overflow: auto; border-bottom: 1px solid var(--divider); }
+.pb-overview-host[hidden] { display: none; }
+.po { max-width: 720px; margin: 0 auto; padding: var(--space-5) var(--space-7) var(--space-4); }
+.pb-label { margin: 0; color: var(--muted); font-size: var(--size-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.po-head { display: flex; align-items: baseline; gap: var(--space-4); }
+.po-source { color: var(--faint); font-size: var(--size-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.po-source::before { content: '· '; }
+.po-tools { display: flex; flex-wrap: wrap; gap: var(--space-5); margin-left: auto; }
+.po-tools .g-link { font-size: var(--size-xs); }
+.po-document { min-height: 24px; font-family: var(--font-prose); }
+.po-document .cm-editor { background: transparent; font-size: var(--size-editor); }
+.po-document .cm-editor .cm-content { padding: var(--space-3) 0 var(--space-4); }
+.po-document .cm-editor .cm-line { padding: 0; }
+.po-document .cm-editor .cm-scroller { overflow: visible; }
+.po-document .cm-editor.cm-focused { outline: 1px solid var(--divider-strong); outline-offset: 6px; border-radius: 2px; }
+.po-unavailable { color: var(--accent); }
+.po-saved-copy { white-space: pre-wrap; font: inherit; border-left: 2px solid var(--divider-strong); padding: 8px 14px; }
+
+/* --- the ground --------------------------------------------------------------------------- */
+.pb-work { display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative; }
+.pb-surface-host { flex: 1; min-width: 0; min-height: 0; }
+.pb-viewport { overflow: auto; width: 100%; height: 100%; outline: none; overscroll-behavior: contain;
+  background: var(--pb-ground) radial-gradient(circle, var(--pb-dot) 1px, transparent 1.3px) 0 0 / 24px 24px; }
+.pb-canvas { position: relative; transform-origin: 0 0; isolation: isolate; }
+.pb-layer { position: relative; width: 100%; height: 100%; }
+.pb-viewport.is-dragging { user-select: none; cursor: grabbing; }
+.pb-links { position: absolute; top: 0; left: 0; pointer-events: none; overflow: visible; z-index: -1; }
+.pb-links path { stroke: var(--divider-strong); stroke-width: 1.4; stroke-dasharray: 3 5; stroke-linecap: round; fill: none; }
+
+/* --- a card ------------------------------------------------------------------------------- */
+.pb-card {
+  position: absolute; box-sizing: border-box; display: flex; flex-direction: column;
+  padding: 16px 18px 14px 16px; border: 1px solid var(--pb-rim); border-radius: var(--radius-md);
+  background: var(--g-card); color: var(--text);
+  box-shadow: 0 1px 0 var(--divider), 0 6px 16px rgb(0 0 0 / 0.05);
+  transition: box-shadow 200ms var(--ease), border-color 200ms var(--ease);
+}
+.pb-card:hover { border-color: var(--divider-strong); box-shadow: 0 1px 0 var(--divider), 0 10px 24px rgb(0 0 0 / 0.09); }
+.pb-card:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--g-card), 0 0 0 3.5px var(--divider-strong); }
+.pb-card.is-selected { border-color: var(--heading); box-shadow: 0 0 0 1px var(--heading), 0 10px 24px rgb(0 0 0 / 0.09); }
+.is-dragging .pb-card.is-selected { box-shadow: 0 0 0 1px var(--heading), 0 18px 36px rgb(0 0 0 / 0.16); }
+
+.pb-card-head { display: flex; align-items: flex-start; gap: 10px; cursor: grab; touch-action: none; }
+.pb-card-title {
+  flex: 1; min-width: 0; padding: 1px 0 0; border: 0; background: transparent; text-align: left; cursor: grab;
+  color: var(--heading); font-family: var(--font-prose); font-size: 17px; font-weight: 400; line-height: 1.3; overflow-wrap: anywhere;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.pb-card-title:hover { background: transparent; }
+.pb-rename { flex: 1; min-width: 0; font: inherit; font-size: 17px; color: var(--heading); background: transparent; border: 0; border-bottom: 1px solid var(--heading); border-radius: 0; padding: 1px 0; outline: none; }
+
+/* The tick: a ring that fills gold; a milestone's is a diamond, as on the map. */
+.pb-complete { display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin-top: 2px; padding: 0; border: 1.5px solid var(--divider-strong); border-radius: 50%; background: transparent; color: transparent; cursor: pointer; transition: background 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease); }
+.pb-complete .g-icon { width: 11px; height: 11px; stroke-width: 2.6; }
+.pb-complete:hover:not(:disabled) { border-color: var(--g-done); color: var(--g-done); background: var(--g-done-soft); }
+.pb-complete:disabled { opacity: 0.45; cursor: default; }
+.kind-milestone .pb-complete { border-radius: 4px; transform: rotate(45deg) scale(0.86); }
+.kind-milestone .pb-complete .g-icon { transform: rotate(-45deg); }
+.is-done > .pb-card-head .pb-complete { background: var(--g-done); border-color: var(--g-done); color: var(--bg); }
+.pb-card.is-done:not(.pb-frame) .pb-card-title { color: var(--muted); }
+
+/* Details on hover, so a resting board is only titles. */
+.pb-open { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin: -2px -6px 0 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--faint); opacity: 0; transition: opacity 140ms ease; }
+.pb-open .g-icon { width: 15px; height: 15px; }
+.pb-card:hover > .pb-card-head > .pb-open, .pb-card:focus-within > .pb-card-head > .pb-open, .pb-card.is-selected > .pb-card-head > .pb-open { opacity: 1; }
+.pb-open:hover { background: var(--accent-faint); color: var(--heading); }
+
+.pb-card-detail { margin: 8px 0 0 30px; color: var(--muted); font-size: var(--size-md); line-height: 1.55; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.pb-card-foot { margin-top: auto; padding: 10px 0 0 30px; display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; overflow: hidden; color: var(--faint); font-size: var(--size-xs); }
+.pb-due { white-space: nowrap; margin-right: 3px; }
+.pb-due.is-late { color: var(--accent); }
+.pb-chip { flex: none; padding: 1px 7px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--muted); white-space: nowrap; }
+.pb-material { display: inline-flex; align-items: center; gap: 3px; min-width: 0; max-width: 110px; padding: 1px 7px 1px 5px; border: 1px solid var(--divider); border-radius: var(--radius-pill); background: transparent; color: var(--muted); font-size: var(--size-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-material .g-icon { width: 11px; height: 11px; flex: none; }
+.pb-material:hover { color: var(--heading); border-color: var(--divider-strong); background: transparent; }
+
+/* --- a frame: a stack of cards; clicking it opens its own page ---------------------------- */
+.pb-frame { cursor: pointer; }
+.pb-frame::before, .pb-frame::after { content: ''; position: absolute; inset: 0; z-index: -1; border: 1px solid var(--pb-rim); border-radius: inherit; background: var(--g-card); transition: transform 240ms var(--ease-settle); }
+.pb-frame::before { transform: translate(5px, 5px); }
+.pb-frame::after { transform: translate(10px, 10px); opacity: 0.6; }
+.pb-frame:hover::before { transform: translate(6px, 7px); }
+.pb-frame:hover::after { transform: translate(12px, 14px); }
+.pb-frame > .pb-card-head .pb-card-title { cursor: pointer; }
+/* A stack is crimson while anything in it is open, gold once all of it is done; selecting one
+   thickens its own colour rather than swapping it for ink. */
+.pb-frame.is-open { --pb-state: var(--accent); }
+.pb-frame.is-complete { --pb-state: var(--g-done); }
+.pb-frame.is-open, .pb-frame.is-complete { border-color: var(--pb-state); }
+.pb-frame.is-selected { border-color: var(--pb-state, var(--heading)); box-shadow: 0 0 0 1px var(--pb-state, var(--heading)), 0 10px 24px rgb(0 0 0 / 0.09); }
+/* While dragging, the card the others would be grouped into answers in gold. */
+.is-dragging .pb-card.is-selected { opacity: 0.92; }
+.pb-card.is-drop { border-color: var(--g-done); box-shadow: 0 0 0 3px var(--g-done-soft); }
+.pb-frame.is-drop::before, .pb-frame.is-drop::after { border-color: var(--g-done); }
+.pb-stack-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; color: var(--muted); font-size: var(--size-md); }
+.pb-stack-list li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-stack-list li::before { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 9px 1px 2px; border: 1.2px solid var(--divider-strong); border-radius: 50%; }
+.pb-stack-list li.is-done::before { background: var(--g-done); border-color: var(--g-done); }
+.pb-frame .pb-card-detail, .pb-stack-foot { margin-left: 0; padding-left: 0; }
+.pb-stack-foot { gap: var(--space-4); }
+.pb-stack-bar { flex: 1; max-width: 90px; height: 3px; border-radius: 2px; background: var(--divider); overflow: hidden; }
+.pb-stack-bar > span { display: block; height: 100%; background: var(--g-done); border-radius: 2px; }
+.pb-action { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px; border: 0; background: transparent; color: var(--muted); font-size: var(--size-xs); }
+.pb-action .g-icon { width: 12px; height: 12px; }
+.pb-action:hover { background: transparent; color: var(--heading); }
+
+/* --- empty, saving, status ---------------------------------------------------------------- */
+.pb-empty { position: absolute; top: 18%; left: 50%; transform: translateX(-50%); width: min(380px, 80%); display: grid; justify-items: center; gap: var(--space-4); text-align: center; color: var(--muted); }
+.pb-empty h2 { margin: 0; font-family: var(--font-prose); color: var(--heading); font-size: 22px; font-weight: 500; }
+.pb-empty p { margin: 0 0 var(--space-3); line-height: 1.6; font-size: var(--size-lg); }
+.pb-empty .g-icon { width: 14px; height: 14px; }
+.pb.is-saving::after { content: 'Saving…'; position: absolute; bottom: 14px; right: 18px; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--g-card); border: 1px solid var(--divider); color: var(--muted); font-size: var(--size-xs); pointer-events: none; }
+.pb-status { margin: 0; padding: 0 var(--space-6); font-size: var(--size-sm); color: var(--muted); }
+.pb-status:not(:empty) { padding: 8px var(--space-6); border-top: 1px solid var(--divider); }
+
+/* --- the outline, docked left, as Goals' outline ------------------------------------------ */
+.pb-outline { width: 232px; flex-shrink: 0; overflow: auto; padding: 14px 0; background: var(--g-card); border-right: 1px solid var(--border); }
+.pb-outline > .pb-label { margin: 0 16px 8px; }
+.pb-row { display: flex; align-items: center; gap: 8px; width: calc(100% - 16px); margin: 1px 8px; padding: 5px 6px 5px calc(6px + var(--depth, 0) * 16px); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font-size: var(--size-sm); text-align: left; overflow-wrap: anywhere; }
+.pb-row:hover { background: rgb(127 127 127 / 0.12); }
+.pb-row-mark { flex: none; width: 9px; height: 9px; box-sizing: border-box; border: 1.3px solid var(--divider-strong); border-radius: 50%; }
+.pb-row.kind-milestone .pb-row-mark { border-radius: 2px; transform: rotate(45deg) scale(0.85); }
+.pb-row.kind-frame { color: var(--heading); font-weight: 600; }
+.pb-row.kind-frame .pb-row-mark { border-radius: 2px; }
+.pb-row.is-done .pb-row-mark { background: var(--g-done); border-color: var(--g-done); }
+.pb-row.is-done { color: var(--muted); }
+
+/* --- the details drawer, as Goals' own drawer ---------------------------------------------- */
+.pb-details { position: absolute; top: 12px; right: 12px; bottom: 12px; z-index: 10; width: 340px; max-width: calc(100% - 24px); box-sizing: border-box; display: flex; flex-direction: column; overflow-y: auto; padding: var(--space-5) var(--space-7) 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--g-card); box-shadow: var(--shadow-mid); }
+.pb-details[hidden] { display: none; }
+.pb-details-head { display: flex; align-items: center; margin-bottom: var(--space-2); }
+.pb-kind { color: var(--g-done-ink); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.pb-close { margin-left: auto; margin-right: -8px; }
+/* Qualified: `.pb-details > input` below would otherwise box it like a field. */
+.pb-details > .pb-title-field { width: 100%; box-sizing: border-box; padding: 2px 0 var(--space-3); border: 0; border-bottom: 1px solid transparent; border-radius: 0; background: none; color: var(--heading); font-size: 20px; font-weight: 600; line-height: 1.25; }
+.pb-details > .pb-title-field:focus { box-shadow: none; outline: none; border-bottom-color: var(--divider-strong); }
+.pb-field { display: grid; gap: 5px; margin: var(--space-5) 0 0; }
+.pb-when { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); }
+.pb-when[hidden] { display: none; }
+.pb-field input, .pb-field textarea, .pb-field select, .pb-details > input, .pb-dialog input { width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font: inherit; font-size: var(--size-sm); }
+.pb-field textarea { resize: vertical; line-height: 1.55; font-size: var(--size-md); }
+.pb-section { margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-5); border-top: 1px solid var(--divider); }
+.pb-material-row { display: flex; align-items: center; gap: var(--space-2); }
+.pb-mat { flex: 1; min-width: 0; padding: 5px 0; border: 0; background: transparent; color: var(--text); text-align: left; font-size: var(--size-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-mat:hover { background: transparent; color: var(--heading); text-decoration: underline; text-decoration-color: var(--divider-strong); text-underline-offset: 3px; }
+.pb-mat-remove { width: 24px; height: 24px; color: var(--faint); }
+.pb-mat-remove .g-icon { width: 13px; height: 13px; }
+.pb-resource-picker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
+.pb-attach { display: flex; gap: var(--space-3); margin-top: var(--space-3); }
+.pb-attach input { flex: 1; min-width: 0; box-sizing: border-box; padding: 7px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font: inherit; font-size: var(--size-sm); }
+.pb-details > .g-link { align-self: flex-start; margin-top: var(--space-4); }
+.pb-details-foot { position: sticky; bottom: 0; display: flex; align-items: center; gap: var(--space-5); margin-top: auto; padding: var(--space-6) 0; background: linear-gradient(transparent, var(--g-card) 30%); }
+
+/* --- dialogs ------------------------------------------------------------------------------ */
+.pb-dialog { width: min(420px, calc(100vw - 40px)); box-sizing: border-box; padding: var(--space-7); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--g-card); color: var(--text); box-shadow: var(--shadow-high); }
+.pb-dialog::backdrop { background: rgb(0 0 0 / 0.35); }
+.pb-dialog h3 { margin: 0 0 var(--space-4); color: var(--heading); font-size: 17px; font-weight: 600; }
+.pb-dialog select { width: 100%; margin: var(--space-3) 0; }
+.pb-dialog > button { margin: var(--space-5) var(--space-3) 0 0; }
+
+@container (max-width: 800px) {
+  .pb-outline { width: 190px; }
+  .pb-overview-host { max-height: 30%; }
+}

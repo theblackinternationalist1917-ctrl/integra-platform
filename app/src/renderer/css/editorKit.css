@@ -1,0 +1,168 @@
+/*
+ * Find and replace, folding and line numbers (editorKit.js).
+ *
+ * Every selector carries `.editor-host .cm-editor`: CodeMirror injects its base theme after
+ * our stylesheets, so a selector that only ties with it loses (see editor.css).
+ */
+
+/* The gutter travels with the text rather than sitting at the window's edge: the scroller
+   centres gutter and page together, so the fold arrows sit in the page's own margin. */
+.editor-host .cm-editor {
+  overflow-x: clip;
+}
+.editor-host .cm-editor .cm-scroller {
+  justify-content: center;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+.editor-host .cm-editor .cm-content {
+  margin: 0;
+}
+.editor-host .cm-editor .cm-gutters {
+  background: transparent;
+  border: 0;
+  color: var(--faint);
+  font-family: var(--font-ui);
+  font-size: var(--size-sm);
+}
+.editor-host .cm-editor .cm-lineNumbers .cm-gutterElement {
+  padding: 0 var(--space-2) 0 var(--space-3);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+.editor-host .cm-editor .cm-activeLineGutter {
+  background: transparent;
+  color: var(--text);
+}
+
+/*
+ * The fold arrows' column is a margin, not part of the text — but as a gutter it sits to the left
+ * of the measure, which leaves the text column half a gutter right of the page's centre and so half
+ * a gutter away from the ornament the page draws above it (tree.css draws that centred on the pane).
+ * Its width comes from `--fold-gutter`, and the same width is cancelled on the right, so the
+ * measure is centred on the page whatever that width is; measured before this: text at 644, page
+ * centre and ornament at 640.
+ *
+ * Line numbers are left alone: with numbers on, the gutter is the numbers' and an indented measure
+ * beside them is what that setting means.
+ */
+.editor-host .cm-editor:not(:has(.cm-lineNumbers)) {
+  padding-right: var(--fold-gutter);
+}
+.editor-host .cm-editor .cm-gutters-before:not(:has(.cm-lineNumbers)) {
+  width: var(--fold-gutter);
+}
+
+/* Fold arrows: present on hover, as in Obsidian, and always while something is folded. */
+.editor-host .cm-editor .cm-foldGutter .cm-gutterElement {
+  padding: 0 var(--space-1);
+  cursor: pointer;
+}
+.cm-fold-marker {
+  display: inline-block;
+  transform: rotate(90deg);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.cm-fold-marker.is-folded {
+  transform: none;
+  opacity: 0.8;
+}
+.editor-host .cm-editor:hover .cm-fold-marker {
+  opacity: 0.55;
+}
+.editor-host .cm-editor .cm-fold-marker:hover {
+  opacity: 1;
+  color: var(--accent);
+}
+.editor-host .cm-editor .cm-fold-placeholder {
+  display: inline-block;
+  margin: 0 0.3em;
+  padding: 0 0.4em;
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  background: transparent;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+/* --- find and replace --------------------------------------------------------------- */
+
+.editor-host .cm-editor .cm-panels {
+  background: var(--panel-soft);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--size-sm);
+  z-index: 2;
+}
+.editor-host .cm-editor .cm-panels-top {
+  border-bottom: 1px solid var(--border);
+}
+.editor-host .cm-editor .cm-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+}
+.editor-host .cm-editor .cm-search br {
+  flex-basis: 100%;
+  content: '';
+}
+.editor-host .cm-editor .cm-textfield {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  min-width: 200px;
+}
+.editor-host .cm-editor .cm-textfield:focus {
+  outline: none;
+  border-color: var(--accent-edge);
+}
+.editor-host .cm-editor .cm-button {
+  font: inherit;
+  color: var(--muted);
+  background: transparent;
+  background-image: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-3);
+  text-transform: none;
+}
+.editor-host .cm-editor .cm-button:hover {
+  color: var(--heading);
+  background: var(--accent-faint);
+}
+.editor-host .cm-editor .cm-search label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted);
+}
+.editor-host .cm-editor .cm-search button[name='close'] {
+  margin-left: auto;
+  color: var(--faint);
+  background: transparent;
+  border: 0;
+  font-size: var(--size-md);
+  cursor: pointer;
+}
+.editor-host .cm-editor .cm-searchMatch {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  outline: none;
+}
+.editor-host .cm-editor .cm-searchMatch-selected {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.editor-host .cm-editor .cm-selectionMatch {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+/* Readable line length off: the text takes the page's full width. */
+.editor-host .cm-editor.is-wide .cm-content {
+  max-width: none;
+}

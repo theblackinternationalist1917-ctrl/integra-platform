@@ -1,0 +1,47 @@
+/* Short entrances for frequently opened surfaces. Only opacity and transforms animate;
+   focus and input are available immediately, and dismissal never waits for a fade. */
+@keyframes surface-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes content-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']):not([data-motion='reduced']) :is(
+    .settings-dialog[open], .web-save-dialog[open], .share-panel:not([hidden]),
+    .vsearch:not([hidden])
+  ) {
+    animation: surface-enter var(--dur-med) var(--ease-settle) both;
+  }
+  :root:not([data-motion='off']):not([data-motion='reduced']) :is(
+    .settings-scroll > :first-child, .web-home:not([hidden])
+  ) {
+    animation: content-enter var(--dur-med) var(--ease) both;
+  }
+}
+
+/* The system preference also covers older CSS animations and delayed pseudo-elements.
+   Tiny durations preserve animation-end behavior without visible travel or stagger. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  animation-delay: 0ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}

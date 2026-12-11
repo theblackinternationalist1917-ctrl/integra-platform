@@ -1,0 +1,286 @@
+/*
+ * The Goals board in Integra's press colours (planBoard.css holds its structure): white paper cards
+ * on the panel black with a sand grid, the chrome around an open board in black, white, sand and
+ * crimson, the Overview and goal pages, the motion, and stacks drawn white on black.
+ */
+
+/* --- the board's own palette: white paper pinned to black ---------------------------------
+ * The ground is the shell's black on either theme, dotted in sand; the cards are paper with
+ * ink type. Crimson and gold carry state, sand marks what you have hold of. The cards set the
+ * page's tokens for themselves, so every rule above reads paper-and-ink inside a card. */
+.pb {
+  --pb-ground: #0b0b0c;
+  --pb-dot: color-mix(in srgb, var(--sand) 16%, transparent);
+  --pb-hold: var(--sand);
+}
+:root[data-palette='dark'] .pb { --pb-ground: #060607; }
+.pb-card {
+  --bg: #ffffff; --g-card: #ffffff;
+  --heading: #0b0b0c; --text: #1f1f22; --muted: #5f5b54; --faint: #8d877c;
+  --divider: rgb(11 11 12 / 0.09); --divider-strong: rgb(11 11 12 / 0.2);
+  --accent: #c8102e; --accent-soft: rgb(11 11 12 / 0.06); --accent-faint: rgb(11 11 12 / 0.04);
+  --g-done: #e8c574; --g-done-ink: #8f7038; --g-done-soft: color-mix(in srgb, #e8c574 22%, transparent);
+  --pb-rim: transparent;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 28px rgb(0 0 0 / 0.5);
+}
+.pb-card:hover { border-color: transparent; box-shadow: 0 0 0 1px color-mix(in srgb, var(--sand) 45%, transparent), 0 14px 32px rgb(0 0 0 / 0.55); }
+.pb-card.is-selected { border-color: transparent; box-shadow: 0 0 0 2px var(--pb-hold), 0 14px 32px rgb(0 0 0 / 0.55); }
+.pb-card:focus-visible { box-shadow: 0 0 0 2px var(--pb-hold), 0 14px 32px rgb(0 0 0 / 0.55); }
+.is-dragging .pb-card.is-selected { box-shadow: 0 0 0 2px var(--pb-hold), 0 22px 44px rgb(0 0 0 / 0.65); }
+
+/* A done card: its tick fills gold and a gold rule runs down its edge. */
+.pb-card.is-done:not(.pb-frame) { box-shadow: inset 3px 0 0 var(--g-done), 0 10px 28px rgb(0 0 0 / 0.5); }
+.pb-card.is-done.is-selected:not(.pb-frame) { box-shadow: inset 3px 0 0 var(--g-done), 0 0 0 2px var(--pb-hold), 0 14px 32px rgb(0 0 0 / 0.55); }
+
+/* Stacks: crimson until everything in them is done, then gold — drawn as a 2px edge so it reads
+   on the black. The sheets beneath are paper too. */
+.pb-frame.is-open, .pb-frame.is-complete { border: 0; box-shadow: 0 0 0 2px var(--pb-state), 0 10px 28px rgb(0 0 0 / 0.5); }
+.pb-frame.is-selected { box-shadow: 0 0 0 2px var(--pb-state), 0 0 0 5px var(--pb-hold), 0 14px 32px rgb(0 0 0 / 0.55); }
+.pb-frame.is-open:hover, .pb-frame.is-complete:hover { box-shadow: 0 0 0 2px var(--pb-state), 0 14px 32px rgb(0 0 0 / 0.55); }
+.pb-frame::before, .pb-frame::after { border-color: transparent; background: #e9e7e2; }
+.pb-frame::after { background: #cfcbc2; opacity: 1; }
+.pb-card.is-drop { box-shadow: 0 0 0 3px var(--g-done), 0 0 0 8px color-mix(in srgb, #e8c574 30%, transparent), 0 14px 32px rgb(0 0 0 / 0.55); }
+
+/* On the black: connectors in sand, the empty page in white. */
+.pb-links path { stroke: color-mix(in srgb, var(--sand) 55%, transparent); }
+.pb-empty { color: color-mix(in oklab, var(--sand) 70%, #9a9aa0); }
+.pb-empty h2 { color: #f4f4f2; }
+.pb-empty .g-primary { background: #f4f4f2; color: #0b0b0c; }
+
+/* --- the ground: black, with a subtle drafting grid in sand ------------------------------
+ * Fine lines every 24px and a firmer rule every 120px, scrolling with the cards. */
+/* The panel black — the ground under the app's side panels — for the board and its outline. */
+.pb-surface-host { position: relative; overflow: hidden; background: #121215; }
+.pb-viewport {
+  position: relative;
+  z-index: 1;
+  --minor: 24px; --major: 120px;
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--sand) 8%, transparent) 1px, transparent 1px) 0 0 / var(--major) var(--major),
+    linear-gradient(to bottom, color-mix(in srgb, var(--sand) 8%, transparent) 1px, transparent 1px) 0 0 / var(--major) var(--major),
+    linear-gradient(to right, color-mix(in srgb, var(--sand) 4%, transparent) 1px, transparent 1px) 0 0 / var(--minor) var(--minor),
+    linear-gradient(to bottom, color-mix(in srgb, var(--sand) 4%, transparent) 1px, transparent 1px) 0 0 / var(--minor) var(--minor);
+  background-attachment: local;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+/* A fixed view: the page's cards in rows across the width, in order, scrolling down. */
+.pb-canvas { position: relative; min-height: 100%; }
+.pb-layer { height: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); grid-auto-rows: 176px; gap: 24px; padding: 28px 28px 64px; }
+.pb-layer > .pb-card { position: relative; }
+.is-dragging .pb-card.is-selected { z-index: 5; transition: none; }
+/* Where a dragged card would land: a sand rule in the gap before or after a card. */
+.pb-insert { position: absolute; width: 3px; border-radius: 2px; background: var(--sand); pointer-events: none; z-index: 4; }
+
+/* --- the chrome around an open board, in the press palette ---------------------------------
+ * goalsView.js marks the pane `.is-board`; on either theme it then takes Integra's own colours:
+ * black ground, white serif type, sand for labels and hairlines, crimson for the rule under the
+ * masthead and the thing you are on. The cards and the details drawer stay paper (above). */
+.goals.is-press {
+  --bg: #0b0b0c; --panel: #111114; --panel-soft: #08080a; --g-card: #111114; --g-ground: #0b0b0c;
+  --heading: #f4f4f2; --text: #e4e4e0; --editor: #d3d2cd;
+  --muted: color-mix(in oklab, var(--sand) 45%, #9a9aa0); --faint: color-mix(in oklab, var(--sand) 30%, #6f6c66);
+  --border: color-mix(in srgb, var(--sand) 18%, transparent);
+  --divider: color-mix(in srgb, var(--sand) 14%, transparent); --divider-strong: color-mix(in srgb, var(--sand) 28%, transparent);
+  --accent: #c8102e; --accent-soft: color-mix(in srgb, var(--sand) 13%, transparent); --accent-faint: color-mix(in srgb, var(--sand) 7%, transparent);
+  --g-done: #e8c574; --g-done-ink: #e8c574; --g-done-soft: color-mix(in srgb, #e8c574 18%, transparent);
+  background: #0b0b0c; color: var(--text);
+}
+
+/* The masthead: white serif title over a crimson rule; tabs and ⋯ in sand. */
+.goals.is-press .gv-head { height: 64px; border-bottom: 2px solid #c8102e; background: #0b0b0c; }
+.goals.is-press .gv-title { font-family: var(--font-prose); font-size: 22px; font-weight: 500; letter-spacing: 0.01em; color: #f4f4f2; }
+.goals.is-press .gv-sub { color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; font-size: 10px; }
+.goals.is-press .gv-tabs { border-color: var(--divider-strong); }
+.goals.is-press .gv-tab { color: var(--muted); }
+.goals.is-press .gv-tab:hover { color: #f4f4f2; background: var(--accent-faint); }
+.goals.is-press .gv-tab.is-on { background: #f4f4f2; color: #0b0b0c; }
+.goals.is-press .g-btn { color: var(--muted); }
+.goals.is-press .g-btn:hover { color: #f4f4f2; background: var(--accent-faint); }
+
+/* The bar: + Goal as the one white pill, the rest sand-rimmed capsules. */
+.goals.is-press .pb-toolbar { background: #0b0b0c; border-bottom-color: var(--divider); }
+.goals.is-press .pb-add.is-main { background: #f4f4f2; color: #0b0b0c; padding: 0 14px 0 10px; }
+.goals.is-press .pb-capsule:has(> .pb-add.is-main) { border-color: transparent; padding: 0; }
+.goals.is-press .pb-add.is-main:hover:not(:disabled) { background: #ffffff; color: #0b0b0c; }
+.goals.is-press .pb-capsule { border-color: var(--divider-strong); }
+.goals.is-press .pb-tool.is-on { background: var(--accent-soft); color: #f4f4f2; }
+.goals.is-press .pb-crumb:last-child { color: #f4f4f2; }
+
+/* The Overview: the plan's standfirst, white serif on black under a sand label. */
+.goals.is-press .pb-overview-host { background: #0b0b0c; border-bottom-color: var(--divider); }
+.goals.is-press .pb-label { color: var(--sand); letter-spacing: 0.14em; }
+.goals.is-press .po-tools .g-link { color: var(--muted); text-decoration-color: var(--divider-strong); }
+.goals.is-press .po-tools .g-link:hover { color: #f4f4f2; text-decoration-color: currentColor; }
+.goals.is-press .po-document .cm-editor { color: #e4e4e0; font-size: 16px; }
+.po.is-empty { padding-bottom: var(--space-5); }
+.po.is-empty .po-document { display: none; }
+
+/* The outline: the board as a contents page, on black. Stacks lead in white with a square that
+   is crimson while open and gold when done, as their cards are; goals sit under them in sand. */
+.goals.is-press .pb-outline { background: #121215; border-right-color: var(--divider); padding-top: 18px; }
+.goals.is-press .pb-outline > .pb-label { margin-bottom: 12px; }
+.goals.is-press .pb-row { color: color-mix(in oklab, var(--sand) 35%, #e4e4e0); }
+.goals.is-press .pb-row:hover { background: var(--accent-faint); color: #f4f4f2; }
+.goals.is-press .pb-row-mark { border-color: var(--divider-strong); }
+.goals.is-press .pb-row.is-stack { color: #f4f4f2; font-weight: 500; margin-top: 8px; }
+.goals.is-press .pb-row.is-stack .pb-row-mark { border-radius: 2px; border-color: #c8102e; border-width: 1.5px; }
+.goals.is-press .pb-row.is-stack.is-done .pb-row-mark { background: transparent; border-color: #e8c574; }
+.goals.is-press .pb-row.is-done:not(.is-stack) { color: var(--faint); }
+.goals.is-press .pb-row.is-done .pb-row-mark { background: #e8c574; border-color: #e8c574; }
+.goals.is-press .pb-status:not(:empty) { background: #0b0b0c; }
+
+/* Being handled: the ground pans under a closed hand. */
+
+/* --- the Board · Overview switch ------------------------------------------------------------ */
+.pb-view { padding: 0 12px; }
+.goals.is-press .pb-view.is-on { background: var(--accent-soft); color: #f4f4f2; }
+.pb-work[hidden], .pb-overview-host[hidden] { display: none; }
+
+/* --- the Overview page: the plan's opening document in a reading column -------------------- */
+.pb.on-overview .pb-overview-host { flex: 1; max-height: none; border-bottom: 0; background: #121215; }
+.pb.on-overview .po { max-width: 720px; padding: 44px var(--space-7) 80px; }
+.pb.on-overview .po-head { padding-bottom: var(--space-4); margin-bottom: var(--space-5); border-bottom: 1px solid var(--divider); }
+.pb.on-overview .po-document .cm-editor { font-size: 17px; }
+.po.is-empty .po-document { display: none; }
+
+/* --- a goal's own page, over the board ------------------------------------------------------ */
+.goals.is-press .pb-details {
+  inset: 0; width: auto; max-width: none; z-index: 10;
+  padding: 28px max(var(--space-7), calc((100% - 680px) / 2)) 0;
+  border: 0; border-radius: 0; box-shadow: none; background: #121215;
+}
+.goals.is-press .pb-details-head { gap: var(--space-3); margin: 0 0 var(--space-6) -8px; }
+.goals.is-press .pb-close { margin: 0; }
+.goals.is-press .pb-kind { color: var(--sand); letter-spacing: 0.14em; }
+.goals.is-press .pb-details > .pb-title-field { font-family: var(--font-prose); font-size: 32px; font-weight: 500; color: #f4f4f2; padding-bottom: var(--space-4); }
+.goals.is-press .pb-field input, .goals.is-press .pb-field textarea, .goals.is-press .pb-field select, .goals.is-press .pb-attach input {
+  background: #0b0b0c; border-color: var(--divider-strong); color: #f4f4f2; color-scheme: dark;
+}
+.goals.is-press .pb-field textarea { font-family: var(--font-prose); font-size: 16px; min-height: 160px; }
+.goals.is-press .pb-details-foot { background: linear-gradient(transparent, #121215 30%); }
+.goals.is-press .pb-details-foot .g-primary { background: #f4f4f2; color: #0b0b0c; }
+.pb-state { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; margin-top: var(--space-2); padding: 6px 14px 6px 10px; border: 1px solid var(--divider-strong); border-radius: var(--radius-pill); background: transparent; color: var(--muted); font-size: var(--size-sm); }
+.pb-state .g-icon { width: 13px; height: 13px; stroke-width: 2.4; }
+.pb-state:hover:not(:disabled) { border-color: #e8c574; color: #e8c574; }
+.pb-state.is-done { background: #e8c574; border-color: #e8c574; color: #0b0b0c; }
+
+/* --- the outline marks where you are with the faintest wash ---------------------------------- */
+.goals.is-press .pb-row.is-current { background: color-mix(in srgb, var(--sand) 5%, transparent); color: #f4f4f2; }
+
+/* Dragging an outline row: a sand rule where it would go, or a sand ring round the goal it would go into. */
+.pb-outline.is-dragging, .pb-outline.is-dragging .pb-row { cursor: grabbing; }
+.pb-row.is-carried { opacity: 0.45; }
+.pb-row.is-before { box-shadow: inset 0 2px 0 var(--sand); }
+.pb-row.is-after { box-shadow: inset 0 -2px 0 var(--sand); }
+.pb-row.is-into { box-shadow: inset 0 0 0 1px var(--sand); background: color-mix(in srgb, var(--sand) 8%, transparent); }
+
+/* Motion: a card lifts a little under the pointer; the drop marker slides between gaps; the plan's
+   highlight and a stack's state colours fade rather than snap. All of it stands still when motion
+   is turned down. */
+.pb-layer > .pb-card { transition: box-shadow 200ms var(--ease), transform 200ms var(--ease), border-color 200ms var(--ease); }
+.pb-layer > .pb-card:hover:not(.is-selected) { transform: translateY(-2px); }
+.is-dragging .pb-layer > .pb-card.is-selected { transition: none; }
+.pb-insert { transition: left 140ms var(--ease), top 140ms var(--ease), height 140ms var(--ease); }
+.pb-row { transition: background-color 200ms var(--ease), color 200ms var(--ease), box-shadow 160ms var(--ease); }
+.pb-frame.is-open, .pb-frame.is-complete { transition: box-shadow 400ms var(--ease); }
+.pb-complete { transition: background 260ms var(--ease), border-color 260ms var(--ease), color 260ms var(--ease); }
+:root[data-motion='reduced'] .pb *, :root[data-motion='off'] .pb *, :root[data-motion='reduced'] .pb, :root[data-motion='off'] .pb { transition: none !important; }
+
+/* --- stacks: white on black -----------------------------------------------------------------
+ * The sheets under a stack are drawn as shadows — a black sheet with a white hairline edge, twice,
+ * stepping down to the right — so they can never paint over the card (pseudo-elements did, once
+ * the card became its own layer) and stay in Integra's white-on-black. The crimson or gold ring
+ * says open or done; selection adds the sand ring outside it. */
+.pb-layer > .pb-frame::before, .pb-layer > .pb-frame::after { content: none; }
+.pb-layer > .pb-frame {
+  --pb-sheets: 7px 7px 0 -1px #121215, 7px 7px 0 0 rgb(244 244 242 / 0.6), 14px 14px 0 -1px #121215, 14px 14px 0 0 rgb(244 244 242 / 0.3);
+  --pb-sheets-up: 8px 9px 0 -1px #121215, 8px 9px 0 0 rgb(244 244 242 / 0.7), 16px 18px 0 -1px #121215, 16px 18px 0 0 rgb(244 244 242 / 0.36);
+  border: 0;
+  /* The crimson or gold ring shows only under the pointer (or when selected or keyboard-focused). */
+  box-shadow: 0 0 0 2px transparent, var(--pb-sheets);
+}
+.pb-layer > .pb-frame:hover:not(.is-selected) { box-shadow: 0 0 0 2px var(--pb-state, transparent), var(--pb-sheets-up); }
+.pb-layer > .pb-frame.is-selected { box-shadow: 0 0 0 2px var(--pb-state, transparent), 0 0 0 5px var(--sand), var(--pb-sheets); }
+.pb-layer > .pb-frame.is-drop { box-shadow: 0 0 0 3px var(--g-done), 0 0 0 8px color-mix(in srgb, #e8c574 30%, transparent), var(--pb-sheets); }
+
+/* --- cards dressed as a note's page ----------------------------------------------------------
+ * The writing page's marks, at card size: a double hairline rule just inside the edge, the title
+ * centred in the bold serif of a note's title, and the page's ornament beneath it. The tick and the
+ * ⋯ sit in the corners so the title can hold the centre. Done is gold all through — the rules, the
+ * tick, the ornament's diamond; a stack's diamond takes its ring's crimson or gold. */
+.pb-layer > .pb-card { padding: 18px 20px 16px; }
+.pb-rules { position: absolute; inset: 6px; border: 1px solid rgb(11 11 12 / 0.14); border-radius: 5px; pointer-events: none; }
+.pb-rules::after { content: ''; position: absolute; inset: 2px; border: 1px solid rgb(11 11 12 / 0.07); border-radius: 3px; }
+.pb-card.is-done:not(.pb-frame) .pb-rules { border-color: color-mix(in srgb, #e8c574 70%, transparent); }
+.pb-card.is-done:not(.pb-frame) .pb-rules::after { border-color: color-mix(in srgb, #e8c574 35%, transparent); }
+.pb-card.is-done:not(.pb-frame) { box-shadow: 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 28px rgb(0 0 0 / 0.5); }
+.pb-card.is-done.is-selected:not(.pb-frame) { box-shadow: 0 0 0 2px var(--pb-hold), 0 14px 32px rgb(0 0 0 / 0.55); }
+
+.pb-layer > .pb-card > .pb-card-head { justify-content: center; padding: 8px 22px 0; }
+.pb-layer > .pb-card .pb-card-title { flex: 0 1 auto; text-align: center; font-weight: 700; font-size: 18px; line-height: 1.25; letter-spacing: -0.005em; color: #0b0b0c; }
+.pb-layer > .pb-frame > .pb-card-head .pb-card-title { font-family: var(--font-prose); font-size: 18px; font-weight: 700; letter-spacing: -0.005em; text-transform: none; color: #0b0b0c; -webkit-line-clamp: 2; }
+.pb-layer > .pb-card .pb-complete { position: absolute; top: 15px; left: 15px; margin: 0; width: 18px; height: 18px; }
+.pb-layer > .pb-card .pb-open { position: absolute; top: 12px; right: 12px; margin: 0; }
+.pb-layer > .pb-card .pb-rename { text-align: center; font-weight: 700; font-size: 18px; }
+
+.pb-ornament { display: block; flex: none; width: 96px; height: 8px; margin: 10px auto 2px; overflow: visible; }
+.pb-ornament line { stroke: rgb(11 11 12 / 0.3); stroke-width: 1; }
+.pb-ornament circle { fill: rgb(11 11 12 / 0.35); }
+.pb-ornament rect { fill: #fff; stroke: rgb(11 11 12 / 0.45); stroke-width: 1.1; }
+.pb-card.is-done:not(.pb-frame) .pb-ornament rect { fill: #e8c574; stroke: #e8c574; }
+.pb-frame.is-open .pb-ornament rect { stroke: #c8102e; }
+.pb-frame.is-complete .pb-ornament rect { fill: #e8c574; stroke: #e8c574; }
+
+.pb-layer > .pb-card .pb-card-detail { margin: 8px 6px 0; text-align: center; color: #5f5b54; -webkit-line-clamp: 2; }
+.pb-layer > .pb-card .pb-card-foot { justify-content: center; padding: 8px 0 0; }
+.pb-layer > .pb-frame .pb-stack-list { align-self: center; margin-top: 8px; flex: 0 1 auto; min-height: 0; max-width: 100%; overflow: hidden; }
+.pb-layer > .pb-frame .pb-stack-list li { flex: none; }
+.pb-layer > .pb-frame .pb-stack-foot { justify-content: center; flex: none; }
+/* The foot never gives way: when the title takes two lines the list loses its last rows, not the progress line. */
+.pb-layer > .pb-frame { overflow: hidden; }
+/* A card with only a title holds it in the middle, as a title page does; anything below pushes it up. */
+.pb-layer > .pb-card { justify-content: center; }
+.pb-layer > .pb-card > .pb-card-head { padding-top: 0; }
+.pb-layer > .pb-card .pb-card-title { flex: 1 1 auto; max-width: 100%; -webkit-line-clamp: 3; overflow-wrap: break-word; }
+
+/* --- the Overview: read, or edit ------------------------------------------------------------
+ * Book and pencil, as on a note: the page reads by default; the pencil turns the same column into
+ * a framed writing surface with the ways to keep it underneath. */
+.po-mode { display: flex; gap: 1px; padding: 2px; border: 1px solid var(--divider-strong); border-radius: var(--radius-pill); }
+.po-mode-btn { display: inline-grid; place-items: center; width: 30px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); }
+.po-mode-btn .g-icon { width: 14px; height: 14px; }
+.po-mode-btn:hover { background: var(--accent-faint); color: #f4f4f2; }
+.po-mode-btn.is-on { background: #f4f4f2; color: #0b0b0c; }
+.po-tools { align-items: center; }
+.po-placeholder { margin: var(--space-4) 0 var(--space-6); color: var(--faint); font-family: var(--font-prose); font-style: italic; font-size: 16px; }
+.po-start { gap: 7px; }
+.po-start .g-icon { width: 14px; height: 14px; }
+.goals.is-press .po-start { color: #f4f4f2; border-color: var(--divider-strong); }
+.goals.is-press .po-start:hover { border-color: #f4f4f2; }
+.po.is-editing .po-document { min-height: 46vh; padding: 18px 22px; border: 1px solid var(--divider-strong); border-radius: var(--radius-md); background: #0b0b0c; cursor: text; transition: border-color 200ms var(--ease); }
+.po.is-editing .po-document:focus-within { border-color: color-mix(in srgb, var(--sand) 55%, transparent); }
+.po.is-editing .po-document .cm-editor.cm-focused { outline: none; }
+.po.is-editing .po-document .cm-content { caret-color: #f4f4f2; min-height: 40vh; }
+.po-actions { position: sticky; bottom: 0; display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-5); padding: var(--space-5) 0; background: linear-gradient(transparent, #121215 35%); }
+.goals.is-press .po-actions .g-primary { background: #f4f4f2; color: #0b0b0c; }
+.goals.is-press .po-actions .g-secondary { color: #f4f4f2; border-color: var(--divider-strong); }
+.goals.is-press .po-actions .g-secondary:hover { border-color: #f4f4f2; }
+
+/* A plan row keeps focus quietly: a faint sand line for the keyboard, nothing for the mouse. */
+.goals.is-press .pb-row:focus { outline: none; }
+.goals.is-press .pb-row:focus-visible { outline: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sand) 40%, transparent); }
+
+.pb-layer > .pb-frame:focus-visible:not(.is-selected) { box-shadow: 0 0 0 2px var(--pb-state, transparent), var(--pb-sheets); }
+
+/* --- stacks open on hover ----------------------------------------------------------------------
+ * At rest a stack is one white card: its sheets lie hidden under it and its ring is clear. Under the
+ * pointer the sheets slide out down and to the right and the ring comes up; they slide back when
+ * the pointer leaves. Both lists have the same five shadows, so the browser animates between them. */
+.pb-layer > .pb-frame {
+  --pb-sheets: 0 0 0 -1px #121215, 0 0 0 0 rgb(244 244 242 / 0), 0 0 0 -1px #121215, 0 0 0 0 rgb(244 244 242 / 0);
+  --pb-sheets-up: 7px 7px 0 -1px #121215, 7px 7px 0 0 rgb(244 244 242 / 0.6), 14px 14px 0 -1px #121215, 14px 14px 0 0 rgb(244 244 242 / 0.3);
+  transition: box-shadow 340ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms var(--ease);
+}
+.pb-layer > .pb-frame:hover:not(.is-selected) { box-shadow: 0 0 0 2px var(--pb-state, transparent), var(--pb-sheets-up); }
+.pb-layer > .pb-frame.is-selected:hover { box-shadow: 0 0 0 2px var(--pb-state, transparent), 0 0 0 5px var(--sand), var(--pb-sheets-up); }

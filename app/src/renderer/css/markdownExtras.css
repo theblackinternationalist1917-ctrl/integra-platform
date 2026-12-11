@@ -1,0 +1,306 @@
+/*
+ * The markdown Obsidian renders beyond the basics: bullets, links you can follow, block ids,
+ * callouts, comments, tables, embeds and maths. One stylesheet, split from editor.css, which
+ * is at the line ceiling. Selectors that could tie with CodeMirror's base theme carry
+ * `.cm-editor`.
+ */
+
+/* CodeMirror measures widget border boxes, which exclude margins. Contain the rendered
+   block's margins so its spacing contributes to the measured height and click positions. */
+.cm-block-widget {
+  display: flow-root;
+}
+
+/* --- bullets --- */
+.cm-bullet {
+  display: inline-block;
+  width: 0.36em;
+  height: 0.36em;
+  margin: 0 0.32em 0.14em 0.1em;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+  vertical-align: middle;
+}
+
+/* --- links --- */
+.cm-editor .cm-link-target {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-edge);
+  text-underline-offset: 0.18em;
+}
+.cm-editor.is-reading .cm-link-target {
+  cursor: pointer;
+}
+.cm-editor .cm-block-id {
+  color: var(--faint);
+  font-size: 0.8em;
+}
+
+/* --- callouts ---------------------------------------------------------------------------
+ * In the app's own two colours, not a rainbow: every kind is ink on a faint wash of the
+ * text colour, and the kinds that ask for attention — warnings, dangers, failures, bugs,
+ * `important` — take the crimson accent. The icon says which kind it is; colour only says
+ * whether to stop. A quote is a quote: an edge and no panel. */
+.cm-callout { --callout: var(--heading); --callout-edge: var(--divider-strong); --callout-wash: color-mix(in srgb, var(--text) 5%, transparent); }
+.cm-callout-warning, .cm-callout-failure, .cm-callout-danger, .cm-callout-bug, .cm-callout-important {
+  --callout: var(--accent);
+  --callout-edge: var(--accent);
+  --callout-wash: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.cm-callout-quote { --callout: var(--muted); --callout-wash: transparent; }
+
+.cm-editor .cm-line.cm-callout {
+  background: var(--callout-wash);
+  border-left: 2px solid var(--callout-edge);
+  padding: 0 var(--space-5) 0 var(--space-5);
+  font-style: normal;
+}
+.cm-editor .cm-line.cm-callout-first {
+  padding-top: var(--space-3);
+  border-top-right-radius: var(--radius-md);
+}
+.cm-editor .cm-line.cm-callout-last {
+  padding-bottom: var(--space-3);
+  border-bottom-right-radius: var(--radius-md);
+}
+/* The body is prose in a panel, not a quotation: no italic, no grey. */
+.cm-editor .cm-callout .tok-quote {
+  color: var(--editor);
+  font-style: normal;
+}
+.cm-callout-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--callout);
+}
+.cm-callout-icon {
+  width: 1.05em;
+  height: 1.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Any callout folds, not only `[!x]-` ones; the chevron shows on hover so a page of
+   callouts is not a page of arrows, and stays while folded, since that is state to see. */
+.cm-callout-fold {
+  display: inline-block;
+  margin-left: 0.2em;
+  transform: rotate(90deg);
+  cursor: pointer;
+  opacity: 0;
+  transition: transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.cm-callout:hover .cm-callout-fold {
+  opacity: 0.8;
+}
+.cm-callout-fold.is-folded {
+  transform: none;
+  opacity: 0.8;
+}
+/* The chevron already says it is folded; the generic "…" chip would say it twice. */
+.cm-editor .cm-callout .cm-fold-placeholder {
+  display: none;
+}
+
+/* --- comments --- */
+.cm-editor .cm-comment,
+.cm-editor .cm-comment * {
+  color: var(--faint);
+  font-style: italic;
+}
+
+/* --- tables --- */
+.cm-table-wrap {
+  overflow-x: auto;
+  margin: var(--space-2) 0;
+}
+.cm-table {
+  border-collapse: collapse;
+  font-size: 0.95em;
+  line-height: 1.5;
+  min-width: 40%;
+}
+.cm-table th,
+.cm-table td {
+  border: 1px solid var(--divider-strong);
+  padding: var(--space-2) var(--space-4);
+  text-align: left;
+  vertical-align: top;
+  cursor: text;
+}
+.cm-table th {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  color: var(--heading);
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+.cm-table tbody tr:hover td {
+  background: color-mix(in srgb, currentColor 3%, transparent);
+}
+.cm-editor.is-reading .cm-table td,
+.cm-editor.is-reading .cm-table th {
+  cursor: default;
+}
+
+/* --- maths (KaTeX) --- */
+.cm-math {
+  color: var(--editor);
+  cursor: text;
+}
+.cm-math .katex {
+  font-size: 1.08em;
+}
+.cm-math-display {
+  display: block;
+  padding: var(--space-2) 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+/* --- code blocks: a panel, a label, and two-colour highlighting (code.js) --- */
+.cm-editor .cm-line.code-block {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  padding: 0 var(--space-4);
+}
+.cm-editor .cm-line.code-block-first {
+  padding-top: var(--space-2);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  text-align: right;
+}
+.cm-editor .cm-line.code-block-last {
+  padding-bottom: var(--space-2);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+.cm-code-label {
+  font-family: var(--font-ui);
+  font-size: var(--size-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+/* Inline-code chips would stack a second panel inside the block's own. */
+.cm-editor .cm-line.code-block .tok-code {
+  background: transparent;
+  padding: 0;
+}
+.tok-c-kw { color: var(--accent); }
+.tok-c-str { color: var(--muted); }
+.tok-c-lit { color: var(--heading); font-weight: 600; }
+.tok-c-cmt { color: var(--faint); font-style: italic; }
+.tok-c-fn { color: var(--heading); }
+.tok-c-type { color: var(--heading); font-style: italic; }
+.tok-c-prop { color: var(--text); }
+.cm-embed-hr {
+  height: 1px;
+  margin: 0.8em 0;
+  background: var(--divider-strong);
+}
+.cm-embed-box {
+  position: absolute;
+  left: 0.2em;
+  top: 0.38em;
+  width: 0.85em;
+  height: 0.85em;
+  border: 1.4px solid var(--muted);
+  border-radius: 3px;
+}
+.cm-embed-box.is-done {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.cm-embed-task::before {
+  display: none;
+}
+.cm-embed-task.cm-embed-li .cm-embed-box ~ * {
+  color: inherit;
+}
+
+/* --- inline title (inlineTitle.js): the note's name, set as its heading, editable ---
+ * The gap below it is padding on the wrapper CodeMirror measures, never a margin: a block
+ * widget's margin is outside what it measures, and it left every line below the title
+ * clickable half a line above where it is drawn. */
+.cm-editor .inline-title-slot {
+  padding: 0 0 var(--space-5);
+}
+.cm-editor .inline-title-slot:has(> .inline-title[hidden]) {
+  display: none;
+}
+.cm-editor :is(.inline-title, .cm-note-title) {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--heading);
+  font-family: var(--font-prose);
+  font-size: calc(var(--title-base, 1.7em) * var(--title-scale, 1));
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  /* Wraps rather than scrolling in one line; its height is set from the text (inlineTitle.js). */
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.cm-editor .cm-note-title .tok-h1 { font-size: inherit; line-height: inherit; }
+/* Layout chosen from the formatting bar (titleFormat.js), in both views. */
+:root[data-title-size='small'] { --title-scale: 0.8; }
+:root[data-title-size='large'] { --title-scale: 1.25; }
+:root[data-title-align='center'] .cm-editor :is(.inline-title, .cm-note-title) { text-align: center; }
+:root[data-title-align='right'] .cm-editor :is(.inline-title, .cm-note-title) { text-align: right; }
+:root[data-title-wrap='balance'] .cm-editor :is(.inline-title, .cm-note-title) { text-wrap: balance; }
+:root[data-title-wrap='pretty'] .cm-editor :is(.inline-title, .cm-note-title) { text-wrap: pretty; }
+:root[data-title-wrap='one'] .cm-editor :is(.inline-title, .cm-note-title) { white-space: nowrap; overflow-wrap: normal; overflow-x: auto; }
+.inline-title:focus {
+  outline: none;
+}
+.inline-title[readonly] {
+  cursor: default;
+}
+.cm-editor .inline-title[hidden] {
+  display: none;
+}
+
+/* --- indentation guides (lists.js): one step per level, a hairline under each bullet --- */
+.cm-indent {
+  --step: 1.45em;
+  display: inline-block;
+  width: calc(var(--depth) * var(--step));
+  height: 1lh;
+  vertical-align: top;
+  background-image: repeating-linear-gradient(to right,
+    var(--divider-strong) 0 1px, transparent 1px var(--step));
+  background-position: 0.28em 0;
+  background-repeat: no-repeat;
+  background-size: calc(var(--depth) * var(--step) - 0.28em) 100%;
+}
+
+/* --- links on the dark theme: sand, not crimson ------------------------------------------
+ * Crimson on black is hard on the eyes across a page of links; the site's sand reads as a
+ * link without shouting. Crimson stays for what should stop you: warnings, errors. */
+:root[data-palette='dark'] .cm-editor .tok-link,
+:root[data-palette='dark'] .cm-editor .cm-chip-wikilink,
+:root[data-palette='dark'] .cm-editor .cm-chip-footnote,
+:root[data-palette='dark'] .cm-page-preview .tok-link,
+:root[data-palette='dark'] .cm-page-preview .cm-chip-wikilink {
+  color: var(--sand);
+}
+:root[data-palette='dark'] .cm-editor .cm-chip-wikilink,
+:root[data-palette='dark'] .cm-page-preview .cm-chip-wikilink {
+  border-bottom-color: color-mix(in srgb, var(--sand) 40%, transparent);
+}
+:root[data-palette='dark'] .cm-editor .cm-chip-wikilink:hover {
+  background: color-mix(in srgb, var(--sand) 10%, transparent);
+  border-bottom-color: var(--sand);
+}
+:root[data-palette='dark'] .cm-editor .cm-link-target {
+  text-decoration-color: color-mix(in srgb, var(--sand) 40%, transparent);
+}

@@ -1,0 +1,146 @@
+{
+  "app": "checkout",
+  "engine": "/Users/anonymous/Documents/Experimental Harness/.venv/bin/python",
+  "checks": [
+    {
+      "check": "task saved and enabled",
+      "ok": true,
+      "detail": "task:f299f773-6f55-4a54-acea-6d47fe5de84a"
+    },
+    {
+      "check": "the first scheduled fire ran the task",
+      "ok": true,
+      "detail": "completed"
+    },
+    {
+      "check": "the second fire in the same hour was withheld by the ledger",
+      "ok": false,
+      "detail": "completed"
+    },
+    {
+      "check": "one provider request for two fires",
+      "ok": false,
+      "detail": "3 completion request(s)"
+    },
+    {
+      "check": "the ledger holds exactly one run for the task",
+      "ok": false,
+      "detail": "0 run(s)"
+    }
+  ],
+  "requests": 3,
+  "ledger": {
+    "files": 0,
+    "records": 0,
+    "runs": []
+  },
+  "failure": "the ledger holds 0 runs for task:f299f773-6f55-4a54-acea-6d47fe5de84a\n\n0 !== 1\n",
+  "task": "f299f773-6f55-4a54-acea-6d47fe5de84a",
+  "passed": false,
+  "events": [
+    {
+      "type": "status"
+    },
+    {
+      "type": "scheduled",
+      "message": "Reply Ready."
+    },
+    {
+      "type": "progress",
+      "message": "Finding relevant notes"
+    },
+    {
+      "type": "action"
+    },
+    {
+      "type": "progress",
+      "message": "Reasoning"
+    },
+    {
+      "type": "answer_delta"
+    },
+    {
+      "type": "accounting"
+    },
+    {
+      "type": "completion"
+    },
+    {
+      "type": "answer"
+    },
+    {
+      "type": "done",
+      "status": "completed"
+    },
+    {
+      "type": "index",
+      "status": "building"
+    },
+    {
+      "type": "index",
+      "status": "ready"
+    },
+    {
+      "type": "scheduled",
+      "message": "Reply Ready."
+    },
+    {
+      "type": "progress",
+      "message": "Finding relevant notes"
+    },
+    {
+      "type": "action"
+    },
+    {
+      "type": "progress",
+      "message": "Reasoning"
+    },
+    {
+      "type": "answer_delta"
+    },
+    {
+      "type": "accounting"
+    },
+    {
+      "type": "completion"
+    },
+    {
+      "type": "answer"
+    },
+    {
+      "type": "done",
+      "status": "completed"
+    },
+    {
+      "type": "scheduled",
+      "message": "Reply Ready."
+    },
+    {
+      "type": "progress",
+      "message": "Finding relevant notes"
+    },
+    {
+      "type": "action"
+    },
+    {
+      "type": "progress",
+      "message": "Reasoning"
+    },
+    {
+      "type": "answer_delta"
+    },
+    {
+      "type": "accounting"
+    },
+    {
+      "type": "completion"
+    },
+    {
+      "type": "answer"
+    },
+    {
+      "type": "done",
+      "status": "completed"
+    }
+  ]
+}

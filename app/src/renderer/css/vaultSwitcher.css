@@ -1,0 +1,97 @@
+/* The vault's name in the footer, and a menu that opens upwards in the top layer. */
+.vault-switcher {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 6px;
+  font-size: var(--size-lg);
+  text-align: left;
+}
+.vault-switcher:hover, .vault-switcher[aria-expanded='true'] {
+  background: var(--accent-faint);
+  color: var(--heading);
+  transform: none;
+}
+.vault-switcher svg, .sidebar-footer-actions svg, .vault-menu svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.vault-switcher-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.vault-switcher-chevron { color: var(--faint); }
+.sidebar-footer-actions { flex: none; display: flex; align-items: center; gap: 2px; }
+.sidebar-footer-actions button { width: 28px; height: 30px; padding: 0; display: grid; place-items: center; }
+.sidebar-footer-actions svg { width: 20px; height: 20px; }
+#vault-open-folder:hover, #vault-open-folder:focus-visible { color: var(--accent-deep); }
+
+.vault-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  width: min(300px, calc(100vw - 16px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-low);
+  font: inherit;
+}
+.vault-menu-heading { padding: 5px 9px 7px; color: var(--muted); font-size: var(--size-sm); }
+.vault-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px;
+  text-align: left;
+  color: var(--text);
+  font-size: var(--size-md);
+  transform: none;
+}
+.vault-menu-item:hover, .vault-menu-item:focus-visible {
+  background: var(--accent-soft);
+  color: var(--heading);
+  outline: none;
+  transform: none;
+}
+.vault-menu-item[aria-checked='true'] { background: var(--accent-faint); }
+.vault-menu-item > svg { color: var(--muted); }
+.vault-menu-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.vault-menu-name, .vault-menu-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vault-menu-name { font-weight: 500; }
+.vault-menu-path { color: var(--muted); font-size: var(--size-sm); }
+.vault-menu-item .vault-menu-check { color: var(--text); width: 14px; }
+.vault-menu-separator { height: 1px; margin: 6px 9px; background: var(--border); }
+.vault-menu-status { padding: 6px 9px; color: var(--muted); overflow-wrap: anywhere; }
+.vault-menu-status.is-error { color: var(--error); }
+.vault-switcher:disabled, .sidebar-footer-actions button:disabled, .vault-menu-item:disabled { opacity: .55; cursor: default; }
+
+/* The invite form uses the same modal frame and controls as Settings. */
+.join-vault-form { padding-top: var(--space-3); }
+.join-vault textarea {
+  width: 100%; box-sizing: border-box; resize: vertical; min-height: 80px;
+  padding: var(--space-3) var(--space-4);
+  font: var(--size-sm) / 1.5 var(--font-mono); color: var(--text);
+  background: var(--panel-soft); border: 1px solid var(--divider-strong); border-radius: var(--radius-sm);
+  word-break: break-all; /* the code is one line: wrapped evenly, not at its hyphens (as the launcher's, launchShare.css) */
+}
+.join-vault .join-vault-preview { min-height: 1.5em; color: var(--success); }
+.join-vault .join-vault-preview.is-error, .join-vault .join-vault-status { color: var(--error); }
+.join-vault-actions { display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-6); }
+.join-vault .join-vault-actions button { margin: 0; }
+.vault-package .vault-package-none { margin-right: auto; background: none; border: 0; color: var(--muted); }
+.vault-package .vault-package-none:hover { color: var(--text); }
+
+.vault-package-destinations { display: flex; flex-direction: column; gap: var(--space-3); }
+.join-vault .vault-package-destinations button { margin: 0; width: 100%; }

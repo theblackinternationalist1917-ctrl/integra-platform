@@ -1,0 +1,165 @@
+/* The empty middle panel's mark, and the rows it gives way to (emptyState.js).
+ *
+ * An ink-settling fade: what arrives comes up out of soft focus, as an impression comes up on the
+ * page, and what leaves goes soft as it fades. `data-open` (set on the mark's hover or focus, held
+ * while over the rows) turns it: the mark softens, draws in a little and fades; the rows settle
+ * into focus top to bottom. Timing is the app's own entrance (--dur-enter on --ease-settle,
+ * tokens.css). Leaving reverses it, quicker, from the bottom row up.
+ *
+ * The mark and the rows share one grid cell, so the panel stays centred and nothing below moves.
+ */
+
+.empty-state {
+  --soft: blur(4px);
+  --step: 18ms;                   /* between one row and the next */
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  margin: auto; height: 100%;
+  width: 100%; min-width: 0; min-height: 0; padding: 24px;
+  container: empty-actions / inline-size;
+  position: relative;
+}
+.empty-state > * { grid-area: 1 / 1; }
+
+.es-mark {
+  display: flex;
+  z-index: 1;
+  /* Anchored directly to the window's centre so opening, closing, or resizing side panels
+     never shifts or jitters the mark by even a single pixel. */
+  position: fixed;
+  left: 50vw;
+  top: calc(50vh - 4px);
+  translate: -50% -50%;
+  transition:
+    opacity var(--dur-enter) var(--ease-settle) 80ms,
+    filter var(--dur-enter) var(--ease-settle) 80ms,
+    transform var(--dur-enter) var(--ease-settle) 80ms;
+}
+.empty-state[data-open] .es-mark {
+  opacity: 0;
+  filter: var(--soft);
+  transform: scale(0.96);
+  pointer-events: none;
+  transition-duration: 280ms;
+  transition-delay: 0s;
+}
+/* When the assistant is expanded wide or panes are split, centre inside the narrow pane instead. */
+.body-row.is-assistant-wide .es-mark,
+.panes.is-split .es-mark {
+  position: static;
+  left: auto;
+  top: auto;
+  translate: none;
+}
+
+.es-options {
+  display: grid;
+  gap: 16px;
+  width: min(560px, 100%); max-height: 100%; overflow: auto;
+  padding: 4px;
+  visibility: hidden;
+  transition: visibility 0s 320ms;
+}
+.empty-state[data-open] .es-options { visibility: visible; transition: visibility 0s; }
+
+.es-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%; min-width: 0;
+  position: relative;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  box-shadow: var(--hairline-light);
+  color: var(--heading);
+  font: inherit;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+  opacity: 0;
+  filter: var(--soft);
+  transform: translateY(3px);
+  transition:
+    opacity 220ms ease,
+    filter 220ms ease,
+    transform 220ms ease,
+    background-color var(--dur-med) ease,
+    border-color var(--dur-med) ease;
+  transition-delay: calc((var(--count) - 1 - var(--i)) * 10ms), calc((var(--count) - 1 - var(--i)) * 10ms), calc((var(--count) - 1 - var(--i)) * 10ms), 0s, 0s;
+}
+.empty-state[data-open] .es-option {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition:
+    opacity var(--dur-enter) var(--ease-settle),
+    filter var(--dur-enter) var(--ease-settle),
+    transform var(--dur-enter) var(--ease-settle),
+    background-color var(--dur-med) ease,
+    border-color var(--dur-med) ease;
+  transition-delay: calc(var(--i) * var(--step) + 90ms), calc(var(--i) * var(--step) + 90ms), calc(var(--i) * var(--step) + 90ms), 0s, 0s;
+}
+.es-option svg:not(.es-trace) { flex: none; color: var(--muted); transition: color var(--dur-med) ease; }
+.es-label { flex: 1; min-width: 0; }
+.es-key {
+  font: 10px var(--font-mono);
+  letter-spacing: 0.08em;
+  flex: none; white-space: nowrap;
+  color: var(--faint);
+  padding: 0;
+  background: none;
+}
+.es-key[hidden] { display: none; }
+/* Both halves start at the top centre, travel around the corners, and meet below. */
+.es-trace { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.es-trace path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  transition: stroke-dashoffset 600ms cubic-bezier(0.4, 0, 0.2, 1), opacity 120ms ease;
+}
+.es-option:hover,
+.es-option:focus-visible {
+  background: var(--panel);
+  border-color: var(--divider-strong);
+  outline: none;
+}
+.es-option:hover .es-trace path,
+.es-option:focus-visible .es-trace path { stroke-dashoffset: 0; opacity: 1; }
+.es-option:hover svg:not(.es-trace),
+.es-option:focus-visible svg:not(.es-trace) { color: var(--accent); }
+
+
+/* Without motion: the fade alone. */
+@media (prefers-reduced-motion: reduce) {
+  .es-mark, .es-option { filter: none !important; transform: none !important; }
+  .es-trace path { transition: none; }
+}
+
+/* One tile, twelve times: eight views over four kinds of new file, four to a row, so every row
+   is full and the block is symmetric about the page's centre line. A hairline parts the two
+   groups. Narrow panes take two to a row, which the same counts also fill exactly. */
+.es-views, .es-create { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.es-create { padding-top: 16px; border-top: 1px solid var(--divider); }
+.es-option {
+  display: grid; justify-items: center; align-content: center; gap: 7px;
+  min-height: 92px; padding: 10px 6px; text-align: center;
+}
+.es-label { flex: none; max-width: 100%; text-wrap: balance; line-height: 1.25; }
+
+@container empty-actions (max-width: 500px) {
+  .es-options { width: min(320px, 100%); }
+  .es-views, .es-create { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .es-option { font-size: 13px; min-height: 84px; }
+}
+
+@container empty-actions (max-width: 280px) {
+  .es-key { display: none; }
+  .es-option { min-height: 70px; }
+  .es-label { overflow-wrap: anywhere; }
+}

@@ -1,0 +1,3 @@
+Error: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":56,"scriptId":"377","exception":{"type":"object","subtype":"error","className":"TypeError","description":"TypeError: Cannot set properties of null (setting 'value')\n    at <anonymous>:1:57","objectId":"4076967735254232185.1.2"}}
+    at Object.js (/Users/anonymous/Documents/Experimental Harness/bench/gui_cdp.js:33:36)
+    at async /Users/anonymous/Documents/Experimental Harness/bench/gui_task_consolidation.js:130:28

@@ -1,0 +1,67 @@
+/* The note footer seal toggles its personal bookmark. */
+.statusbar .mark-pin {
+  /* Centred on the bar, then moved onto the window's midline as far as the counts
+     allow (windowAxis.js). */
+  position: relative;
+  left: var(--axis-shift, 0px);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--note-seal-color, var(--statusbar-mark, var(--faint)));
+  cursor: pointer;
+  transition: color var(--dur-fast) ease;
+}
+.statusbar .mark-pin:disabled { cursor: default; }
+.statusbar .mark-pin:not(:disabled):hover,
+.statusbar .mark-pin:focus-visible,
+.statusbar .mark-pin.is-pinned:not(:disabled) { color: var(--note-seal-active, var(--statusbar-pinned, var(--accent))); }
+.statusbar .mark-pin:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Bookmarks heading and closing rule share the file tree's alignment. */
+
+.pin-head {
+  display: flex;
+  align-items: flex-end;
+  height: var(--row-height);
+  margin: var(--space-2) var(--space-4) 0;
+  padding: 0 var(--space-5) var(--space-1) var(--space-4);
+  color: var(--faint);
+  font-size: var(--size-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  user-select: none;
+}
+.pin-head::before {
+  content: '–';
+  flex: none;
+  width: 10px;
+  margin-right: var(--space-3);
+  text-align: center;
+  color: var(--faint);
+}
+.pin-end {
+  height: 1px;
+  margin: var(--space-3) var(--space-5) var(--space-3);
+  background: var(--border);
+}
+
+/* The open note is highlighted where it lives; in the pinned section it is only named in bold,
+   so the tree never shows two highlighted rows for one note. */
+.tree .row[data-pinned='true'][data-active='true'] { background: transparent; }
+.tree .row[data-pinned='true'][data-active='true']:hover { background: rgb(127 127 127 / 0.12); }
+
+/* Themed footer seal: a deeper shade of the theme's colour at rest, white once it is hovered or
+   focused. Classic, Graphite, Oxblood, Garnet and Circuit keep a plain white seal (Classic its original grey). */
+:root[data-theme]:not([data-theme^='classic']):not([data-theme^='graphite']):not([data-theme^='oxblood']):not([data-theme='lysios']):not([data-theme='circuit']) .statusbar .mark-pin:not(.is-pinned) {
+  color: color-mix(in srgb, var(--note-seal-color, var(--statusbar-mark, var(--faint))) var(--seal-mix, 58%), #000);
+}
+:root[data-theme]:not([data-theme^='classic']):not([data-theme^='graphite']):not([data-theme^='oxblood']):not([data-theme='lysios']):not([data-theme='circuit']) .statusbar .mark-pin:not(:disabled):is(:hover, :focus-visible) {
+  color: #ffffff;
+}
+/* How much of the theme's colour the resting seal keeps: deep colours on the near-black footer need
+   most of it to stay readable. */
+:root[data-theme='circuit-noir'] { --seal-mix: 90%; }
+:root:is([data-theme='daylight'], [data-theme='daylight-metallic'])[data-palette='dark'] { --seal-mix: 68%; }

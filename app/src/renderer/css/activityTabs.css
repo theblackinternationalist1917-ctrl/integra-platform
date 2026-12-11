@@ -1,0 +1,27 @@
+/* --- AI activity's tabs (historyView.js): Chats, Research, Tasks ------------ */
+.hx-tabs { display: flex; align-items: baseline; gap: var(--space-5); padding: var(--space-4) var(--space-4) 0; border-bottom: 1px solid var(--divider); overflow-x: auto; }
+.hx-ai-history .hx-scope { display: flex; flex: none; gap: var(--space-5); margin-left: auto; }
+.hx-ai-history .hx-scope button { flex: none; padding: 4px 0 7px; border: 0; border-radius: 0; border-bottom: 1px solid transparent; background: none; color: var(--faint); white-space: nowrap; line-height: inherit; }
+.hx-ai-history .hx-scope button:hover { color: var(--text); }
+.hx-ai-history .hx-scope button.is-on { color: var(--heading); background: none; border-bottom-color: var(--heading); }
+.hx-tab-n { margin-left: 4px; color: var(--faint); font-size: var(--size-xs); font-variant-numeric: tabular-nums; }
+.hx-tab-n:empty { display: none; }
+.hx-tabs > button {
+  flex-shrink: 0; white-space: nowrap;
+  padding: 4px 0 7px; border: 0; border-radius: 0; border-bottom: 1px solid transparent; background: none;
+  font: inherit; font-size: var(--size-sm); color: var(--faint); cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.hx-tabs > button:hover { color: var(--text); }
+.hx-tabs > button.is-on { color: var(--heading); border-bottom-color: var(--heading); }
+.hx-research-meta { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.hx-research .hx-head { padding-left: var(--space-4); }
+.hx-tabs > button.is-on .hx-tab-n { color: var(--muted); }
+
+/* The page header's ends: back to the left, the page's own button(s) to the right, the title centred between. */
+.activity-back { justify-self: start; }
+.activity-action { justify-self: end; display: flex; }
+.activity-title { text-align: center; }
+/* Tabs share the bar evenly, each with its own half of the rule beneath. */
+.hx-tabs { gap: 0; padding-left: 0; padding-right: 0; overflow-x: visible; }
+.hx-tabs > button { flex: 1 1 0; text-align: center; }

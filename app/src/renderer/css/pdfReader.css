@@ -1,0 +1,330 @@
+/*
+ * The PDF reader (pdfReader.js and its parts). PDF.js's own stylesheet, scoped to
+ * `.pdf-reader`, draws the pages and their layers; this is everything around them, in the
+ * app's tokens, so the reader is part of Integra rather than a browser's viewer inside it.
+ */
+
+.pdf-reader {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  /* The bar gives way by its own width (the queries at the end), not the window's. */
+  container-type: inline-size;
+}
+/* Several parts here set `display`, which would otherwise beat the `hidden` attribute. */
+.pdf-reader [hidden] { display: none !important; }
+.media-viewer > .pdf-reader { flex: 1; }
+
+/* A full PDF has a canvas and text layers to lay out. Resize the surrounding panes in one step. */
+.body-row:has(.media-viewer:not([hidden]) .pdf-scroll) > .panel { transition: none; }
+
+/* --- the bar ---------------------------------------------------------------------------------- */
+.pdf-bar {
+  /* Reader controls belong to the black chrome, in a single pane as well as a shared bar.
+     These aliases resolve at :root, before the writing surface takes its page palette. */
+  --bg: var(--chrome-soft); --panel: var(--chrome-panel); --panel-soft: var(--chrome-soft);
+  --heading: var(--chrome-heading); --text: var(--chrome-text); --muted: var(--chrome-muted); --faint: var(--chrome-faint);
+  --border: var(--chrome-rule); --divider: var(--chrome-divider); --divider-strong: var(--chrome-divider-strong);
+  --accent: var(--chrome-accent); --accent-soft: var(--chrome-accent-soft);
+  --accent-faint: var(--chrome-accent-faint); --accent-edge: var(--chrome-accent-edge);
+  --ob-rim: var(--divider); --ob-hover: var(--accent-faint); --ob-on: var(--accent-soft);
+  color: var(--text);
+  color-scheme: dark;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.pdf-bar-left,
+.pdf-bar-right,
+.pdf-tools,
+.pdf-toolgroup,
+.pdf-swatches,
+.pdf-zoombox,
+.pdf-pagebox {
+  display: flex;
+  align-items: center;
+}
+.pdf-bar-left { flex: 1 1 0; gap: var(--space-3); min-width: 0; }
+/* The right side keeps its width whatever happens: the name gives way first, never the page box. */
+.pdf-bar-right { flex: 1 0 auto; justify-content: flex-end; gap: var(--space-1); white-space: nowrap; }
+.pdf-tools { flex: none; }
+.pdf-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--size-md);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.pdf-tb.is-on { color: var(--heading); background: var(--accent-soft); }
+
+.pdf-tools { gap: var(--space-5); }
+.pdf-toolgroup {
+  gap: 1px;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--accent-faint);
+}
+.pdf-tool.is-on {
+  color: var(--heading);
+  background: var(--accent-soft);
+  border-color: var(--accent-edge);
+}
+.pdf-swatches { gap: var(--space-3); }
+.pdf-swatch {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--text) 30%, transparent);
+  border-radius: 50%;
+  background: var(--swatch);
+  cursor: pointer;
+}
+.pdf-swatch.is-on { outline: 2px solid var(--heading); outline-offset: 2px; }
+.pdf-width {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+}
+.pdf-width::before {
+  content: '';
+  width: 12px;
+  height: var(--w);
+  border-radius: 2px;
+  background: var(--text);
+}
+.pdf-width.is-on { border-color: var(--accent-edge); background: var(--accent-soft); }
+
+.pdf-pagebox {
+  flex: none;
+  gap: var(--space-3);
+  margin-right: var(--space-4);
+  white-space: nowrap;
+  font-size: var(--size-md);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pdf-page {
+  box-sizing: content-box;
+  min-width: 3ch;
+  padding: 3px 6px;
+  font: inherit;
+  text-align: center;
+  color: var(--heading);
+  background: var(--panel);
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--radius-sm);
+}
+.pdf-page:focus { outline: none; border-color: var(--accent-edge); }
+.pdf-zoom {
+  appearance: none;
+  min-width: 76px;
+  padding: 3px 6px;
+  font: inherit;
+  font-size: var(--size-md);
+  text-align: center;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.pdf-zoom:hover,
+.pdf-zoom:focus-visible { outline: none; border-color: var(--divider-strong); }
+
+/* --- body: sidebar and pages ---------------------------------------------------------------------- */
+.pdf-body { flex: 1; min-height: 0; display: flex; }
+.pdf-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  /* The note's page colour, so a PDF sits on the same ground as a note; its white pages still
+     read as sheets on it. */
+  background: var(--bg);
+}
+.pdf-scroll { position: absolute; inset: 0; overflow: auto; outline: none; }
+/* PDF.js sizes its pages and their layers as content boxes; the app's border-box would shrink
+   each page by its border and leave the text layer (selection, find) off the drawn text. */
+.pdf-reader .pdfViewer,
+.pdf-reader .pdfViewer :is(*, *::before, *::after) { box-sizing: content-box; }
+/* The app styles every button to inherit its font and lift on hover. Inside the page layers that
+   font is the page's (scaled with the zoom, 100px and more), which pushed PDF.js's toolbar icons
+   out of their buttons. :where() keeps this at the app rule's own weight, so PDF.js's win. */
+:where(.pdf-reader .pdfViewer) :is(button, input, select) { font: 13px/1 system-ui, sans-serif; }
+:where(.pdf-reader .pdfViewer) button:is(:hover, :active) { transform: none; }
+.pdf-reader .pdfViewer { padding: var(--space-5) 0 var(--space-8); }
+.pdf-reader .pdfViewer .page { box-shadow: 0 1px 4px rgb(0 0 0 / 0.18); }
+
+/* Dark pages: the paper inverted, hue kept, for reading a white PDF on the dark theme. */
+.pdf-reader.is-dark-pages .pdfViewer .canvasWrapper,
+.pdf-reader.is-dark-pages .pdf-thumb-frame canvas { filter: invert(0.88) hue-rotate(180deg); }
+
+/* --- find, undo, notices --------------------------------------------------------------------------- */
+.pdf-find {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-6);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-low);
+}
+.pdf-find-field {
+  width: 200px;
+  font: inherit;
+  font-size: var(--size-md);
+  color: var(--heading);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.pdf-find .pdf-find-field:focus-visible { outline: none; } /* the bar is the field; no ring inside it */
+.pdf-find:focus-within { border-color: var(--accent-edge); }
+.pdf-find.is-missing .pdf-find-field { color: var(--error); }
+.pdf-find-count {
+  min-width: 70px;
+  padding-right: var(--space-2);
+  font-size: var(--size-sm);
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pdf-find-opt {
+  padding: 2px 5px;
+  font: inherit;
+  font-size: var(--size-sm);
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.pdf-find-opt[aria-pressed='true'] { color: var(--heading); background: var(--accent-soft); border-color: var(--accent-edge); }
+
+.pdf-undo {
+  position: absolute;
+  bottom: var(--space-7);
+  left: 50%;
+  z-index: 6;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
+  font-size: var(--size-md);
+  color: var(--ink-button-text);
+  background: var(--ink-button);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-mid);
+}
+.pdf-undo-btn,
+.pdf-undo-x {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: var(--radius-pill);
+  padding: 2px 12px;
+  cursor: pointer;
+}
+.pdf-undo-x { border-color: transparent; padding: 2px 6px; opacity: 0.7; }
+
+.pdf-notice {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: var(--space-7);
+  font-size: var(--size-lg);
+  text-align: center;
+  color: var(--muted);
+  background: var(--bg);
+}
+.pdf-notice.is-busy { background: transparent; pointer-events: none; }
+.pdf-password {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+  max-width: 360px;
+}
+.pdf-password p { width: 100%; margin: 0; }
+.pdf-password input {
+  flex: 1;
+  padding: 5px 8px;
+  font: inherit;
+  color: var(--heading);
+  background: var(--panel);
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--radius-sm);
+}
+.pdf-btn {
+  padding: 5px 14px;
+  font: inherit;
+  color: var(--ink-button-text);
+  background: var(--ink-button);
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+/* --- in a note, or a preview ---------------------------------------------------------------------- */
+.media-pdf { overflow: hidden; }
+.media-pdf > .pdf-reader { height: 100%; }
+.pdf-reader.is-compact .pdf-bar { min-height: 34px; padding: 2px var(--space-3); }
+.pdf-reader.is-compact .pdf-tools { display: none; }
+.pdf-reader.is-compact .pdf-name {
+  padding: 0;
+  font: inherit;
+  font-size: var(--size-md);
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.pdf-reader.is-compact .pdf-name:hover { color: var(--heading); text-decoration: underline; }
+.pdf-reader.is-compact .pdfViewer { padding: var(--space-3) 0; }
+
+/* A narrow pane keeps navigation and file actions together, with editing tools centred below.
+   Office readers have their own overflow menu and keep their single-row bars. */
+@container (max-width: 860px) { .pdf-reader:not(.is-compact) .pdf-name { display: none; } }
+@container (max-width: 700px) { .pdf-zoom { display: none; } .pdf-width { display: none; } }
+@container (max-width: 560px) { .pdf-swatches { display: none; } }
+@container (max-width: 700px) {
+  .pdf-reader:not(.docx-reader):not(.sheet-reader):not(.is-compact) > .pdf-bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
+  }
+  .pdf-reader:not(.docx-reader):not(.sheet-reader):not(.is-compact) > .pdf-bar > .pdf-bar-left { grid-area: 1 / 1; }
+  .pdf-reader:not(.docx-reader):not(.sheet-reader):not(.is-compact) > .pdf-bar > .pdf-bar-right { grid-area: 1 / 2; }
+  .pdf-reader:not(.docx-reader):not(.sheet-reader):not(.is-compact) > .pdf-bar > .pdf-tools {
+    grid-area: 2 / 1 / auto / -1;
+    justify-content: center;
+  }
+  .pdf-reader:not(.docx-reader):not(.sheet-reader) .pdf-bar-right { min-width: 0; flex-wrap: wrap; }
+  .pdf-reader:not(.docx-reader):not(.sheet-reader) .pdf-pagebox { gap: var(--space-1); margin-right: 0; }
+}

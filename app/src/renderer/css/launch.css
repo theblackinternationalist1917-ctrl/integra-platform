@@ -1,0 +1,313 @@
+/*
+ * The launch window.
+ *
+ * Black always. It is the brand moment rather than a palette, and it is what the window's
+ * own background already is, so the first frame and the page agree.
+ *
+ * One short choreography, under a second end to end: the mark comes into focus out of a
+ * blur while a soft light blooms behind it, the name settles in from wide tracking, then
+ * the vaults and the buttons rise on a stagger. Everything starts invisible and is held at
+ * its end state by `fill-mode: both`, so the page never paints half-arrived.
+ */
+
+:root {
+  --launch-ink: #f4f4f2;
+  --launch-dim: #9a968d;
+  --launch-faint: #5d5a54;
+  --launch-surface: #0a0a0b;
+  --launch-surface-hover: #141416;
+  --launch-edge: rgb(255 255 255 / 0.1);
+  --launch-edge-hover: rgb(255 255 255 / 0.22);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: var(--launch-ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+/* The whole window drags, as a title bar would; everything that takes a click opts out.
+   A drag region swallows the mouse, so a field left inside one cannot be clicked into at all —
+   which is why fields, and the Auto pages' forms as a whole, are listed here and not only
+   buttons. The headers and the empty black stay draggable. */
+body { -webkit-app-region: drag; }
+button,
+input,
+select,
+textarea,
+label,
+.launch-list,
+.auto-form { -webkit-app-region: no-drag; }
+
+.launch-stage {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 58px 40px 34px;
+}
+
+/* --- the mark --------------------------------------------------------------------------- */
+
+.launch-mark {
+  position: relative;
+  flex: none;
+  width: 128px;
+  height: 128px;
+}
+.launch-halo {
+  position: absolute;
+  inset: -46px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.035) 58%, transparent);
+  opacity: 0;
+}
+.launch-logo {
+  position: absolute;
+  inset: 0;
+  background-color: var(--launch-ink);
+  -webkit-mask: url('../../../assets/brand/logo-mask.png') center / contain no-repeat;
+  mask: url('../../../assets/brand/logo-mask.png') center / contain no-repeat;
+  opacity: 0;
+}
+:root[data-logo='emblem'] .launch-logo {
+  -webkit-mask-image: url('../../../assets/brand/emblem-mask.png');
+  mask-image: url('../../../assets/brand/emblem-mask.png');
+  background-color: #c8102e;
+}
+
+.launch-word {
+  margin: 24px 0 28px;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  opacity: 0;
+}
+
+/* --- the vaults ------------------------------------------------------------------------- */
+
+.launch-list {
+  list-style: none;
+  width: 100%;
+  max-width: 470px;
+  min-height: 0;
+  flex: 0 1 auto;
+  margin: 0;
+  padding: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.launch-list::-webkit-scrollbar { display: none; }
+.launch-list.is-clipped {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+}
+
+.launch-row {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 13px 16px;
+  border: 1px solid var(--launch-edge);
+  border-radius: 10px;
+  background: var(--launch-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  opacity: 0;
+  transition:
+    background-color var(--dur-med) ease,
+    border-color var(--dur-med) ease,
+    transform var(--dur-med) var(--ease);
+}
+.launch-row:hover,
+.launch-row:focus-visible {
+  background: var(--launch-surface-hover);
+  border-color: var(--launch-edge-hover);
+  outline: none;
+}
+.launch-row:active { transform: scale(0.992); }
+.launch-row[aria-disabled='true'] { color: var(--launch-faint); }
+.launch-row[aria-disabled='true']:active { transform: none; }
+
+.launch-removable { position: relative; }
+.launch-removable .launch-row { padding-right: 48px; }
+.launch-dismiss {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--launch-dim);
+  font: 22px/1 var(--font-ui);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-med) ease;
+}
+.is-in .launch-missing .launch-dismiss, .is-in li:hover > .launch-dismiss,
+.is-in .launch-dismiss:focus-visible { opacity: 1; }
+.launch-dismiss:hover, .launch-dismiss:focus-visible {
+  background: var(--launch-surface-hover);
+  color: var(--launch-ink);
+  outline: 1px solid var(--launch-edge-hover);
+}
+.launch.is-leaving .launch-dismiss { visibility: hidden; }
+
+.launch-name {
+  min-width: 0;
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+}
+.launch-tag {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+.launch-tag.is-missing { color: var(--launch-faint); }
+.launch-where {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--launch-faint);
+}
+
+.launch-note {
+  min-height: 1.4em;
+  max-width: 470px;
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--launch-dim);
+  opacity: 0;
+}
+
+/* --- the buttons ------------------------------------------------------------------------ */
+
+.launch-actions {
+  flex: none;
+  display: flex;
+  gap: 18px;
+  margin-top: 16px;
+}
+.launch-actions button {
+  padding: 9px 16px;
+  border: 1px solid var(--launch-edge);
+  border-radius: 10px;
+  background: var(--launch-surface);
+  color: var(--launch-ink);
+  font: inherit;
+  font-size: 14px;
+  opacity: 0;
+  transition:
+    background-color var(--dur-med) ease,
+    border-color var(--dur-med) ease,
+    transform var(--dur-med) var(--ease);
+}
+.launch-actions button:hover,
+.launch-actions button:focus-visible {
+  background: var(--launch-surface-hover);
+  border-color: var(--launch-edge-hover);
+  outline: none;
+  transform: translateY(-1px);
+}
+.launch-actions button:active { transform: translateY(0) scale(0.98); }
+
+/* --- arriving ------------------------------------------------------------------------------ */
+
+@keyframes launch-focus {
+  from { opacity: 0; transform: scale(0.9); filter: blur(12px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes launch-bloom {
+  0% { opacity: 0; transform: scale(0.55); }
+  55% { opacity: 1; }
+  100% { opacity: 0.5; transform: none; }
+}
+@keyframes launch-settle {
+  from { opacity: 0; letter-spacing: 0.34em; filter: blur(5px); }
+  to { opacity: 1; letter-spacing: 0.08em; filter: blur(0); }
+}
+@keyframes launch-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes launch-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.is-in .launch-logo { animation: launch-focus 720ms var(--ease) 40ms both; }
+.is-in .launch-halo { animation: launch-bloom 1200ms var(--ease) 40ms both; }
+.is-in .launch-word { animation: launch-settle 760ms var(--ease) 200ms both; }
+.is-in .launch-row,
+.is-in .launch-note {
+  animation: launch-rise 540ms var(--ease) both;
+  animation-delay: calc(340ms + var(--i, 0) * 45ms);
+}
+.is-in .launch-actions button {
+  animation: launch-rise 540ms var(--ease) both;
+  animation-delay: calc(var(--after, 400ms) + var(--i, 0) * 55ms);
+}
+
+/* --- leaving ------------------------------------------------------------------------------
+ * Everything but the mark steps back, and the light behind the mark breathes while the
+ * vault window builds — which is the loading indicator, without being a spinner. */
+
+@keyframes launch-leave {
+  to { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes launch-breathe {
+  0%, 100% { opacity: 0.5; transform: none; }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+.launch.is-leaving :is(.launch-word, .launch-row, .launch-note, .launch-actions button) {
+  animation: launch-leave 260ms ease both;
+}
+.launch.is-leaving .launch-halo { animation: launch-breathe 1400ms ease-in-out infinite; }
+
+/* Reduced motion keeps the fade and drops the movement, the blur and the breathing. */
+:root[data-motion='reduced'] .is-in :is(.launch-logo, .launch-word, .launch-row, .launch-note, .launch-actions button) {
+  animation-name: launch-fade;
+}
+:root[data-motion='reduced'] .launch-halo { display: none; }
+:root[data-motion='off'] .launch * { animation-duration: 1ms !important; animation-delay: 0ms !important; }

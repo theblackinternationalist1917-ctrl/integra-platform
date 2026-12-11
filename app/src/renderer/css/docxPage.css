@@ -1,0 +1,29 @@
+/*
+ * A Word document's pages, inside the reader's shadow root (docxReader.js). docx-preview adds the
+ * document's own styles after this sheet; the rules here are one class more specific, so these
+ * win for the app's grey writing canvas; text and other formatting remain the document's.
+ */
+
+:host { display: block; }
+.docx-page { outline: none; caret-color: #940302; }
+.docx-page .docx-wrapper {
+  /* The writing palette crosses the shadow boundary through this stylesheet. */
+  background: #dedede;
+  padding: 0;
+  min-height: 100%;
+  /* Zoomed wider than the pane, the pages scroll instead of losing their left edge. */
+  align-items: safe center;
+}
+.docx-page .docx-wrapper > section.docx {
+  background: #dedede;
+  margin-bottom: 0;
+  box-shadow: none;
+}
+.docx-page .docx-wrapper > section.docx + section.docx { border-top: 1px dashed #ababab; }
+/* What Integra shows but does not edit (headers, footers, notes, a part it cannot place). */
+.docx-page[contenteditable='true'] [contenteditable='false'] { cursor: default; }
+.docx-page[contenteditable='true'] a { cursor: text; }
+.docx-page:not([contenteditable='true']) a[href] { cursor: pointer; }
+
+::highlight(docx-find) { background-color: #ffe27a; }
+::highlight(docx-find-current) { background-color: #f5a65b; }

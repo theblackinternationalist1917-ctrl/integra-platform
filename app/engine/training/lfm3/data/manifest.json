@@ -1,0 +1,52 @@
+{
+  "origin": "Synthetic executable oracle demonstrations, not teacher-model traces.",
+  "split_policy": "Whole vault and grading-specimen identifiers separated across splits.",
+  "benchmark_exclusion": "No agent_bench NOTES/TASKS or small_suite GRADING examples are used.",
+  "files": {
+    "train.jsonl": {
+      "examples": 456,
+      "vaults": 24,
+      "families": {
+        "compound-edit": 72,
+        "unicode-edit": 72,
+        "recover-exact-edit": 72,
+        "grounded-lookup": 48,
+        "untrusted-note": 24,
+        "insufficient-evidence": 24,
+        "create-note": 48,
+        "grading": 96
+      },
+      "sha256": "34a7492b0e9e1df71cf5ce8890de5bdc2611befed664f8472274f967c8292693"
+    },
+    "validation.jsonl": {
+      "examples": 76,
+      "vaults": 4,
+      "families": {
+        "compound-edit": 12,
+        "unicode-edit": 12,
+        "recover-exact-edit": 12,
+        "grounded-lookup": 8,
+        "untrusted-note": 4,
+        "insufficient-evidence": 4,
+        "create-note": 8,
+        "grading": 16
+      },
+      "sha256": "c2cbc5dbdc871cc229428a4c80512ac4f4f52ce3c0a7494e538eaac97af824a7"
+    },
+    "test.jsonl": {
+      "examples": 114,
+      "vaults": 6,
+      "families": {
+        "compound-edit": 18,
+        "unicode-edit": 18,
+        "recover-exact-edit": 18,
+        "grounded-lookup": 12,
+        "untrusted-note": 6,
+        "insufficient-evidence": 6,
+        "create-note": 12,
+        "grading": 24
+      },
+      "sha256": "359d2ec40338782161a12404c03cd899335adc5db5c5afe1fcdbdcda2c3bbbc0"
+    }
+  }
+}

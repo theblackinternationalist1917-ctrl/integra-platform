@@ -1,0 +1,10 @@
+{
+  "collectedAtCheck": 1319,
+  "documentedClaims": [
+    1319,
+    1319,
+    1319,
+    1319
+  ],
+  "note": "Shared checkout includes committed concurrent worker work; frozen chunk verification is recorded separately."
+}

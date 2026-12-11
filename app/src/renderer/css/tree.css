@@ -1,0 +1,327 @@
+/* The file tree, and the editor surface it opens into. */
+
+.tree {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--size-sm);
+}
+
+/* The entire sidebar accepts drops; a folder row specifies a destination within it. */
+.panel-left { position: relative; }
+.panel-left.is-drop-target::before {
+  content: ''; position: absolute; inset: 3px; z-index: 3; pointer-events: none;
+  border: 1px dashed var(--accent-deep); border-radius: var(--radius-sm);
+}
+.tree .row.is-drop-target { background: var(--accent-soft); outline: 1px solid var(--accent-deep); }
+.sidebar-drop-hint {
+  position: absolute; bottom: calc(var(--foot-height) + 8px); left: 12px; right: 12px;
+  z-index: 4; pointer-events: none; padding: 8px; border-radius: var(--radius-sm);
+  color: var(--text); background: var(--panel); border: 1px solid var(--accent-deep);
+  box-shadow: var(--shadow-low); font-size: var(--size-sm); overflow-wrap: anywhere;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--row-height);
+  padding: 0 var(--space-5) 0 calc(var(--space-4) + var(--depth, 0) * 13px);
+  margin: 1px var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  cursor: default;
+  user-select: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.row:hover {
+  background: rgb(127 127 127 / 0.12);
+  color: var(--text);
+}
+.row[data-active='true'] {
+  background: var(--accent-soft);
+  color: var(--heading);
+  font-weight: 600;
+}
+/* Nesting guides: one hairline per level, under the folder's arrow, so a row's parent can be
+   traced upward in a deep tree. They span the 2px between rows, or they would be dashes. */
+.tree .row { position: relative; }
+.tree .row::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: calc(var(--space-4) + 4.5px);
+  width: calc(var(--depth, 0) * 13px);
+  background: repeating-linear-gradient(to right, var(--divider) 0 1px, transparent 1px 13px);
+  pointer-events: none;
+}
+.row .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row .chev {
+  flex: none;
+  width: 10px;
+  color: var(--faint);
+  transition: transform var(--dur-slow) var(--ease);
+}
+.row[data-collapsed='false'] .chev {
+  transform: rotate(90deg);
+}
+.row[data-kind='file'] .chev {
+  visibility: hidden;
+}
+/* Not editable — listed so the vault reads as itself, but visibly out of reach. */
+.row[data-editable='false'] .name {
+  color: var(--faint);
+  font-style: italic;
+}
+
+/* --- the editor surface ------------------------------------------------------------------ */
+
+.editor-head {
+  position: relative; /* the file name centres against this */
+  flex: none;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-6);
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-soft);   /* matches the title bar and the other pane heads */
+  font-size: var(--size-sm);
+  color: var(--muted);
+}
+/* Pulled tight to the panel edge and sized to the row, so it reads as part of the boundary
+   rather than as a control floating in the header. */
+.editor-head #toggle-left {
+  flex: none;
+  margin-left: calc(var(--space-6) * -1 + var(--space-2));
+  padding: 0 var(--space-3);
+  line-height: 1;
+}
+.editor-head #toggle-right {
+  flex: none;
+  margin-right: calc(var(--space-6) * -1 + var(--space-2));
+  padding: 0 var(--space-3);
+  line-height: 1;
+}
+
+/*
+ * Centred on the column, not placed in the row.
+ *
+ * The same reason the vault name is centred in the title bar: laid out in the flex row it
+ * would slide left and right as the save state appears and disappears beside it, and a file
+ * name that drifts while you type reads as a rendering fault. Absolute keeps it still.
+ */
+.crumb {
+  position: absolute;
+  left: calc(50% + var(--axis-shift, 0px)); /* on the window's midline (windowAxis.js) */
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+  cursor: text;
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+  /* Doubled, because a centred name has to clear the wider flank on both sides: the toggle
+     on the left, the save state on the right. */
+  max-width: calc(100% - 2 * 200px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crumb:hover:not(.is-renaming) { color: var(--text); background: var(--accent-faint); }
+.crumb:empty { pointer-events: none; }
+.crumb-sep { margin: 0 0.35em; color: var(--faint); }
+.crumb-rename { font: inherit; color: var(--heading); background: var(--panel-soft); border: 1px solid var(--accent-edge); border-radius: var(--radius-sm); padding: 0 4px; outline: none; text-align: center; }
+.save-state {
+  font-size: var(--size-xs);
+  letter-spacing: 0.04em;
+  color: var(--faint);
+  transition: color var(--dur-med) ease;
+}
+.save-state[data-state='saving'] { color: var(--muted); }
+.save-state[data-state='saved'] { color: var(--success); }
+.save-state[data-state='conflict'] { color: var(--warning); }
+.save-state[data-state='error'] { color: var(--error); }
+
+.editor-host {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  /*
+   * The host is the scroller, and CodeMirror grows to its content (see `.cm-editor` in
+   * editor.css). It was the other way round until linked mentions arrived: CodeMirror
+   * scrolled itself and the host clipped. But mentions belong *after* the note and have to
+   * scroll with it, and the editor cannot own a scroller that something outside it needs to
+   * be inside. One scroller here, two children stacked in it.
+   */
+  overflow-y: auto;
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /*
+   * A gutter between the writing surface and the panel edges. It used to come for free:
+   * the editor was a shrink-to-fit flex item, so it never reached the sides. As a column
+   * child it fills the width instead, and at a window where the panel is about as wide as
+   * `--measure` the text ended up against the file tree. This is what that was.
+   */
+  padding-inline: var(--space-6);
+}
+/* The halo that used to sit at the top of the writing surface is gone with the dark
+   ground it was drawn for: a radial wash of the text colour reads as depth on black and as
+   a stain on paper. */
+
+/* The middle panel when there is nothing to edit: the mark, centred.
+ *
+ * It was the mark with "Nothing open", the way to start a note and an offer to open another vault
+ * beneath it. Every one of those was said elsewhere already — the file list is the notes, the
+ * panel's own hints carry the keys, the footer's switcher opens vaults — and they had to be given
+ * up below a certain column width anyway, since the assistant takes most of it when expanded.
+ */
+/* A transient message rather than a save state — a missing wikilink, say. Muted, because
+   it is information and not a problem. */
+.save-state[data-state='info'] { color: var(--muted); }
+
+/* --- the page frame ------------------------------------------------------------------------
+ *
+ * A printer's frame on the writing surface: a pair of rules down each edge and a small
+ * ornament centred at head and foot. Taken from a vintage cover — a blank page with nothing
+ * but a measure of text down the middle reads as unfinished rather than as spacious.
+ *
+ * The rules are a background on the scroller, so they stay fixed to the pane while the note
+ * scrolls inside them, which is what a page border does. They are inset from the *pane*
+ * rather than from the measure: the centre column is about as wide as `--measure` at most
+ * window sizes, so a frame hung off the text block would sit off-screen.
+ */
+
+/* Readers too (a PDF, a Word file, a sheet, slides): they cover the page in a viewer of their
+   own (embeds.css), which draws the same frame and keeps the same gutter inside it. */
+.editor-host,
+.media-viewer {
+  background-image:
+    linear-gradient(to right, var(--frame-ink) 0 1px, transparent 1px 4px,
+      var(--frame-ink) 4px 5px, transparent 5px),
+    linear-gradient(to left, var(--frame-ink) 0 1px, transparent 1px 4px,
+      var(--frame-ink) 4px 5px, transparent 5px);
+  background-repeat: no-repeat;
+  background-size: 5px 100%, 5px 100%;
+  background-position: 8px 0, right 8px top 0;
+}
+
+/*
+ * The head-piece and the tail-piece belong to the page, not to the pane, so they travel with
+ * the text — and they are pseudo-elements on the editor rather than more background layers
+ * on the scroller.
+ *
+ * `background-attachment: local` would have scrolled them and was the first attempt. It
+ * promotes the scroller to its own compositing layer, and text on a composited layer loses
+ * subpixel antialiasing: the whole note turned thin and the crimson links washed out to
+ * pink. Visible immediately in a screenshot, invisible in the stylesheet.
+ *
+ * Drawn as a mask over `--faint` rather than as a coloured image, so the ornament takes the
+ * palette's own ink instead of hardcoding one.
+ */
+.editor-host .cm-editor {
+  position: relative;
+  /* The tail-piece belongs at the foot of the page: the editor fills what the note leaves empty
+     and only grows (taking the tail-piece with it) once the writing runs past that. */
+  flex: 1 0 auto;
+  /* The band the two pieces sit in. On the wrapper, so the measure and its side padding are
+     left alone and the first line clears the flourish. */
+  padding-block: 44px;
+}
+
+.editor-host .cm-editor::before,
+.editor-host .cm-editor::after {
+  content: '';
+  position: absolute;
+  left: calc(50% + var(--axis-ornament, 0px)); /* on the window's midline (windowAxis.js) */
+  width: 190px;
+  height: 14px;
+  transform: translateX(-50%);
+  background: var(--faint);
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 14'><g fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round'><path d='M3 7h56M131 7h56'/><path d='M95 2.4l5.6 4.6-5.6 4.6L89.4 7z'/></g><circle cx='69' cy='7' r='1.7'/><circle cx='121' cy='7' r='1.7'/></svg>");
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 14'><g fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round'><path d='M3 7h56M131 7h56'/><path d='M95 2.4l5.6 4.6-5.6 4.6L89.4 7z'/></g><circle cx='69' cy='7' r='1.7'/><circle cx='121' cy='7' r='1.7'/></svg>");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.editor-host .cm-editor::before { top: 15px; }
+.editor-host .cm-editor::after { bottom: 15px; }
+
+/* On the dark theme's grey page the ornament is drawn in white, not the faint ink. */
+:root[data-palette='dark'] .editor-host .cm-editor::before,
+:root[data-palette='dark'] .editor-host .cm-editor::after { background: var(--heading); }
+
+/* --- the Files header's tools (treeHeader.js) ---------------------------------------------
+ * A row of quiet icons, centred in the bar now that it carries no label; each brightens on
+ * hover, and the two that are switches (search, the explorer) stay lit while on. */
+.files-tools {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.files-tools button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), transform 120ms var(--ease);
+}
+.files-tools button:hover { color: var(--heading); background: var(--accent-faint); }
+.files-tools button:active { transform: scale(0.9); }
+.files-tools button.is-on { color: var(--heading); background: var(--accent-soft); }
+.files-tools svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.files-tools-sep { width: 1px; height: 14px; margin: 0 var(--space-2); background: var(--border); }
+/* Collapse and expand are one button whose chevrons turn to say which it will do. */
+#tree-collapse path { transform-box: view-box; transform-origin: center; transition: opacity 200ms var(--ease), transform 260ms var(--ease); }
+#tree-collapse .tc-out { opacity: 0; transform: scaleY(0.6); }
+#tree-collapse.is-expand .tc-in { opacity: 0; transform: scaleY(0.6); }
+#tree-collapse.is-expand .tc-out { opacity: 1; transform: none; }
+.tree-rename {
+  flex: 1;
+  min-width: 0;
+  padding: 1px 4px;
+  border: 1px solid var(--accent-edge);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: var(--panel);
+  color: var(--heading);
+  font: inherit;
+}
+
+/* --- Search notes (vaultSearch.js): takes the file list's place --- */
+.panel-left.is-searching .panel-scroll { display: none; }
+.vsearch { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: var(--space-3) var(--space-3) 0; }
+.vs-input { width: 100%; padding: 6px 10px; border-radius: var(--radius-md); font-size: var(--size-md); }
+.vs-status { padding: 6px 4px; color: var(--faint); font-size: var(--size-xs); }
+.vs-results { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0 0 var(--space-6); }
+.vs-hit { display: grid; gap: 2px; padding: 7px 8px; border-radius: var(--radius-sm); cursor: pointer; }
+.vs-hit:hover, .vs-hit.is-at { background: var(--accent-soft); }
+.vs-title { color: var(--heading); font-size: var(--size-md); font-weight: 600; }
+.vs-folder { color: var(--faint); font-size: 10.5px; }
+.vs-excerpt { color: var(--muted); font-size: var(--size-sm); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.vs-excerpt mark { background: color-mix(in srgb, var(--sand) 30%, transparent); color: var(--heading); border-radius: 2px; }
+
+/* The row a right-click menu is for (treeMenu.js), marked while the menu is open. */
+.tree .row.is-menu { box-shadow: inset 0 0 0 1px var(--accent-edge); background: var(--accent-faint); }

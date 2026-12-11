@@ -1,0 +1,9 @@
+# Persistent instruction backend review
+
+Apply ops/REVIEW_CHARTER.md. User explicitly delegated UI to Claude and asked this session to continue functions. Review only this backend change; do not claim ownership or review of the concurrent renderer changes or `bench/gui_workorders_live.js`/GUI `src/main/workflows.js`.
+
+Engine sources: `src/integra_runtime/instructions.py`, `continuity.py`, `workorders.py`, capability declaration in `server.py`; new `tests/test_runtime_instructions.py`. GUI backend: `src/main/instructionStore.js`, `instructionIpc.js`, integration in `engineIpc.js`, preload bridge additions, `test/instructions.test.js`. Read these files directly if large probe artifacts truncate the inline diff. The API contract is GUI `docs/PERSISTENT_INSTRUCTIONS_API.md`.
+
+Focus: explicit direct-user capture; app/vault isolation; revision/atomic-owner guards; corruption; legacy chat directions kept local; forgotten directives filtered from carried history; per-assignment reads and fencing changed instructions without corrupting usage or regenerating finished work. No model tool can mutate persistent instructions. Default vault scope, explicitly selected app scope. CRUD without engine startup.
+
+Source suites passed (1189 engine collected / 3 skipped; GUI 960 passed), structural check and smoke passed. Four negative controls fail independently with files restored. `bench/results/instructions-bridge-20261018-b/result.json` proves actual desktop APIs with the fresh native engine: new chat, app restart, vault switch, app scope continuity, mid-request correction fences the draft, resume completes with revision 3. Synthetic provider replies, no paid calls, no new installed app. First actual run caught a shadowed `started` binding; corrected, failed record retained. No source test is claimed to establish real-provider research quality.

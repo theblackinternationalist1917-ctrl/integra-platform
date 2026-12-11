@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Stricter than the main window's: this page shows no note content and no model
+         output, so it needs no inline styles, no images beyond its own, and no import map. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';
+               script-src 'self';
+               style-src 'self';
+               font-src 'self';
+               img-src 'self';
+               connect-src 'none';
+               form-action 'none';
+               base-uri 'none'"
+    />
+    <title>Integra</title>
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/launch.css" />
+    <link rel="stylesheet" href="css/launchAuto.css" />
+    <link rel="stylesheet" href="css/apple.css" />
+    <link rel="stylesheet" href="css/localModels.css" />
+    <link rel="stylesheet" href="css/launchBuild.css" />
+    <link rel="stylesheet" href="css/launchShare.css" />
+    <link rel="stylesheet" href="css/launchKeys.css" />
+    <link rel="stylesheet" href="css/launchNetworks.css" />
+    <link rel="stylesheet" href="css/selects.css" />
+  </head>
+
+  <body class="launch">
+    <main class="launch-stage launch-layer" id="home-page">
+      <div class="launch-mark">
+        <span class="launch-halo" aria-hidden="true"></span>
+        <span class="launch-logo" role="img" aria-label="Integra"></span>
+      </div>
+      <h1 class="launch-word">Integra</h1>
+
+      <ul class="launch-list" id="vaults" aria-label="Recent vaults"></ul>
+      <p class="launch-note" id="note" role="status" aria-live="polite"></p>
+
+      <div class="launch-actions" id="actions">
+        <button id="open" title="Open a folder of notes">Open</button>
+        <button id="create" title="Make a new, empty vault">Create</button>
+        <button id="auto" title="Have the assistant build a new vault">Auto</button>
+        <button id="networks">Networks</button>
+      </div>
+    </main>
+
+    <!-- Auto, as three pages of this window: set up, say what to build, watch it built. The
+         vault window opens only when the build is done. -->
+    <section class="launch-auto launch-layer" id="setup-page" aria-labelledby="setup-title">
+      <header class="auto-head">
+        <span class="launch-logo auto-mark" aria-hidden="true"></span>
+        <div>
+          <h2 id="setup-title">AI settings</h2>
+          <p>The model that builds your vault. Saved for next time.</p>
+        </div>
+      </header>
+      <form class="auto-form" id="setup-form" novalidate>
+        <div class="auto-scroll">
+          <fieldset class="auto-group" id="auto-assistant">
+            <legend>Assistant</legend>
+            <p class="auto-loading">Loading the assistant settings…</p>
+          </fieldset>
+        </div>
+        <footer class="auto-foot">
+          <p class="auto-status" id="setup-status" role="status" aria-live="polite"></p>
+          <button type="button" id="setup-back">Back</button>
+          <button type="submit" id="setup-next" class="is-primary">Continue</button>
+        </footer>
+      </form>
+    </section>
+
+    <section class="launch-auto launch-layer" id="prompt-page" aria-labelledby="prompt-title">
+      <header class="auto-head">
+        <span class="launch-logo auto-mark" aria-hidden="true"></span>
+        <div>
+          <h2 id="prompt-title">What should it hold?</h2>
+          <p class="auto-provider">
+            <span id="prompt-provider"></span>
+            <button type="button" class="auto-link" id="prompt-settings">AI settings</button>
+          </p>
+        </div>
+      </header>
+      <form class="auto-form" id="prompt-form" novalidate>
+        <div class="prompt-body">
+          <div class="prompt-where">
+            <input id="auto-name" value="New Vault" spellcheck="false" autocomplete="off" aria-label="Vault name" />
+            <span class="auto-label">in</span>
+            <span class="auto-where" id="auto-where"></span>
+            <button type="button" class="auto-link" id="auto-place">Change…</button>
+          </div>
+          <div class="prompt-share">
+            <label><input type="checkbox" id="auto-shared" /> Network workspace — work together, live</label>
+            <input id="auto-alias" maxlength="40" spellcheck="false" autocomplete="off" placeholder="Your name" aria-label="Your name" hidden />
+          </div>
+          <div class="prompt-box">
+            <textarea id="auto-purpose" rows="6" aria-label="What the vault is for"
+              placeholder="Describe the vault: its subject, and how you will use it."></textarea>
+            <div class="prompt-bar">
+              <span class="prompt-hint">Return to build · Shift+Return for a new line</span>
+              <button type="submit" id="prompt-send" class="prompt-send">Build</button>
+            </div>
+          </div>
+          <div class="prompt-ideas" id="prompt-ideas" aria-label="Starting points"></div>
+          <p class="prompt-note">The assistant creates the folders and files, with an index linking them, in a new folder. The vault opens when it is done.</p>
+        </div>
+        <footer class="auto-foot">
+          <p class="auto-status" id="prompt-status" role="status" aria-live="polite"></p>
+          <button type="button" id="prompt-back">Back</button>
+        </footer>
+      </form>
+    </section>
+
+    <section class="launch-auto launch-layer" id="build-page" aria-labelledby="build-title">
+      <header class="auto-head">
+        <span class="launch-logo auto-mark" aria-hidden="true"></span>
+        <div>
+          <h2 id="build-title">Building</h2>
+          <p id="build-summary"></p>
+        </div>
+      </header>
+      <div class="build-body">
+        <p class="build-phase" id="build-phase" role="status">Starting the assistant</p>
+        <ol class="build-files" id="build-files" aria-label="Files"></ol>
+      </div>
+      <footer class="auto-foot">
+        <p class="auto-status" id="build-status" role="alert"></p>
+        <button type="button" class="auto-link" id="build-settings" hidden>AI settings</button>
+        <button type="button" id="build-stop">Stop</button>
+        <button type="button" id="build-back" hidden>Back</button>
+      </footer>
+    </section>
+
+    <!-- Create, as a page: just for you, or shared with people you invite (launchShare.js). -->
+    <section class="launch-auto launch-layer" id="create-page" aria-labelledby="create-title">
+      <header class="auto-head">
+        <span class="launch-logo auto-mark" aria-hidden="true"></span>
+        <div>
+          <h2 id="create-title">New vault</h2>
+          <p>Choose who it is for. You can share a vault later, too.</p>
+        </div>
+      </header>
+      <form class="auto-form" id="create-form" novalidate>
+        <div class="share-body">
+          <div class="share-choice" role="radiogroup" aria-label="Who the vault is for">
+            <label class="share-card"><input type="radio" name="mode" value="solo" checked />
+              <strong>Just me</strong><span>Notes on this computer.</span></label>
+            <label class="share-card"><input type="radio" name="mode" value="shared" />
+              <strong>Network workspace</strong><span>Create a network around shared notes and resources.</span></label>
+          </div>
+          <label class="share-name" id="create-name-row" hidden><span>Your name</span>
+            <input id="create-alias" maxlength="40" spellcheck="false" autocomplete="off" placeholder="How others will see you" /></label>
+          <p class="prompt-note" id="create-note" hidden>No accounts and no server: members' computers connect to each other directly, and changes travel while two of you have Integra open.</p>
+        </div>
+        <footer class="auto-foot">
+          <p class="auto-status" id="create-status" role="status" aria-live="polite"></p>
+          <button type="button" id="create-back">Back</button>
+          <button type="submit" class="is-primary">Choose where…</button>
+        </footer>
+      </form>
+    </section>
+
+    <!-- Open on a plain folder (launchConvert.js): encrypt it with its counts, the run with progress, then the question about the originals. -->
+    <section class="launch-auto launch-layer" id="convert-page" aria-labelledby="convert-title">
+      <header class="auto-head">
+        <span class="launch-logo auto-mark" aria-hidden="true"></span>
+        <div>
+          <h2 id="convert-title">Encrypt</h2>
+          <p id="convert-sub"></p>
+        </div>
+      </header>
+      <div class="keys-body">
+        <p class="convert-left" id="convert-left" hidden></p>
+        <progress id="convert-bar" max="1" value="0" hidden></progress>
+        <p class="convert-file" id="convert-file" hidden></p>
+      </div>
+      <footer class="auto-foot">
+        <p class="auto-status" id="convert-status" role="status" aria-live="polite"></p>
+        <button type="button" id="convert-no">Cancel</button>
+        <button type="button" id="convert-alt" hidden>Open as is</button>
+        <button type="button" class="is-primary" id="convert-go">Encrypt</button>
+      </footer>
+    </section>
+
+    <!-- Encryption keys (launchKeys.js): first-run setup with the recovery key shown once, and the lock screen. -->
+    <section class="launch-auto launch-layer" id="keys-page" aria-labelledby="keys-title">
+      <header class="auto-head">
+        <span class="launch-logo auto-mark" aria-hidden="true"></span>
+        <div>
+          <h2 id="keys-title">Integra</h2>
+          <p id="keys-sub"></p>
+        </div>
+      </header>
+      <form class="auto-form" id="keys-form" novalidate>
+        <div class="keys-body">
+          <label class="share-name" data-for="setup unlock recover" id="keys-pass-row"><span id="keys-pass-label">Passcode</span>
+            <input id="keys-pass" type="password" autocomplete="off" spellcheck="false" /></label>
+          <label class="share-name" data-for="setup" id="keys-pass2-row"><span>Again</span>
+            <input id="keys-pass2" type="password" autocomplete="off" spellcheck="false" /></label>
+          <label class="share-name" data-for="recover" id="keys-rk-row"><span>Recovery key</span>
+            <textarea id="keys-rk" rows="3" spellcheck="false" autocomplete="off"></textarea></label>
+          <div data-for="recovery" id="keys-show">
+            <p class="keys-key" id="keys-key" aria-label="Recovery key"></p>
+            <button type="button" class="auto-link" id="keys-copy">Copy</button>
+            <label class="share-name"><span id="keys-quiz-label"></span>
+              <input id="keys-quiz" maxlength="4" autocomplete="off" spellcheck="false" /></label>
+          </div>
+        </div>
+        <footer class="auto-foot">
+          <p class="auto-status" id="keys-status" role="status" aria-live="polite"></p>
+          <button type="button" class="auto-link" id="keys-switch" hidden>Use recovery key</button>
+          <button type="submit" class="is-primary" id="keys-go">Continue</button>
+        </footer>
+      </form>
+    </section>
+
+    <section class="launch-auto launch-layer" id="networks-page" aria-labelledby="launcher-networks-title">
+      <header class="auto-head"><span class="launch-logo auto-mark" aria-hidden="true"></span><div><h2 id="launcher-networks-title">Networks</h2><p>Join a network, open one you belong to, or leave.</p></div></header>
+      <div class="launch-networks-body">
+        <div class="launch-networks-heading"><h3>Your networks</h3><span id="launcher-networks-count"></span></div>
+        <ul class="launcher-networks-list" id="launcher-networks-list" aria-label="Your networks"></ul>
+        <div class="launch-networks-empty" id="launcher-networks-empty"><p>You haven’t joined any networks yet. Legacy shared vaults are workspaces inside your Default network.</p><button type="button" id="launcher-networks-create">Create a network</button></div>
+        <form class="launcher-network-join" id="launcher-network-join">
+          <h3>Join with an invite code</h3>
+          <label>Invite code<textarea id="launcher-network-invite" rows="3" maxlength="700" spellcheck="false" autocomplete="off" placeholder="Paste a network or existing shared-vault invite code" required></textarea></label>
+          <label>Your name<input id="launcher-network-alias" maxlength="40" autocomplete="off" required /></label>
+          <button type="submit">Join network</button>
+        </form>
+      </div>
+      <footer class="auto-foot"><p class="auto-status" id="launcher-networks-status" role="status" aria-live="polite"></p><button type="button" id="launcher-networks-back">Back</button></footer>
+    </section>
+    <script type="module" src="js/launch.js"></script>
+  </body>
+</html>

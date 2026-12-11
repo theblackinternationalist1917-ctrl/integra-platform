@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!--
+      The page a note is printed from, in a hidden window (src/main/pdfExport.js). Its policy is
+      the app's: the note it renders came from anywhere, so no inline script, nothing remote.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';
+               script-src 'self' 'sha256-fKVC8cE/wD4HULxZlPCvuwy2YPVR8AIv5mDNbqjMukQ=';
+               style-src 'self' 'unsafe-inline';
+               font-src 'self';
+               img-src 'self' data: integra-media:;
+               media-src integra-media:;
+               frame-src integra-media:;
+               connect-src 'none';
+               form-action 'none';
+               base-uri 'none'"
+    />
+    <title>Integra — print</title>
+    <link rel="stylesheet" href="../../node_modules/katex/dist/katex.min.css" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/shell.css" />
+    <link rel="stylesheet" href="css/editor.css" />
+    <link rel="stylesheet" href="css/editorKit.css" />
+    <link rel="stylesheet" href="css/properties.css" />
+    <link rel="stylesheet" href="css/footnotes.css" />
+    <link rel="stylesheet" href="css/markdownExtras.css" />
+    <link rel="stylesheet" href="css/textLayout.css" />
+    <link rel="stylesheet" href="css/embeds.css" />
+    <link rel="stylesheet" href="css/print.css" />
+  </head>
+
+  <body>
+    <!-- `editor-host` for the paper surface's tokens (shell.css), exactly as in the app. -->
+    <main class="editor-host print-page" id="page"></main>
+
+    <!-- importmap:begin -->
+    <script type="importmap">
+      {"imports":{"@codemirror/autocomplete":"../../node_modules/@codemirror/autocomplete/dist/index.js","@codemirror/commands":"../../node_modules/@codemirror/commands/dist/index.js","@codemirror/lang-css":"../../node_modules/@codemirror/lang-css/dist/index.js","@codemirror/lang-html":"../../node_modules/@codemirror/lang-html/dist/index.js","@codemirror/lang-javascript":"../../node_modules/@codemirror/lang-javascript/dist/index.js","@codemirror/lang-markdown":"../../node_modules/@codemirror/lang-markdown/dist/index.js","@codemirror/language":"../../node_modules/@codemirror/language/dist/index.js","@codemirror/search":"../../node_modules/@codemirror/search/dist/index.js","@codemirror/state":"../../node_modules/@codemirror/state/dist/index.js","@codemirror/view":"../../node_modules/@codemirror/view/dist/index.js","@lezer/common":"../../node_modules/@lezer/common/dist/index.js","@lezer/css":"../../node_modules/@lezer/css/dist/index.js","@lezer/highlight":"../../node_modules/@lezer/highlight/dist/index.js","@lezer/html":"../../node_modules/@lezer/html/dist/index.js","@lezer/javascript":"../../node_modules/@lezer/javascript/dist/index.js","@lezer/lr":"../../node_modules/@lezer/lr/dist/index.js","@lezer/markdown":"../../node_modules/@lezer/markdown/dist/index.js","@marijn/find-cluster-break":"../../node_modules/@marijn/find-cluster-break/src/index.js","@openuidev/lang-core":"../../node_modules/@openuidev/lang-core/dist/index.mjs","@replit/codemirror-vim":"../../node_modules/@replit/codemirror-vim/dist/index.js","@replit/codemirror-vim-core":"../../node_modules/@replit/codemirror-vim-core/vim.js","ci-info":"../../node_modules/ci-info/index.js","crelt":"../../node_modules/crelt/index.js","docx-preview":"../../node_modules/docx-preview/dist/docx-preview.mjs","dom-serializer":"../../node_modules/dom-serializer/dist/index.js","domelementtype":"../../node_modules/domelementtype/dist/index.js","domhandler":"../../node_modules/domhandler/dist/index.js","domutils":"../../node_modules/domutils/dist/index.js","entities":"../../node_modules/entities/dist/index.js","entities/decode":"../../node_modules/entities/dist/decode.js","fflate":"../../node_modules/fflate/esm/browser.js","htmlparser2":"../../node_modules/htmlparser2/dist/index.js","jszip":"./js/docxZip.js","katex":"../../node_modules/katex/dist/katex.mjs","lib0/array":"../../node_modules/lib0/array.js","lib0/binary":"../../node_modules/lib0/binary.js","lib0/buffer":"../../node_modules/lib0/buffer.js","lib0/decoding":"../../node_modules/lib0/decoding.js","lib0/dom":"../../node_modules/lib0/dom.js","lib0/encoding":"../../node_modules/lib0/encoding.js","lib0/environment":"../../node_modules/lib0/environment.js","lib0/error":"../../node_modules/lib0/error.js","lib0/function":"../../node_modules/lib0/function.js","lib0/iterator":"../../node_modules/lib0/iterator.js","lib0/logging":"../../node_modules/lib0/logging.js","lib0/map":"../../node_modules/lib0/map.js","lib0/math":"../../node_modules/lib0/math.js","lib0/object":"../../node_modules/lib0/object.js","lib0/observable":"../../node_modules/lib0/observable.js","lib0/pair":"../../node_modules/lib0/pair.js","lib0/promise":"../../node_modules/lib0/promise.js","lib0/random":"../../node_modules/lib0/random.js","lib0/set":"../../node_modules/lib0/set.js","lib0/string":"../../node_modules/lib0/string.js","lib0/time":"../../node_modules/lib0/time.js","lib0/webcrypto":"../../node_modules/lib0/webcrypto.js","maplibre-gl":"../../node_modules/maplibre-gl/dist/maplibre-gl.mjs","style-mod":"../../node_modules/style-mod/src/style-mod.js","terra-draw":"../../node_modules/terra-draw/dist/terra-draw.modern.js","terra-draw-maplibre-gl-adapter":"../../node_modules/terra-draw-maplibre-gl-adapter/dist/terra-draw-maplibre-gl-adapter.modern.js","turndown":"../../node_modules/turndown/lib/turndown.browser.es.js","w3c-keyname":"../../node_modules/w3c-keyname/index.js","y-codemirror.next":"../../node_modules/y-codemirror.next/src/index.js","y-protocols/awareness":"../../node_modules/y-protocols/awareness.js","yjs":"../../node_modules/yjs/dist/yjs.mjs","zod/v4":"../../node_modules/zod/v4/index.js","zod/v4/core":"../../node_modules/zod/v4/core/index.js"}}
+    </script>
+    <!-- importmap:end -->
+    <script type="module" src="js/print.js"></script>
+  </body>
+</html>

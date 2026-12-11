@@ -1,0 +1,1337 @@
+{
+ "format": "integra-course",
+ "version": 1,
+ "id": "sample-ratios-rates-growth",
+ "title": "Ratios, Rates and Growth",
+ "subject": "Quantitative literacy",
+ "level": "Introductory · college",
+ "author": "Integra sample",
+ "summary": "Three short units on the arithmetic behind everyday decisions: comparing amounts, how a quantity changes when money flows in and out, and why compound growth runs away from simple growth.",
+ "passMark": 70,
+ "units": [
+  {
+   "id": "ratios",
+   "title": "Ratios on a balance",
+   "summary": "A ratio is a comparison you can weigh.",
+   "items": [
+    {
+     "id": "ratio-balance",
+     "kind": "lesson",
+     "title": "A ratio is a comparison",
+     "minutes": 6,
+     "steps": [
+      {
+       "type": "read",
+       "body": "A **ratio** compares two amounts: 6 kg to 2 notches, 3 cups of flour to 2 of water. The numbers on their own say little; what matters is how they stand to each other.\n\nA beam balance makes that comparison physical. Each side turns the beam by its **weight × distance** from the pivot, and the beam levels only when the two turns are equal."
+      },
+      {
+       "type": "figure",
+       "figure": {
+        "kind": "balance",
+        "use": "equation",
+        "title": "Beam balance",
+        "inputs": [
+         {
+          "name": "w",
+          "label": "Right mass (w)",
+          "min": 0,
+          "max": 12,
+          "step": 1,
+          "value": 3,
+          "unit": "kg"
+         },
+         {
+          "name": "d",
+          "label": "Right distance (d)",
+          "min": 1,
+          "max": 6,
+          "step": 1,
+          "value": 4
+         }
+        ],
+        "derived": [
+         {
+          "name": "lt",
+          "formula": "6*2"
+         },
+         {
+          "name": "rt",
+          "formula": "w*d"
+         },
+         {
+          "name": "lean",
+          "formula": "rt - lt"
+         }
+        ],
+        "readouts": [
+         {
+          "label": "Left turn",
+          "value": "lt",
+          "digits": 0
+         },
+         {
+          "label": "Right turn",
+          "value": "rt",
+          "digits": 0
+         }
+        ],
+        "left": 6,
+        "leftArm": 2,
+        "right": "w",
+        "rightArm": "d",
+        "unit": "kg",
+        "leftLabel": "Left mass",
+        "rightLabel": "Right mass",
+        "caption": "Six kilograms hang two notches out on the left: a turn of 12. The right-hand pan is yours."
+       },
+       "task": "Keep the right distance at 4 notches. Predict which side will drop if you increase the right mass from 3 kg to 6 kg, then try it.",
+       "body": "At 3 kg and 4 notches, the right side matches the left: **3 × 4 = 6 × 2 = 12**. Increasing the right mass to 6 kg doubles its turning effect, so the right pan drops. Can you level it again by changing only the distance? Here **w** means right mass in kilograms and **d** means distance in notches. The tilt illustrates which turning effect is larger; it is not a prediction of the angle."
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "level-it",
+        "type": "set",
+        "prompt": "Level the beam: make the right-hand turn equal the left-hand one.",
+        "figure": {
+         "kind": "balance",
+         "use": "equation",
+         "title": "Beam balance",
+         "inputs": [
+          {
+           "name": "w",
+           "label": "Right mass (w)",
+           "min": 0,
+           "max": 12,
+           "step": 1,
+           "value": 3,
+           "unit": "kg"
+          },
+          {
+           "name": "d",
+           "label": "Right distance (d)",
+           "min": 1,
+           "max": 6,
+           "step": 1,
+           "value": 4
+          }
+         ],
+         "derived": [
+          {
+           "name": "lt",
+           "formula": "6*2"
+          },
+          {
+           "name": "rt",
+           "formula": "w*d"
+          },
+          {
+           "name": "lean",
+           "formula": "rt - lt"
+          }
+         ],
+         "readouts": [
+          {
+           "label": "Left turn",
+           "value": "lt",
+           "digits": 0
+          },
+          {
+           "label": "Right turn",
+           "value": "rt",
+           "digits": 0
+          }
+         ],
+         "left": 6,
+         "leftArm": 2,
+         "right": "w",
+         "rightArm": "d",
+         "unit": "kg",
+        "leftLabel": "Left mass",
+         "rightLabel": "Right mass"
+        },
+        "at": {
+         "w": 3,
+         "d": 2
+        },
+        "target": {
+         "value": "lean",
+         "equals": 0,
+         "tolerance": 0
+        },
+        "explanation": "Any setting where weight × notch = 12 levels it: 2 × 6, 3 × 4, 4 × 3, 6 × 2 or 12 × 1."
+       }
+      },
+      {
+       "type": "read",
+       "body": "Every setting that levels the beam solves the same equation:\n\n$$6 \\times 2 = w \\times d$$\n\nDouble the distance and you need half the weight. When one amount goes up as the other goes down so that their product stays fixed, the two are **inversely proportional**."
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "half-weight",
+        "type": "choice",
+        "prompt": "The right-hand pan hangs at notch 6. What weight levels the beam?",
+        "choices": [
+         "1 kg",
+         "2 kg",
+         "3 kg",
+         "6 kg"
+        ],
+        "answer": 1,
+        "explanation": "The left side turns 6 × 2 = 12, so the right needs w × 6 = 12, which gives w = 2 kg."
+       }
+      }
+     ]
+    },
+    {
+     "id": "ratio-scaling",
+     "kind": "lesson",
+     "title": "Scaling a ratio",
+     "minutes": 5,
+     "steps": [
+      {
+       "type": "read",
+       "body": "A ratio survives scaling. If a recipe uses 3 cups of flour to 2 of water, then 6 to 4 and 1.5 to 1 are the **same ratio**: multiply or divide both parts by one number and the comparison does not change.\n\nWriting a ratio as a single number, flour ÷ water = 1.5, is often the quickest way to check two ratios against each other."
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "scale-flour",
+        "type": "numeric",
+        "prompt": "A recipe uses flour and water in the ratio 3 : 2. How many cups of flour go with 5 cups of water?",
+        "answer": 7.5,
+        "tolerance": 0.01,
+        "unit": "cups",
+        "explanation": "Flour is 1.5 times the water, and 1.5 × 5 = 7.5."
+       }
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "same-ratio",
+        "type": "choice",
+        "prompt": "Which pair is in the same ratio as 4 : 6?",
+        "choices": [
+         "6 : 8",
+         "10 : 15",
+         "8 : 10",
+         "5 : 7"
+        ],
+        "answer": 1,
+        "explanation": "4 : 6 is 2 : 3, and 10 : 15 is also 2 : 3 (both parts divided by 5)."
+       }
+      }
+     ]
+    },
+    {
+     "id": "ratios-practice",
+     "kind": "practice",
+     "title": "Practice: ratios",
+     "questions": [
+      {
+       "type": "read",
+       "prompt": "The balance below is set as shown. What is the right-hand turn, weight × notch?",
+       "figure": {
+        "kind": "balance",
+        "use": "equation",
+        "title": "Beam balance",
+        "inputs": [
+         {
+          "name": "w",
+          "label": "Right mass (w)",
+          "min": 0,
+          "max": 12,
+          "step": 1,
+          "value": 3,
+          "unit": "kg"
+         },
+         {
+          "name": "d",
+          "label": "Right distance (d)",
+          "min": 1,
+          "max": 6,
+          "step": 1,
+          "value": 4
+         }
+        ],
+        "derived": [
+         {
+          "name": "lt",
+          "formula": "6*2"
+         },
+         {
+          "name": "rt",
+          "formula": "w*d"
+         },
+         {
+          "name": "lean",
+          "formula": "rt - lt"
+         }
+        ],
+        "readouts": [
+         {
+          "label": "Left turn",
+          "value": "lt",
+          "digits": 0
+         },
+         {
+          "label": "Right turn",
+          "value": "rt",
+          "digits": 0
+         }
+        ],
+        "left": 6,
+        "leftArm": 2,
+        "right": "w",
+        "rightArm": "d",
+        "unit": "kg",
+        "leftLabel": "Left mass",
+        "rightLabel": "Right mass"
+       },
+       "at": {
+        "w": 4,
+        "d": 3
+       },
+       "ask": "rt",
+       "tolerance": 0,
+       "explanation": "4 kg at notch 3 turns the beam by 4 × 3 = 12."
+      },
+      {
+       "type": "set",
+       "prompt": "Eight kilograms now hang at notch 3 on the left. Level the beam.",
+       "figure": {
+        "kind": "balance",
+        "use": "equation",
+        "title": "Beam balance",
+        "inputs": [
+         {
+          "name": "w",
+          "label": "Right mass (w)",
+          "min": 0,
+          "max": 12,
+          "step": 1,
+          "value": 3,
+          "unit": "kg"
+         },
+         {
+          "name": "d",
+          "label": "Right distance (d)",
+          "min": 1,
+          "max": 6,
+          "step": 1,
+          "value": 4
+         }
+        ],
+        "derived": [
+         {
+          "name": "lt",
+          "formula": "8*3"
+         },
+         {
+          "name": "rt",
+          "formula": "w*d"
+         },
+         {
+          "name": "lean",
+          "formula": "rt - lt"
+         }
+        ],
+        "readouts": [
+         {
+          "label": "Left turn",
+          "value": "lt",
+          "digits": 0
+         },
+         {
+          "label": "Right turn",
+          "value": "rt",
+          "digits": 0
+         }
+        ],
+        "left": 8,
+        "leftArm": 3,
+        "right": "w",
+        "rightArm": "d",
+        "unit": "kg",
+        "leftLabel": "Left mass",
+        "rightLabel": "Right mass"
+       },
+       "at": {
+        "w": 1,
+        "d": 1
+       },
+       "target": {
+        "value": "lean",
+        "equals": 0,
+        "tolerance": 0
+       },
+       "explanation": "The left turns 24, so any w × d = 24 works: 4 × 6, 6 × 4, 8 × 3 or 12 × 2."
+      },
+      {
+       "type": "choice",
+       "prompt": "A map uses the scale 1 : 50,000. How far is 3 cm on the map on the ground?",
+       "choices": [
+        "150 m",
+        "1.5 km",
+        "15 km",
+        "150 km"
+       ],
+       "answer": 1,
+       "explanation": "3 cm × 50,000 = 150,000 cm, which is 1,500 m or 1.5 km."
+      },
+      {
+       "type": "numeric",
+       "prompt": "Paint is mixed 2 parts blue to 5 parts white. How many litres of blue go into 14 litres of the mix?",
+       "answer": 4,
+       "tolerance": 0.01,
+       "unit": "L",
+       "explanation": "2 of every 7 parts are blue, and 2/7 × 14 = 4."
+      },
+      {
+       "type": "choice",
+       "prompt": "On the balance, the right pan moves from notch 2 to notch 4. To keep it level, its weight must…",
+       "choices": [
+        "double",
+        "stay the same",
+        "halve",
+        "quarter"
+       ],
+       "answer": 2,
+       "explanation": "Weight × notch must stay fixed, so doubling the notch halves the weight."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rates",
+   "title": "Rates and accumulation",
+   "summary": "What fills, what drains, and what is left.",
+   "items": [
+    {
+     "id": "stocks-flows",
+     "kind": "lesson",
+     "title": "Stocks and flows",
+     "minutes": 6,
+     "steps": [
+      {
+       "type": "read",
+       "body": "Some quantities are **stocks**: an amount at a moment, like the money in an account. Others are **flows**: amounts per unit of time, like pay coming in each week or spending going out.\n\nA stock changes only through its flows. What matters is not either flow alone but the **net rate**: inflow minus outflow."
+      },
+      {
+       "type": "figure",
+       "figure": {
+        "kind": "tank",
+        "use": "stock and flow",
+        "title": "Stock and flow",
+        "label": "Savings",
+        "capacity": 100,
+        "inputs": [
+         {
+          "name": "pin",
+          "label": "Paid in each week",
+          "min": 0,
+          "max": 10,
+          "step": 0.5,
+          "value": 4,
+          "unit": "$"
+         },
+         {
+          "name": "pout",
+          "label": "Spent each week",
+          "min": 0,
+          "max": 10,
+          "step": 0.5,
+          "value": 1.5,
+          "unit": "$"
+         },
+         {
+          "name": "t",
+          "label": "Weeks",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "value": 0
+         }
+        ],
+        "derived": [
+         {
+          "name": "net",
+          "formula": "pin - pout"
+         },
+         {
+          "name": "stock",
+          "formula": "clamp(20 + net*t, 0, 100)"
+         }
+        ],
+        "readouts": [
+         {
+          "label": "Net",
+          "value": "net",
+          "digits": 1,
+          "unit": "$/wk"
+         },
+         {
+          "label": "Saved",
+          "value": "stock",
+          "digits": 1,
+          "unit": "$"
+         }
+        ],
+        "level": "stock",
+        "inflow": "pin",
+        "outflow": "pout",
+        "caption": "An account starts at $20. The tap is what is paid in each week, the drain what is spent."
+       },
+       "task": "Move Weeks to run time forward, then change the two flows.",
+       "body": "When the two flows are equal, time can pass and nothing happens to the level."
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "equal-flows",
+        "type": "choice",
+        "prompt": "If $3 is paid in and $3 spent every week, the savings will…",
+        "choices": [
+         "grow by $3 a week",
+         "stay where they are",
+         "fall by $3 a week",
+         "grow by $6 a week"
+        ],
+        "answer": 1,
+        "explanation": "The net rate is 3 − 3 = 0, so the stock does not change."
+       }
+      },
+      {
+       "type": "read",
+       "body": "With a steady net rate, the change in a stock is just **net rate × time**:\n\n$$\\text{stock after } t = \\text{start} + (\\text{in} - \\text{out}) \\times t$$"
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "read-tank",
+        "type": "read",
+        "prompt": "$4 a week is paid in, $1.50 spent, and 12 weeks pass. How much is saved?",
+        "figure": {
+         "kind": "tank",
+         "use": "stock and flow",
+         "title": "Stock and flow",
+         "label": "Savings",
+         "capacity": 100,
+         "inputs": [
+          {
+           "name": "pin",
+           "label": "Paid in each week",
+           "min": 0,
+           "max": 10,
+           "step": 0.5,
+           "value": 4,
+           "unit": "$"
+          },
+          {
+           "name": "pout",
+           "label": "Spent each week",
+           "min": 0,
+           "max": 10,
+           "step": 0.5,
+           "value": 1.5,
+           "unit": "$"
+          },
+          {
+           "name": "t",
+           "label": "Weeks",
+           "min": 0,
+           "max": 30,
+           "step": 1,
+           "value": 0
+          }
+         ],
+         "derived": [
+          {
+           "name": "net",
+           "formula": "pin - pout"
+          },
+          {
+           "name": "stock",
+           "formula": "clamp(20 + net*t, 0, 100)"
+          }
+         ],
+         "readouts": [
+          {
+           "label": "Net",
+           "value": "net",
+           "digits": 1,
+           "unit": "$/wk"
+          },
+          {
+           "label": "Saved",
+           "value": "stock",
+           "digits": 1,
+           "unit": "$"
+          }
+         ],
+         "level": "stock",
+         "inflow": "pin",
+         "outflow": "pout"
+        },
+        "at": {
+         "pin": 4,
+         "pout": 1.5,
+         "t": 12
+        },
+        "ask": "stock",
+        "tolerance": 0.05,
+        "unit": "$",
+        "explanation": "The net rate is $2.50 a week; over 12 weeks that adds $30 to the $20 at the start, making $50."
+       }
+      }
+     ]
+    },
+    {
+     "id": "rates-practice",
+     "kind": "practice",
+     "title": "Practice: rates",
+     "questions": [
+      {
+       "type": "numeric",
+       "prompt": "$6 a week comes in and $8.50 goes out. What is the net rate, in dollars a week? (Use a minus sign for a fall.)",
+       "answer": -2.5,
+       "tolerance": 0.01,
+       "unit": "$/wk",
+       "explanation": "6 − 8.5 = −2.5: the account falls by $2.50 each week."
+      },
+      {
+       "type": "read",
+       "prompt": "Read the savings off the tank at these settings.",
+       "figure": {
+        "kind": "tank",
+        "use": "stock and flow",
+        "title": "Stock and flow",
+        "label": "Savings",
+        "capacity": 100,
+        "inputs": [
+         {
+          "name": "pin",
+          "label": "Paid in each week",
+          "min": 0,
+          "max": 10,
+          "step": 0.5,
+          "value": 4,
+          "unit": "$"
+         },
+         {
+          "name": "pout",
+          "label": "Spent each week",
+          "min": 0,
+          "max": 10,
+          "step": 0.5,
+          "value": 1.5,
+          "unit": "$"
+         },
+         {
+          "name": "t",
+          "label": "Weeks",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "value": 0
+         }
+        ],
+        "derived": [
+         {
+          "name": "net",
+          "formula": "pin - pout"
+         },
+         {
+          "name": "stock",
+          "formula": "clamp(20 + net*t, 0, 100)"
+         }
+        ],
+        "readouts": [
+         {
+          "label": "Net",
+          "value": "net",
+          "digits": 1,
+          "unit": "$/wk"
+         },
+         {
+          "label": "Saved",
+          "value": "stock",
+          "digits": 1,
+          "unit": "$"
+         }
+        ],
+        "level": "stock",
+        "inflow": "pin",
+        "outflow": "pout"
+       },
+       "at": {
+        "pin": 3,
+        "pout": 5,
+        "t": 6
+       },
+       "ask": "stock",
+       "tolerance": 0.05,
+       "unit": "$",
+       "explanation": "The net rate is −$2 a week; over 6 weeks the $20 falls by $12 to $8."
+      },
+      {
+       "type": "set",
+       "prompt": "Fill the account to exactly $80.",
+       "figure": {
+        "kind": "tank",
+        "use": "stock and flow",
+        "title": "Stock and flow",
+        "label": "Savings",
+        "capacity": 100,
+        "inputs": [
+         {
+          "name": "pin",
+          "label": "Paid in each week",
+          "min": 0,
+          "max": 10,
+          "step": 0.5,
+          "value": 4,
+          "unit": "$"
+         },
+         {
+          "name": "pout",
+          "label": "Spent each week",
+          "min": 0,
+          "max": 10,
+          "step": 0.5,
+          "value": 1.5,
+          "unit": "$"
+         },
+         {
+          "name": "t",
+          "label": "Weeks",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "value": 0
+         }
+        ],
+        "derived": [
+         {
+          "name": "net",
+          "formula": "pin - pout"
+         },
+         {
+          "name": "stock",
+          "formula": "clamp(20 + net*t, 0, 100)"
+         }
+        ],
+        "readouts": [
+         {
+          "label": "Net",
+          "value": "net",
+          "digits": 1,
+          "unit": "$/wk"
+         },
+         {
+          "label": "Saved",
+          "value": "stock",
+          "digits": 1,
+          "unit": "$"
+         }
+        ],
+        "level": "stock",
+        "inflow": "pin",
+        "outflow": "pout"
+       },
+       "at": {
+        "pin": 1,
+        "pout": 1,
+        "t": 5
+       },
+       "target": {
+        "value": "stock",
+        "equals": 80,
+        "tolerance": 0
+       },
+       "explanation": "Any net rate × weeks of 60 works, for example $3 a week for 20 weeks."
+      },
+      {
+       "type": "choice",
+       "prompt": "A reservoir loses more water each day than flows in. Which is true?",
+       "choices": [
+        "Its level rises more slowly",
+        "Its level falls",
+        "Its level stays steady",
+        "There is not enough information"
+       ],
+       "answer": 1,
+       "explanation": "Outflow above inflow means a negative net rate, so the stock falls."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "growth",
+   "title": "Linear and exponential growth",
+   "summary": "Adding the same amount, or multiplying by the same factor.",
+   "items": [
+    {
+     "id": "simple-compound",
+     "kind": "lesson",
+     "title": "Simple and compound interest",
+     "minutes": 7,
+     "steps": [
+      {
+       "type": "read",
+       "body": "**Simple interest** adds the same amount every year: on $100 at 5%, $5 a year, forever. Its graph is a straight line.\n\n**Compound interest** pays interest on the interest too: each year the balance is multiplied by 1.05. Its graph bends upward, slowly at first."
+      },
+      {
+       "type": "figure",
+       "figure": {
+        "kind": "plot",
+        "use": "growth or decay",
+        "title": "Two kinds of growth",
+        "inputs": [
+         {
+          "name": "r",
+          "label": "Interest rate",
+          "min": 0,
+          "max": 15,
+          "step": 0.5,
+          "value": 5,
+          "unit": "%"
+         },
+         {
+          "name": "t",
+          "label": "Year",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "value": 10
+         }
+        ],
+        "derived": [
+         {
+          "name": "simple",
+          "formula": "100*(1 + r/100*t)"
+         },
+         {
+          "name": "compound",
+          "formula": "100*(1 + r/100)^t"
+         }
+        ],
+        "readouts": [
+         {
+          "label": "Simple",
+          "value": "simple",
+          "digits": 2,
+          "unit": "$"
+         },
+         {
+          "label": "Compound",
+          "value": "compound",
+          "digits": 2,
+          "unit": "$"
+         }
+        ],
+        "x": {
+         "min": 0,
+         "max": 30,
+         "label": "Years"
+        },
+        "y": {
+         "min": 0,
+         "max": 800,
+         "label": "Balance $"
+        },
+        "curves": [
+         {
+          "formula": "100*(1 + r/100*x)",
+          "label": "Simple",
+          "tone": "ink"
+         },
+         {
+          "formula": "100*(1 + r/100)^x",
+          "label": "Compound",
+          "tone": "accent"
+         }
+        ],
+        "marker": "t",
+        "caption": "$100 invested. The ink line is simple interest, the crimson curve compound."
+       },
+       "task": "Raise the rate, and move the year to compare the two balances.",
+       "body": "At low rates the two stay close for years. At high rates the gap opens fast."
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "read-compound",
+        "type": "read",
+        "prompt": "At 7% compound interest, what is $100 worth after 10 years? (To the nearest dollar.)",
+        "figure": {
+         "kind": "plot",
+         "use": "growth or decay",
+         "title": "Two kinds of growth",
+         "inputs": [
+          {
+           "name": "r",
+           "label": "Interest rate",
+           "min": 0,
+           "max": 15,
+           "step": 0.5,
+           "value": 5,
+           "unit": "%"
+          },
+          {
+           "name": "t",
+           "label": "Year",
+           "min": 0,
+           "max": 30,
+           "step": 1,
+           "value": 10
+          }
+         ],
+         "derived": [
+          {
+           "name": "simple",
+           "formula": "100*(1 + r/100*t)"
+          },
+          {
+           "name": "compound",
+           "formula": "100*(1 + r/100)^t"
+          }
+         ],
+         "readouts": [
+          {
+           "label": "Simple",
+           "value": "simple",
+           "digits": 2,
+           "unit": "$"
+          },
+          {
+           "label": "Compound",
+           "value": "compound",
+           "digits": 2,
+           "unit": "$"
+          }
+         ],
+         "x": {
+          "min": 0,
+          "max": 30,
+          "label": "Years"
+         },
+         "y": {
+          "min": 0,
+          "max": 800,
+          "label": "Balance $"
+         },
+         "curves": [
+          {
+           "formula": "100*(1 + r/100*x)",
+           "label": "Simple",
+           "tone": "ink"
+          },
+          {
+           "formula": "100*(1 + r/100)^x",
+           "label": "Compound",
+           "tone": "accent"
+          }
+         ],
+         "marker": "t"
+        },
+        "at": {
+         "r": 7,
+         "t": 10
+        },
+        "ask": "compound",
+        "tolerance": 0.6,
+        "unit": "$",
+        "explanation": "100 × 1.07¹⁰ ≈ 196.72, almost double. Simple interest at 7% would give 170."
+       }
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "which-linear",
+        "type": "choice",
+        "prompt": "Which grows by the same amount each year?",
+        "choices": [
+         "Simple interest",
+         "Compound interest",
+         "Both",
+         "Neither"
+        ],
+        "answer": 0,
+        "explanation": "Simple interest adds a fixed amount; compound interest adds a fixed percentage of a growing balance."
+       }
+      }
+     ]
+    },
+    {
+     "id": "rule-of-70",
+     "kind": "lesson",
+     "title": "The rule of 70",
+     "minutes": 5,
+     "steps": [
+      {
+       "type": "read",
+       "body": "Anything growing at a steady percentage doubles in a steady time. A good estimate is the **rule of 70**:\n\n$$\\text{doubling time} \\approx \\frac{70}{\\text{growth rate in } \\%}$$\n\nAt 7% a year, money doubles in about 10 years; at 2%, in about 35."
+      },
+      {
+       "type": "figure",
+       "figure": {
+        "kind": "timeline",
+        "use": "doubling or half-life times",
+        "title": "Rule of 70",
+        "from": 0,
+        "to": 50,
+        "unit": "years",
+        "inputs": [
+         {
+          "name": "r",
+          "label": "Growth rate",
+          "min": 1,
+          "max": 14,
+          "step": 0.5,
+          "value": 7,
+          "unit": "%"
+         }
+        ],
+        "derived": [
+         {
+          "name": "double",
+          "formula": "70/r"
+         },
+         {
+          "name": "exact",
+          "formula": "ln(2)/ln(1 + r/100)"
+         }
+        ],
+        "readouts": [
+         {
+          "label": "Rule of 70",
+          "value": "double",
+          "digits": 1,
+          "unit": "yr"
+         },
+         {
+          "label": "Exact",
+          "value": "exact",
+          "digits": 1,
+          "unit": "yr"
+         }
+        ],
+        "events": [
+         {
+          "at": 10,
+          "label": "×2 at 7%"
+         },
+         {
+          "at": 20,
+          "label": "×4 at 7%"
+         },
+         {
+          "at": 30,
+          "label": "×8 at 7%"
+         },
+         {
+          "at": 40,
+          "label": "×16 at 7%"
+         }
+        ],
+        "cursor": "double",
+        "caption": "The flags show 7% growth doubling every ten years. The carriage marks the doubling time for the rate you choose."
+       },
+       "task": "Change the growth rate and watch the doubling time move."
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "double-5",
+        "type": "numeric",
+        "prompt": "Using the rule of 70, about how many years does a 5% growth rate take to double?",
+        "answer": 14,
+        "tolerance": 0.01,
+        "unit": "years",
+        "explanation": "70 ÷ 5 = 14."
+       }
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "read-double",
+        "type": "read",
+        "prompt": "Set at 3.5% growth, what doubling time does the rule of 70 give?",
+        "figure": {
+         "kind": "timeline",
+         "use": "doubling or half-life times",
+         "title": "Rule of 70",
+         "from": 0,
+         "to": 50,
+         "unit": "years",
+         "inputs": [
+          {
+           "name": "r",
+           "label": "Growth rate",
+           "min": 1,
+           "max": 14,
+           "step": 0.5,
+           "value": 7,
+           "unit": "%"
+          }
+         ],
+         "derived": [
+          {
+           "name": "double",
+           "formula": "70/r"
+          },
+          {
+           "name": "exact",
+           "formula": "ln(2)/ln(1 + r/100)"
+          }
+         ],
+         "readouts": [
+          {
+           "label": "Rule of 70",
+           "value": "double",
+           "digits": 1,
+           "unit": "yr"
+          },
+          {
+           "label": "Exact",
+           "value": "exact",
+           "digits": 1,
+           "unit": "yr"
+          }
+         ],
+         "events": [
+          {
+           "at": 10,
+           "label": "×2 at 7%"
+          },
+          {
+           "at": 20,
+           "label": "×4 at 7%"
+          },
+          {
+           "at": 30,
+           "label": "×8 at 7%"
+          },
+          {
+           "at": 40,
+           "label": "×16 at 7%"
+          }
+         ],
+         "cursor": "double"
+        },
+        "at": {
+         "r": 3.5
+        },
+        "ask": "double",
+        "tolerance": 0.05,
+        "unit": "years",
+        "explanation": "70 ÷ 3.5 = 20 years. The exact figure, ln 2 ÷ ln 1.035, is about 20.1."
+       }
+      }
+     ]
+    },
+    {
+     "id": "growth-practice",
+     "kind": "practice",
+     "title": "Practice: growth",
+     "questions": [
+      {
+       "type": "choice",
+       "prompt": "A town grows by 300 people every year. Its growth is…",
+       "choices": [
+        "linear",
+        "exponential",
+        "neither",
+        "both"
+       ],
+       "answer": 0,
+       "explanation": "The same amount each year is linear growth."
+      },
+      {
+       "type": "read",
+       "prompt": "At 10% simple interest, what is $100 worth after 15 years?",
+       "figure": {
+        "kind": "plot",
+        "use": "growth or decay",
+        "title": "Two kinds of growth",
+        "inputs": [
+         {
+          "name": "r",
+          "label": "Interest rate",
+          "min": 0,
+          "max": 15,
+          "step": 0.5,
+          "value": 5,
+          "unit": "%"
+         },
+         {
+          "name": "t",
+          "label": "Year",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "value": 10
+         }
+        ],
+        "derived": [
+         {
+          "name": "simple",
+          "formula": "100*(1 + r/100*t)"
+         },
+         {
+          "name": "compound",
+          "formula": "100*(1 + r/100)^t"
+         }
+        ],
+        "readouts": [
+         {
+          "label": "Simple",
+          "value": "simple",
+          "digits": 2,
+          "unit": "$"
+         },
+         {
+          "label": "Compound",
+          "value": "compound",
+          "digits": 2,
+          "unit": "$"
+         }
+        ],
+        "x": {
+         "min": 0,
+         "max": 30,
+         "label": "Years"
+        },
+        "y": {
+         "min": 0,
+         "max": 800,
+         "label": "Balance $"
+        },
+        "curves": [
+         {
+          "formula": "100*(1 + r/100*x)",
+          "label": "Simple",
+          "tone": "ink"
+         },
+         {
+          "formula": "100*(1 + r/100)^x",
+          "label": "Compound",
+          "tone": "accent"
+         }
+        ],
+        "marker": "t"
+       },
+       "at": {
+        "r": 10,
+        "t": 15
+       },
+       "ask": "simple",
+       "tolerance": 0.5,
+       "unit": "$",
+       "explanation": "$10 a year for 15 years adds $150 to the $100, making $250."
+      },
+      {
+       "type": "set",
+       "prompt": "Find a rate whose rule-of-70 doubling time is exactly 10 years.",
+       "figure": {
+        "kind": "timeline",
+        "use": "doubling or half-life times",
+        "title": "Rule of 70",
+        "from": 0,
+        "to": 50,
+        "unit": "years",
+        "inputs": [
+         {
+          "name": "r",
+          "label": "Growth rate",
+          "min": 1,
+          "max": 14,
+          "step": 0.5,
+          "value": 7,
+          "unit": "%"
+         }
+        ],
+        "derived": [
+         {
+          "name": "double",
+          "formula": "70/r"
+         },
+         {
+          "name": "exact",
+          "formula": "ln(2)/ln(1 + r/100)"
+         }
+        ],
+        "readouts": [
+         {
+          "label": "Rule of 70",
+          "value": "double",
+          "digits": 1,
+          "unit": "yr"
+         },
+         {
+          "label": "Exact",
+          "value": "exact",
+          "digits": 1,
+          "unit": "yr"
+         }
+        ],
+        "events": [
+         {
+          "at": 10,
+          "label": "×2 at 7%"
+         },
+         {
+          "at": 20,
+          "label": "×4 at 7%"
+         },
+         {
+          "at": 30,
+          "label": "×8 at 7%"
+         },
+         {
+          "at": 40,
+          "label": "×16 at 7%"
+         }
+        ],
+        "cursor": "double"
+       },
+       "at": {
+        "r": 2
+       },
+       "target": {
+        "value": "double",
+        "equals": 10,
+        "tolerance": 0
+       },
+       "explanation": "70 ÷ 7 = 10, so the rate is 7%."
+      },
+      {
+       "type": "numeric",
+       "prompt": "Prices rise 2% a year. Roughly how many years until they double?",
+       "answer": 35,
+       "tolerance": 0.5,
+       "unit": "years",
+       "explanation": "70 ÷ 2 = 35."
+      },
+      {
+       "type": "choice",
+       "prompt": "After one doubling time, a quantity has grown by a factor of 2. After three doubling times, by…",
+       "choices": [
+        "3",
+        "6",
+        "8",
+        "9"
+       ],
+       "answer": 2,
+       "explanation": "2 × 2 × 2 = 8."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

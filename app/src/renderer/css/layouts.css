@@ -1,0 +1,64 @@
+/*
+ * The layouts beyond Classic (looks.js): where the three panes sit. Loaded after themes.css.
+ *
+ * Each is the same three elements — file tree, centre, assistant — placed differently; nothing is
+ * added or hidden, so every key and every button does in each what it does in Classic.
+ */
+
+/* --- Mirrored: assistant on the left, files on the right -------------------------------------- */
+:root[data-layout='mirrored'] .body-row { flex-direction: row-reverse; }
+:root[data-layout='mirrored'] .panel-left { border-right: 0; border-left: 1px solid var(--accent-edge); }
+:root[data-layout='mirrored'] .panel-right { border-left: 0; border-right: 1px solid var(--accent-edge); }
+
+/* --- Floating panels: the three panes as separate cards on the app's ground, a gap between them.
+   Nothing overlaps: each still has its own column, and its edge still drags. ------------------- */
+:root[data-layout='floating'] .body-row { gap: 0; padding: 10px; background: var(--panel-soft); }
+:root[data-layout='floating'] .body-row > :is(.panel, .center) { border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-low); }
+:root[data-layout='floating'] .body-row > .resizer {
+  width: 10px;
+  transition: width var(--dur-panel) var(--ease-panel), background var(--dur-fast) ease;
+}
+:root[data-layout='floating'] .body-row > .panel[data-open='false'] { border-width: 0; box-shadow: none; }
+:root[data-layout='floating'] .panel-left[data-open='false'] + .resizer,
+:root[data-layout='floating'] .resizer:has(+ .panel-right[data-open='false']) { width: 0; }
+
+/* --- Studio: one writing surface, a tool rail, and drawers that never reflow the note. --- */
+.studio-rail { display: none; }
+:root[data-layout='studio'] .body-row { position: relative; padding: 12px 12px 12px 0; background: var(--panel-soft); }
+:root[data-layout='studio'] .studio-rail { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 56px; flex: none; padding: 8px 0; overflow-y: auto; }
+.studio-rail button { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 8px; border: 0; background: transparent; color: var(--muted); }
+.studio-rail button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.studio-rail button:hover, .studio-rail button.is-on { background: var(--accent-faint); color: var(--heading); }
+.studio-rail button.is-on::before { content: ''; position: absolute; left: -10px; top: 12px; height: 12px; width: 2px; border-radius: 2px; background: var(--accent); }
+.studio-rail-spacer { flex: 1; }
+:root[data-layout='studio'] .body-row > .center { flex: 1 1 auto; margin-left: 8px; border-radius: 10px; box-shadow: 0 0 0 1px var(--border); }
+:root[data-layout='studio'] :is(#toggle-left, #toggle-right, .body-row > .resizer) { display: none; }
+:root[data-layout='studio'] .body-row > .panel {
+  position: absolute; top: 12px; bottom: 12px; z-index: 45;
+  border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-high);
+  transition: opacity var(--dur-panel) var(--ease-panel), transform var(--dur-panel) var(--ease-panel), visibility 0s;
+}
+:root[data-layout='studio'] .panel-left { left: 64px; width: min(var(--left-width), calc(100% - 80px)) !important; }
+:root[data-layout='studio'] .panel-right { right: 12px; width: min(max(320px, var(--right-width)), calc(100% - 80px)) !important; }
+:root[data-layout='studio'] .panel[data-open='false'] { opacity: 0; visibility: hidden; transition-delay: 0s, 0s, var(--dur-panel); }
+:root[data-layout='studio'] .panel-left[data-open='false'] { transform: translateX(-12px); }
+:root[data-layout='studio'] .panel-right[data-open='false'] { transform: translateX(12px); }
+:root[data-layout='studio'] .panel-left .panel-scroll { min-width: 0; }
+:root[data-layout='studio'] .panel-right .panel-scroll { min-width: 0; }
+:root[data-layout='studio'] .body-row.is-assistant-wide .panel-right { width: min(560px, calc(100% - 80px)) !important; }
+:root[data-layout='mirrored'] .body-row.is-assistant-wide .panel-right { border-right: 0; border-left: 1px solid var(--accent-edge); }
+
+.studio-page-tools { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 10px; margin-top: 6px; border-top: 1px solid var(--border); }
+:root[data-layout='studio'] :is(.assistant-tools, .assistant-pill) { display: none; }
+
+.studio-status { position: absolute; right: 5px; bottom: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--faint); pointer-events: none; }
+.studio-status[data-state='ready'] { background: var(--success); }
+.studio-status[data-state='down'] { background: var(--error); }
+.studio-status[data-state='busy'] { background: var(--accent); }
+@media (max-height: 650px) {
+  :root[data-layout='studio'] .studio-rail { gap: 4px; }
+  .studio-rail button { height: 32px; }
+}
+
+/* Visibility must become focusable immediately, even when reduced motion overrides durations. */
+:root[data-layout='studio'] .panel[data-open='true'] { transition-property: opacity, transform; }

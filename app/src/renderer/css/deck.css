@@ -1,0 +1,94 @@
+/*
+ * The presentation editor (deckReader.js and its parts). Its bar is the office bar (officeBar.css);
+ * the writing surface's red marks selections and smart guides.
+ */
+
+.deck-body { position: relative; flex: 1; min-height: 0; display: flex; }
+.deck-reader .office-bar > .pdf-bar-left { overflow: visible; }
+.deck-centre { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.deck-label { font-family: var(--font-ui); font-size: var(--size-sm); }
+.deck-size { min-width: 30px; text-align: center; font-variant-numeric: tabular-nums; font-size: var(--size-sm); color: var(--text); }
+
+/* --- the filmstrip ---------------------------------------------------------------------------------- */
+.deck-strip { flex: none; width: 224px; display: flex; flex-direction: column; background: var(--bg); border-right: 1px solid var(--border); outline: none; }
+.deck-reader.is-narrow-strip .deck-strip {
+  position: absolute; inset: 0 auto 0 0; z-index: 4;
+  max-width: 100%; box-shadow: var(--shadow-low);
+}
+@container (max-width: 480px) {
+  .deck-reader .office-bar { padding-inline: var(--space-4); gap: var(--space-3); }
+  .deck-reader .deck-present { width: 32px; padding: 0; }
+  .deck-reader .deck-present .deck-label { display: none; }
+}
+.deck-strip-list { flex: 1; overflow-y: auto; padding: var(--space-3) var(--space-3) 0; }
+.deck-thumb { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2) 0; cursor: pointer; }
+.deck-thumb-number { width: 16px; flex: none; text-align: right; font-size: var(--size-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
+.deck-thumb-box { position: relative; width: 179px; height: 101px; overflow: hidden; border-radius: 3px; outline: 1px solid var(--d-line); }
+.deck-thumb-box .deck-slide { position: absolute; left: 0; top: 0; transform-origin: top left; pointer-events: none; }
+.deck-thumb:hover .deck-thumb-box { outline-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.deck-thumb.is-on .deck-thumb-box { outline: 2px solid var(--accent); }
+.deck-strip:focus-visible .deck-thumb.is-on .deck-thumb-box { outline-width: 3px; }
+.deck-thumb.is-drop-before { box-shadow: 0 -2px 0 var(--accent); }
+.deck-thumb.is-drop-after { box-shadow: 0 2px 0 var(--accent); }
+.deck-strip-add { margin: var(--space-3); height: 30px; border: 1px dashed var(--d-line); border-radius: var(--radius-md); background: transparent; color: var(--muted); font: inherit; font-size: var(--size-sm); cursor: pointer; }
+.deck-strip-add:hover { color: var(--d-on-ink); background: var(--d-hover); border-color: var(--accent); }
+
+/* --- the slide being edited ---------------------------------------------------------------------------- */
+.deck-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; outline: none; background: var(--bg); }
+.deck-frame { position: relative; box-shadow: 0 1px 6px rgb(0 0 0 / 0.18); }
+.deck-frame > .deck-slide { position: absolute; left: 0; top: 0; transform-origin: top left; }
+.deck-notes {
+  flex: none; height: 92px; resize: none; padding: var(--space-3) var(--space-5); border: 0; border-top: 1px solid var(--border);
+  background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: var(--size-md); outline: none;
+}
+
+/* --- a slide's parts (also in the filmstrip and when presenting) ------------------------------------------ */
+.deck-slide { position: relative; overflow: hidden; }
+.deck-el { position: absolute; box-sizing: border-box; }
+.deck-text { display: flex; flex-direction: column; padding: 6px 10px; line-height: 1.22; white-space: pre-wrap; overflow-wrap: anywhere; }
+.deck-text-body { outline: none; min-height: 1.2em; }
+.deck-text-body.is-bullets .deck-para { position: relative; padding-left: 1.15em; margin-bottom: 0.3em; }
+.deck-text-body.is-bullets .deck-para::before { content: '•'; position: absolute; left: 0.1em; color: var(--deck-accent); }
+/* A bullet only on a line with something on it (not over an empty box's placeholder). */
+.deck-text-body.is-bullets .deck-para.is-blank::before, .deck-text.is-empty .deck-para::before { content: none; }
+.deck-text.is-empty .deck-para { padding-left: 0; }
+.deck-image img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.deck-shape svg { display: block; overflow: visible; }
+
+/* In the editor: empty boxes say what they are for, and everything can be picked up. */
+.deck-slide.is-editing .deck-el { cursor: move; }
+.deck-slide.is-editing .deck-text.is-writing { cursor: text; }
+.deck-slide.is-editing .deck-text.is-empty { outline: 1px dashed rgb(128 128 128 / 0.55); }
+.deck-slide.is-editing .deck-text.is-empty::before { content: attr(data-placeholder); position: absolute; inset: 6px 10px; display: flex; flex-direction: column; justify-content: inherit; color: rgb(128 128 128 / 0.75); pointer-events: none; }
+
+/* --- selection, handles, guides (sized against the view's scale, so they stay one size on screen) --------- */
+.deck-overlay { position: absolute; inset: 0; pointer-events: none; --inv: 1; }
+.deck-box { position: absolute; box-sizing: border-box; outline: calc(2px * var(--inv)) solid var(--accent); }
+.deck-handle {
+  position: absolute; width: calc(11px * var(--inv)); height: calc(11px * var(--inv)); margin: calc(-5.5px * var(--inv)) 0 0 calc(-5.5px * var(--inv));
+  box-sizing: border-box; border: calc(1.5px * var(--inv)) solid var(--accent); border-radius: 50%; background: var(--panel); pointer-events: auto;
+}
+.deck-handle.is-nw { left: 0; top: 0; cursor: nwse-resize; }
+.deck-handle.is-n { left: 50%; top: 0; cursor: ns-resize; }
+.deck-handle.is-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.deck-handle.is-e { left: 100%; top: 50%; cursor: ew-resize; }
+.deck-handle.is-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.deck-handle.is-s { left: 50%; top: 100%; cursor: ns-resize; }
+.deck-handle.is-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.deck-handle.is-w { left: 0; top: 50%; cursor: ew-resize; }
+.deck-guide { position: absolute; background: var(--accent); }
+.deck-guide.is-v { top: 0; bottom: 0; width: calc(1px * var(--inv)); }
+.deck-guide.is-h { left: 0; right: 0; height: calc(1px * var(--inv)); }
+.deck-marquee { position: absolute; border: calc(1px * var(--inv)) solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+/* --- presenting (slides.css lays out the stage, strip and overview) ----------------------------------------- */
+.deck-show .slides-deck { cursor: default; }
+.deck-show-slide { position: absolute; width: 1280px; height: 720px; display: none; transform: scale(var(--show-scale, 1)); transform-origin: center; }
+.deck-show-slide.is-current { display: block; }
+.deck-show-slide > .deck-slide { position: absolute; inset: 0; }
+.deck-show.is-overview .slides-deck { display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 24px; padding: 32px; overflow-y: auto; }
+.deck-show.is-overview .deck-show-slide {
+  position: relative; display: block; flex: none; transform: scale(var(--thumb-scale, 0.2)); transform-origin: top left; cursor: pointer;
+  margin: 0 calc(1280px * (var(--thumb-scale, 0.2) - 1)) calc(720px * (var(--thumb-scale, 0.2) - 1)) 0; outline: 6px solid transparent;
+}
+.deck-show.is-overview .deck-show-slide.is-current { outline-color: var(--accent); }

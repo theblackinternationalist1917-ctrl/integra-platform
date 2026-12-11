@@ -1,0 +1,127 @@
+/*
+ * The Community view (plan 03 §5.2): three columns — conversations left, the open conversation in the
+ * middle, people right — in the centre of the window. The conversation list and its rows reuse chat.css
+ * (`.ct-*`); the message stream and the columns are this file. Both themes, tokens only.
+ */
+
+.center:has(.community) { position: relative; }
+
+.community {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 200px;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--size-lg)/var(--leading-ui) var(--font-ui);
+}
+.community[hidden] { display: none; }
+/* A folded column gives its width to the conversation; its arrow moves to the conversation's header. */
+.community.is-left-folded { grid-template-columns: 0 minmax(0, 1fr) 200px; }
+.community.is-right-folded { grid-template-columns: 220px minmax(0, 1fr) 0; }
+.community.is-left-folded.is-right-folded { grid-template-columns: 0 minmax(0, 1fr) 0; }
+.community.is-left-folded .cm-left, .community.is-right-folded .cm-right { visibility: hidden; border: 0; }
+.cm-unfold { visibility: hidden; }
+.community.is-left-folded .cm-room-side:not(.is-end) .cm-unfold, .community.is-right-folded .cm-room-side.is-end .cm-unfold { visibility: visible; }
+.community button { font: inherit; color: inherit; cursor: pointer; }
+.community textarea { font: var(--size-md)/var(--leading-ui) var(--font-ui); color: var(--text); }
+
+/* --- columns ------------------------------------------------------------------------------ */
+.cm-col { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.cm-left { border-right: 1px solid var(--border); background: var(--panel-soft); }
+.cm-right { border-left: 1px solid var(--border); background: var(--panel-soft); }
+.cm-middle { grid-column: 2; grid-row: 1; background: var(--bg); }
+
+.cm-col-head { flex: none; display: flex; align-items: center; gap: var(--space-2); height: 46px; padding: 0 10px 0 14px; border-bottom: 1px solid var(--border); }
+.cm-right .cm-col-head { padding: 0 14px 0 10px; }
+.cm-col-title { flex: 1; font-weight: 600; color: var(--heading); text-align: center; }
+.cm-fold { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); }
+.cm-fold:hover { color: var(--heading); background: var(--accent-faint); }
+.cm-fold svg, .cm-call svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cm-col-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.cm-conversations { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+.cm-section { padding: 14px 14px 4px; color: var(--faint); font-size: var(--size-sm); text-transform: uppercase; letter-spacing: 0.04em; }
+.cm-section-empty { padding: 4px 14px 8px; color: var(--muted); font-size: var(--size-md); }
+.cm-foot { flex: none; display: flex; flex-direction: column; padding: 6px; border-top: 1px solid var(--border); }
+.cm-new { border: 0; border-radius: var(--radius-sm); background: transparent; padding: 7px 8px; text-align: left; color: var(--muted); }
+.cm-new:hover { color: var(--heading); background: var(--accent-faint); }
+.cm-col-empty { flex: 1; display: grid; place-content: center; gap: 4px; padding: var(--space-5); text-align: center; color: var(--muted); }
+.cm-col-empty p { margin: 0; }
+.cm-col-empty small { color: var(--faint); }
+
+/* --- the open conversation ---------------------------------------------------------------- */
+.cm-room-head { flex: none; display: grid; grid-template-columns: minmax(32px, 1fr) minmax(0, auto) minmax(92px, 1fr); align-items: center; height: 46px; padding: 0 10px; border-bottom: 1px solid var(--border); background: var(--panel-soft); }
+.cm-room-side { display: flex; align-items: center; gap: 4px; }
+.cm-room-side.is-end { justify-content: flex-end; }
+.cm-room-title { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+.cm-room-title svg { width: 16px; height: 16px; stroke: var(--muted); }
+.cm-room-name { font-weight: 600; color: var(--heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-room-count { color: var(--muted); font-size: var(--size-sm); }
+.cm-call { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); }
+.cm-call:hover { color: var(--heading); background: var(--accent-faint); }
+.cm-call:disabled { opacity: .35; cursor: default; }
+
+.cm-list { flex: 1; min-height: 0; overflow: auto; padding: 16px max(20px, calc((100% - 640px) / 2)); }
+.cm-list-empty { display: grid; place-content: center; height: 100%; color: var(--muted); }
+.cm-list-empty p { margin: 0; }
+
+.cm-day { margin: 18px 0 8px; text-align: center; color: var(--faint); font-size: var(--size-sm); }
+.cm-group { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 10px; row-gap: 2px; margin-bottom: 14px; }
+.cm-head { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.cm-name { overflow-wrap: anywhere; min-width: 0; font-weight: 600; color: var(--heading); }
+.cm-time { color: var(--faint); font-size: var(--size-sm); }
+.cm-avatar { width: 32px; height: 32px; grid-row: span 2; align-self: start; }
+.cm-avatar .avatar { width: 30px; height: 30px; font-size: 13px; }
+.cm-text { min-width: 0; overflow-wrap: anywhere; grid-column: 2; color: var(--editor); }
+.cm-text a { color: var(--accent); }
+
+.cm-form { border-top: 1px solid var(--border); padding: 10px 14px; background: var(--panel-soft); }
+.cm-box { display: flex; align-items: flex-end; gap: 8px; }
+.cm-input { flex: 1; min-width: 0; resize: none; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--panel); color: var(--text); padding: 8px 12px; }
+.cm-input:focus { outline: 1px solid var(--accent); }
+.cm-send { display: none; border: 0; border-radius: var(--radius-md); background: var(--ink-button); color: var(--ink-button-text); width: 34px; height: 34px; font-size: 16px; }
+.cm-send:disabled { opacity: 0.4; cursor: default; }
+.cm-note { margin: 6px 2px 0; color: var(--muted); font-size: var(--size-sm); }
+.cm-note:empty { display: none; }
+.cm-middle .ct-editor { flex: 1; min-height: 0; overflow: auto; }
+
+/* --- people -------------------------------------------------------------------------------- */
+.cm-connect { border: 1px solid var(--border); border-radius: var(--radius-pill); background: transparent; color: var(--muted); width: 26px; height: 26px; font-size: 16px; line-height: 1; }
+.cm-connect:hover { color: var(--heading); border-color: var(--muted); }
+.cm-people { flex: 1; min-height: 0; overflow: auto; padding: 8px; }
+.cm-people-group { margin-bottom: 10px; }
+.cm-people-label { padding: 4px 8px; color: var(--faint); font-size: var(--size-sm); text-transform: uppercase; letter-spacing: 0.04em; }
+.cm-people-empty { padding: 12px; color: var(--muted); font-size: var(--size-md); }
+.cm-person { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: var(--radius-sm); background: transparent; padding: 6px 8px; text-align: left; }
+.cm-person:hover { background: var(--panel); }
+.cm-person-face { width: 26px; height: 26px; font-size: 12px; }
+.cm-person-who { display: grid; min-width: 0; flex: 1; }
+.cm-person-name { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-person-tag { color: var(--faint); font-size: var(--size-sm); }
+.cm-person-status { color: var(--faint); font-size: var(--size-sm); }
+.cm-person.is-online .cm-person-face::after { content: ''; position: absolute; margin: 18px 0 0 18px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-deep); border: 2px solid var(--panel-soft); }
+
+/* The Community button's dot: someone wrote in a conversation you have not opened since. */
+.assistant-tools #toggle-community { position: relative; }
+.assistant-tools #toggle-community.has-unread::after { content: ''; position: absolute; top: 3px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-deep); }
+
+/* In a narrow centre, side columns are drawers so the conversation keeps its width. */
+.community.is-compact { grid-template-columns: 0 minmax(0, 1fr) 0; }
+.community.is-compact :is(.cm-left, .cm-right) {
+  position: absolute; top: 0; bottom: 0; z-index: 2;
+  width: min(260px, calc(100% - 48px)); box-shadow: var(--shadow-mid);
+}
+.community.is-compact .cm-left { left: 0; }
+.community.is-compact .cm-right { right: 0; }
+
+/* The activity page fills the right panel and uses the same DOM when expanded. */
+.activity:has(.community) .activity-body { display: flex; padding: 0; overflow: hidden; }
+.activity .community { position: relative; inset: auto; flex: 1; min-width: 0; min-height: 0; }
+.community.is-compact .cm-list { padding: 12px; }
+.community.is-compact .cm-form { padding: 8px; }
+.community.is-compact .cm-room-head { padding-inline: 6px; }
+
+/* Voice lives inside the message field; Enter submits, with no separate send arrow. */
+.cm-box > .voice-mic { right: 10px; bottom: 8px; width: 26px; height: 26px; }
+.cm-box:has(> .voice-mic) .cm-input { padding-right: 44px; min-height: 44px; }

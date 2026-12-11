@@ -1,0 +1,27 @@
+.procedure-workspace { display: grid; gap: 12px; }
+.procedure-navigation { display: flex; gap: 8px; align-items: center; }
+.procedure-navigation select { flex: 1; min-width: 0; }
+.procedure-confirm { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.procedure-confirm .procedure-field { flex: 1; min-width: 200px; margin: 0; }
+.procedure-confirm[hidden], .procedure-decision button[hidden] { display: none; }
+.procedure-workspace fieldset { min-width: 0; margin: 12px 0; }
+.procedure-form { display: grid; gap: 12px; padding: 12px 0; }
+.procedure-field { display: grid; gap: 6px; margin: 10px 0; }
+.procedure-field input, .procedure-field textarea, .procedure-field select { width: 100%; box-sizing: border-box; }
+.procedure-field textarea { resize: vertical; min-height: 72px; }
+.procedure-help { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.procedure-status { min-height: 1.5em; }
+.procedure-output { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 300px; overflow: auto; padding: 10px; font: inherit; background: var(--bg); border-radius: 6px; }
+.procedure-result { padding: 8px 0; }
+.procedure-pass { font-weight: 600; }
+.procedure-fail { font-weight: 600; color: var(--accent); }
+.procedure-workspace summary { cursor: pointer; padding: 8px 0; }
+.procedure-workspace button { margin: 4px; }
+.procedure-check { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.procedure-check .procedure-field { flex: 1; min-width: 160px; }
+.procedure-field[hidden] { display: none; }
+.note-choices { border: 0; padding: 0; min-width: 0; }
+.note-choices label { display: grid; gap: 6px; }
+.note-choices select { max-width: 100%; }
+.tk-field[hidden], .tk-folder input[hidden] { display: none; }
+.tk-folder { display: grid; gap: 6px; }

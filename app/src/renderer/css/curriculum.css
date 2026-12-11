@@ -1,0 +1,171 @@
+/*
+ * Curriculum (curriculumView.js): the book in the title bar, the library page, and what a course's
+ * page (course.css) gains here — a contents list of its units beside it, and, for a course shared
+ * with a group, your own "mark complete" beside each lesson and the group's cue on each unit.
+ *
+ * The library is in the press colours Goals uses (goalsPress.css): courses as paper cards on the
+ * black, section names as sand labels. A course's own page keeps the writing surface's palette.
+ */
+
+/* --- the book --------------------------------------------------------------------------------- */
+.curriculum-toggle .book-cover, .curriculum-toggle .book-lines { transition: stroke 260ms var(--ease), fill 260ms var(--ease); }
+.curriculum-toggle:hover .book-lines { stroke: var(--sand); }
+.curriculum-toggle::after { display: none; }
+
+/* --- the header: back, the title, and New course balancing it on the right ---------------------- */
+.cu-head { grid-template-columns: auto minmax(0, 1fr) auto; }
+.cu-head .cu-title { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cu-write { display: inline-flex; align-items: center; gap: 6px; }
+.cu-write .g-icon { width: 15px; height: 15px; }
+.goals.is-press .cu-write { background: #f4f4f2; color: #0b0b0c; }
+
+/* --- the library -------------------------------------------------------------------------------- */
+.goals.is-press .cu-library { background: #121215; }
+.cu-column { max-width: 1040px; margin: 0 auto; padding: var(--space-7) var(--space-7) 72px; box-sizing: border-box; display: grid; gap: var(--space-8); }
+.goals.is-press .cu-section .gh-heading {
+  margin: 0 0 var(--space-6); padding-bottom: var(--space-4); border-bottom: 1px solid var(--divider);
+  color: var(--sand); font-family: var(--font-ui); font-size: var(--size-xs); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+}
+/* The course to continue: one wide card, its words on the left and the way back in on the right. */
+.cu-continue { display: grid; }
+.cu-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: var(--space-7); align-items: center; min-height: 0; padding: 28px 32px; }
+.cu-hero-words { display: grid; gap: var(--space-3); min-width: 0; }
+.goals.is-press .cu-hero .gh-title { font-size: 24px; }
+.cu-hero-summary { margin: 0; color: var(--muted); font-family: var(--font-prose); font-size: 15px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cu-hero-side { display: grid; gap: var(--space-3); justify-items: stretch; }
+.cu-hero-go { display: inline-flex; align-items: baseline; justify-content: center; gap: var(--space-3); margin-top: var(--space-3); padding: 9px 16px; min-width: 0; }
+.cu-hero-go .ch-go-next { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.goals.is-press .cu-hero .cu-hero-go { background: #0b0b0c; color: #f4f4f2; }
+@container (max-width: 640px) {
+  .cu-hero { grid-template-columns: 1fr; }
+  .cu-column { padding: var(--space-6) var(--space-5) 60px; }
+}
+
+/* --- a course's page: the units as contents beside it ----------------------------------------- */
+/* The Curriculum header carries the way back; the course page's own bar would repeat it. */
+.curriculum .ch-bar { display: none; }
+.curriculum .ch-nav { top: var(--space-6); }
+.ch-layout { display: grid; grid-template-columns: minmax(180px, 220px) minmax(0, 760px); justify-content: center; gap: var(--space-8); padding: 0 var(--space-7); }
+.ch-layout .ch-page { margin: 0; padding-left: 0; padding-right: 0; }
+.ch-nav { position: sticky; top: 72px; align-self: start; display: grid; gap: 2px; margin-top: var(--space-8); }
+.ch-nav-link { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: 7px 10px;
+  border: 0; border-radius: var(--radius-md); background: transparent; color: var(--muted); text-align: left; font-size: var(--size-md); }
+.ch-nav-link:hover { background: var(--accent-faint); color: var(--heading); }
+.ch-nav-n { color: var(--faint); font-family: var(--font-mono); font-size: 11px; }
+.ch-nav-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-nav-c { color: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
+.ch-nav-link.is-done .ch-nav-c { color: var(--g-done-ink); }
+.ch-host { container-type: inline-size; }
+@container (max-width: 900px) {
+  .ch-layout { grid-template-columns: minmax(0, 760px); }
+  .ch-nav { display: none; }
+}
+
+/* --- shared with a group: your part, and the group's -------------------------------------------- */
+.ch-item.is-open::before { border-color: var(--divider-strong); }
+.ch-item-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: var(--space-3); align-items: stretch; }
+.ch-mark { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--g-card); color: var(--muted); font-size: var(--size-sm); white-space: nowrap; }
+.ch-mark .g-icon { width: 14px; height: 14px; }
+.ch-mark:not(:disabled):hover { border-color: var(--divider-strong); color: var(--heading); }
+.ch-mark.is-on { border-color: var(--g-done); background: var(--g-done-soft); color: var(--g-done-ink); }
+.ch-mark:disabled { opacity: 0.55; cursor: default; }
+/* The group's cue is quiet: a gold edge once everyone has declared this lesson. */
+.ch-item-row.is-group-done .ch-item { box-shadow: inset 3px 0 0 var(--g-done); }
+.ch-group { display: inline-block; margin-top: var(--space-2); color: var(--faint); font-size: 11px; letter-spacing: 0.06em; }
+.ch-group.is-ready { color: var(--g-done-ink); }
+@container (max-width: 560px) {
+  .ch-item-row { grid-template-columns: 1fr; }
+  .ch-mark { justify-self: start; padding: 6px 12px; }
+}
+
+/* --- Learning, in the assistant panel (curriculumProgress.js) ----------------------------------
+ * A report rather than a chain: the course over your ring and next step, the units as bars, and
+ * a hairline-ruled list of what only you can see. The panel's ground, so done is sand. */
+.lp { --g-done: var(--sand); padding: var(--space-6) var(--space-5) var(--space-7); display: grid; gap: var(--space-7); }
+.lp-course { display: grid; gap: 2px; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; color: var(--heading); }
+button.lp-course:hover .lp-title { color: var(--sand); }
+.lp-kicker { color: var(--faint); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.lp-title { font-family: var(--font-prose); font-size: 17px; font-weight: 600; line-height: 1.3; transition: color var(--dur-fast) var(--ease); }
+.lp-mine { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-5); align-items: center; }
+.lp-dial { position: relative; display: grid; place-items: center; }
+.lp-ring circle { fill: none; }
+.lp-ring .g-ring-track { stroke: var(--divider); }
+.lp-ring .g-ring-arc { stroke: var(--sand); stroke-linecap: round; transition: stroke-dashoffset 600ms var(--ease); }
+.lp-pct { position: absolute; color: var(--heading); font-size: var(--size-sm); font-variant-numeric: tabular-nums; }
+.lp-words { display: grid; gap: var(--space-3); min-width: 0; }
+.lp-count { color: var(--muted); font-size: var(--size-sm); }
+.lp-next { display: grid; gap: 1px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); background: transparent; text-align: left; }
+.lp-next:hover { border-color: var(--sand); }
+.lp-next-k { color: var(--accent); font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.lp-next-t { color: var(--heading); font-size: var(--size-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-units { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); }
+.lp-unit { display: grid; gap: 6px; }
+.lp-unit-top { display: flex; justify-content: space-between; gap: var(--space-4); font-size: var(--size-sm); }
+.lp-unit-t { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-unit-n { color: var(--faint); font-variant-numeric: tabular-nums; }
+.lp-bar { height: 3px; border-radius: 2px; background: var(--divider); overflow: hidden; }
+.lp-bar-fill { display: block; height: 100%; background: var(--sand); transition: width 420ms var(--ease); }
+.lp-group { color: var(--faint); font-size: 10.5px; letter-spacing: 0.04em; }
+.lp-group.is-ready { color: var(--sand); }
+.lp-evidence { display: grid; border-top: 1px solid var(--divider); }
+.lp-h { margin: var(--space-5) 0 var(--space-3); color: var(--faint); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.lp-row { display: flex; justify-content: space-between; gap: var(--space-4); padding: 7px 0; border-bottom: 1px solid var(--divider); font-size: var(--size-sm); }
+.lp-row-t { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-row-v { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lp-row-v.is-pass { color: var(--sand); }
+.lp-quiet { margin: 0; color: var(--faint); font-size: var(--size-sm); }
+
+/* --- Dynamic study: the quick check, your learning, states ----------------------------------------
+ * States are words in quiet chips, never scores or colours that rank: gold only for Demonstrated,
+ * crimson only for Revisit, the one that asks for something. */
+.ch-quick { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: var(--space-5); margin-top: var(--space-6); padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--g-card); }
+.ch-quick > .g-icon { width: 20px; height: 20px; color: var(--g-done-ink); }
+.ch-quick strong { color: var(--heading); font-size: 15px; }
+.ch-quick p { margin: 2px 0 0; color: var(--muted); font-size: var(--size-lg); }
+.ch-learning { margin-top: var(--space-6); padding: var(--space-4) var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.ch-learning summary { cursor: pointer; color: var(--muted); font-size: var(--size-md); }
+.ch-objectives { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: 2px; }
+.ch-objective { display: flex; justify-content: space-between; align-items: center; gap: var(--space-5); padding: 6px 0; border-bottom: 1px solid var(--divider); }
+.ch-objective:last-child { border-bottom: 0; }
+.ch-objective-t { color: var(--text); font-size: var(--size-lg); }
+.ch-state, .lp-state { flex: none; padding: 1px 9px; border-radius: var(--radius-pill); border: 1px solid var(--divider-strong); color: var(--muted); font-size: 11px; letter-spacing: 0.03em; }
+.ch-state.is-demonstrated, .lp-state.is-demonstrated { border-color: var(--g-done); color: var(--g-done-ink); }
+.ch-state.is-revisit, .lp-state.is-revisit { border-color: var(--accent); color: var(--accent); }
+.ch-state.is-unassessed, .lp-state.is-unassessed { border-style: dashed; }
+.cw-approach { max-width: 200px; }
+
+/* --- a lesson AI teaches (courseTutor.js): one reading column, turns and checks in order --------- */
+.ct-column { display: grid; gap: var(--space-6); padding-bottom: var(--space-7); }
+.ct-turn { display: grid; gap: var(--space-2); }
+.ct-turn .cl-prose { margin: 0; }
+.ct-turn.is-hint { padding: var(--space-4) var(--space-5); border-left: 2px solid var(--g-done); background: var(--g-done-soft); border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+.ct-label { color: var(--g-done-ink); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.ct-by { color: var(--faint); font-size: var(--size-sm); }
+.ct-mine { justify-self: end; max-width: 80%; margin: 0; padding: 8px 14px; border-radius: var(--radius-lg); background: var(--accent-soft); color: var(--heading); font-size: 15px; }
+.ct-check { display: grid; gap: var(--space-4); padding: var(--space-5) var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--g-card); }
+.ct-check.is-past { opacity: 0.7; }
+.ct-actions { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+.ct-sure { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--divider); border-radius: var(--radius-pill); }
+.ct-pill { padding: 4px 12px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font-size: var(--size-sm); }
+.ct-pill.is-on { background: var(--accent-soft); color: var(--heading); }
+.ct-reason { resize: vertical; }
+.ct-answer { display: flex; align-items: center; gap: var(--space-3); color: var(--muted); font-size: var(--size-md); }
+.ct-answer .g-icon { width: 16px; height: 16px; }
+.ct-answer.is-right .g-icon { color: var(--g-done-ink); }
+.ct-answer.is-wrong .g-icon { color: var(--g-fail); }
+.ct-foot { gap: var(--space-4); }
+.ct-ask { flex: 1; }
+.ct-done { padding-top: var(--space-6); }
+
+/* --- practice shaped for you, and the quick check (courseAdaptive.js) ---------------------------- */
+.ca-q { display: grid; gap: var(--space-3); padding: var(--space-5) 0; border-bottom: 1px solid var(--divider); }
+.ca-hint { justify-self: start; }
+.ca-text { resize: vertical; font-family: var(--font-prose); font-size: 15px; line-height: 1.6; }
+.ca-score { margin: 0 0 var(--space-5); color: var(--heading); font-size: 22px; }
+.ca-written { display: grid; gap: var(--space-3); margin-top: var(--space-6); padding: var(--space-5) var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.ca-written.is-disputed { opacity: 0.7; }
+.ca-verdict { color: var(--heading); }
+.ca-verdict.is-meets { color: var(--g-done-ink); }
+.ca-written > .g-link, .ca-written > .g-secondary { justify-self: start; }

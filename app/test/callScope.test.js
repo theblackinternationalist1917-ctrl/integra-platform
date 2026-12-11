@@ -1,0 +1,30 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const Y = require('yjs');
+const keys = require('../src/main/collab/keys');
+const groups = require('../src/main/collab/groups');
+const { callScope } = require('../src/main/calls/scope');
+
+test('group calls have distinct secrets and admit only the group or administrators', () => {
+  const doc = new Y.Doc(), alice = keys.newSigningPair(), bob = keys.newSigningPair(), carol = keys.newSigningPair();
+  const hex = d => d.publicKey.toString('hex'), ticket = 'b0'.repeat(32), key = keys.newVaultKey();
+  const members = [{ device: hex(alice), creator: true }, { device: hex(bob), ticket }, { device: hex(carol), ticket: 'c0'.repeat(32) }];
+  const isAdmin = id => id === hex(alice), options = { device: alice, members, isAdmin };
+  const a = groups.saveGroup(doc, { ...options, name: 'Design', people: [ticket] });
+  const b = groups.saveGroup(doc, { ...options, name: 'Planning', people: [ticket] });
+  const shared = device => ({ key, device, docs: { index: doc }, roster: { entry: id => members.find(m => m.device === id) }, permissions: { isAdmin: () => isAdmin(hex(device)) } });
+  const original = callScope(shared(bob), a);
+  assert.equal(original.name, 'Design');
+  assert.deepEqual(original.secret, callScope(shared(alice), a).secret);
+  assert.notDeepEqual(original.secret, callScope(shared(bob), b).secret);
+  assert.notDeepEqual(original.secret, callScope(shared(bob)).secret);
+  assert.throws(() => callScope(shared(carol), a), /access/);
+  assert.throws(() => callScope(shared(bob), '../other'), /Invalid/);
+  groups.saveGroup(doc, { ...options, id: a, name: 'Design', people: [] });
+  assert.throws(() => callScope(shared(bob), a), /access/);
+  assert.notEqual(original.stamp, callScope(shared(alice), a).stamp);
+  assert.notDeepEqual(original.secret, callScope(shared(alice), a).secret);
+  groups.deleteGroup(doc, a); assert.throws(() => callScope(shared(alice), a), /access/);
+  doc.destroy();
+});

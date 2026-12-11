@@ -1,0 +1,146 @@
+/*
+ * Linked mentions, under the note.
+ *
+ * Set quieter than the note it follows — smaller, in the UI face, with the mention lines one
+ * step further back again. It is apparatus, and apparatus that competes with the text is
+ * apparatus in the way.
+ */
+
+.backlinks {
+  width: 100%;
+  max-width: var(--measure);
+  /* The same gutter as `.cm-content`, so the section lines up with the prose above it
+     rather than sitting in its own column. */
+  padding: 0 var(--space-8) var(--space-8);
+  margin-top: var(--space-8);
+  font-family: var(--font-ui);
+  color: var(--muted);
+}
+
+/* --- the header, which is the toggle ----------------------------------------------------- */
+
+.bl-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  font: inherit;
+  font-size: var(--size-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  cursor: pointer;
+  text-align: left;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.bl-head:hover {
+  color: var(--muted);
+}
+
+/* A triangle from a rotated border, so there is no glyph to miss and it can animate. */
+.bl-caret {
+  width: 0;
+  height: 0;
+  border-left: 4px solid currentColor;
+  border-top: 3.5px solid transparent;
+  border-bottom: 3.5px solid transparent;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.backlinks[data-open='true'] .bl-caret {
+  transform: rotate(90deg);
+}
+
+.bl-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* --- groups -------------------------------------------------------------------------------- */
+
+.bl-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-top: var(--space-4);
+}
+
+.bl-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.bl-note {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  margin-left: calc(var(--space-3) * -1);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--size-lg);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.bl-note:hover {
+  background: var(--accent-faint);
+  color: var(--heading);
+}
+
+.bl-note-dir {
+  font-size: var(--size-sm);
+  color: var(--faint);
+}
+
+/* --- mentions ------------------------------------------------------------------------------- */
+
+.bl-mention {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-4);
+  /* The rule is the thread back to the note above, which is what makes a group read as one
+     thing rather than as a title followed by unrelated lines. */
+  border: 0;
+  border-left: 1px solid var(--border);
+  margin-left: var(--space-2);
+  background: transparent;
+  font: inherit;
+  font-size: var(--size-md);
+  line-height: var(--leading-ui);
+  color: var(--muted);
+  cursor: pointer;
+  text-align: left;
+  /* Two lines at most. A mention is for recognising the context, not for reading the note
+     from here — that is what clicking it does. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.bl-mention:hover {
+  color: var(--text);
+  border-left-color: var(--accent-edge);
+}
+
+/* The link inside the mention, shown as the sentence reads it — the alias when there is
+   one, never the raw `[[target|alias]]`. */
+.bl-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-edge);
+  text-underline-offset: 2px;
+}

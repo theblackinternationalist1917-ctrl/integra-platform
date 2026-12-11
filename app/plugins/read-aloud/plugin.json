@@ -1,0 +1,11 @@
+{
+  "id": "read-aloud",
+  "name": "Read aloud",
+  "version": "0.1.0",
+  "description": "Reads a note or selected text aloud in Reading view. Uses the open-source Kokoro voice on this computer (a one-time 326 MB download), or your system voice until then.",
+  "main": "main.js",
+  "renderer": "renderer.js",
+  "styles": ["style.css"],
+  "permissions": ["storage", "network", "process"],
+  "defaultEnabled": true
+}

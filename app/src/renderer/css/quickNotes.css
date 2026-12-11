@@ -1,0 +1,88 @@
+/*
+ * Quick notes (quickNotesView.js), a page of the assistant panel in every vault.
+ */
+
+/* --- the page ------------------------------------------------------------------------------------- */
+.qn-actions { display: flex; gap: 2px; }
+.qn-list { display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-6); }
+.qn-card {
+  position: relative;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel-soft);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.qn-card:hover { border-color: var(--faint); }
+.qn-card.is-editing { cursor: text; border-color: var(--accent); }
+.qn-card.is-new { animation: rise 220ms var(--ease) both; }
+.qn-card.is-dragged { opacity: 0.4; }
+.qn-text { font-size: var(--size-md); line-height: var(--leading-ui); color: var(--heading); overflow-wrap: anywhere; }
+.qn-text > :first-child { margin-top: 0; }
+.qn-text > :last-child { margin-bottom: 0; }
+/* Every card closed is one height (about three lines); a note that runs on fades out, and opens whole. */
+.qn-card { --qn-closed: 63px; }
+.qn-clip { height: var(--qn-closed); overflow: hidden; }
+.qn-card.is-long:not(.is-expanded) .qn-clip { -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); }
+.qn-card.is-expanded .qn-clip { height: auto; }
+.qn-foot { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-2); }
+.qn-meta { flex: 1; min-width: 0; font-size: var(--size-sm); color: var(--muted); }
+.qn-toggle, .qn-edit, .qn-atlas, .qn-delete {
+  display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--muted); cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.qn-toggle:hover, .qn-edit:hover, .qn-atlas:hover, .qn-delete:hover { color: var(--heading); background: var(--accent-faint); }
+.qn-toggle .ex-icon, .qn-edit .ex-icon, .qn-atlas .ex-icon, .qn-delete .ex-icon { width: 14px; height: 14px; }
+.qn-atlas { color: var(--atlas-star-color, #bd2636); }
+.qn-toggle { display: none; }
+.qn-card.is-long .qn-toggle { display: grid; }
+.qn-toggle .ex-icon { transform: rotate(90deg); transition: transform 260ms var(--ease); }
+.qn-card.is-expanded .qn-toggle .ex-icon { transform: rotate(-90deg); }
+/* The pencil shows where the pointer is, so a list of cards stays quiet. */
+.qn-edit { opacity: 0; }
+.qn-card:hover .qn-edit, .qn-card:focus-within .qn-edit { opacity: 1; }
+.qn-input {
+  display: block; width: 100%; min-height: 64px; padding: 0; border: 0; resize: none; outline: none;
+  background: transparent; color: var(--heading); font: var(--size-md) / var(--leading-ui) var(--font-ui);
+}
+.qn-input:focus { box-shadow: none; } /* the card's crimson edge is its focus; not the fields' ring too (shell.css) */
+/* Where a dragged note will land. */
+.qn-card.is-drop-before::before, .qn-card.is-drop-after::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 2px; border-radius: 2px; background: var(--accent);
+}
+.qn-card.is-drop-before::before { top: calc(var(--space-3) / -2 - 1px); }
+.qn-card.is-drop-after::after { bottom: calc(var(--space-3) / -2 - 1px); }
+/* Lists and paragraphs sit close in a card, as a note is jotted. */
+.qn-text p { margin: 0 0 var(--space-2); }
+.qn-text ul, .qn-text ol { margin: var(--space-1) 0 var(--space-2); padding-left: 1.25em; }
+.qn-text li { margin: 0; }
+.qn-text li > p { margin: 0; }
+
+/*
+ * Expanded (assistantView.js; the frame is activity.css's): the notes as rows of cards, each closed
+ * a little taller, on the page's raised ground. The one being written takes a whole row, and a
+ * dragged note lands left or right of the card under the pointer (quickNotesView.js `inRows`).
+ */
+.body-row.is-assistant-wide .qn-list {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  align-items: start;
+  gap: var(--space-5);
+  padding: 0;
+}
+.body-row.is-assistant-wide .qn-card {
+  --qn-closed: 120px;
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  background: var(--page-ground);
+}
+.body-row.is-assistant-wide .qn-card:hover { border-color: var(--border); }
+.body-row.is-assistant-wide .qn-card.is-editing { grid-column: 1 / -1; border-color: var(--accent); background: var(--page-raised); }
+.body-row.is-assistant-wide .qn-card.is-drop-before::before,
+.body-row.is-assistant-wide .qn-card.is-drop-after::after { top: 0; bottom: 0; width: 2px; height: auto; }
+.body-row.is-assistant-wide .qn-card.is-drop-before::before { left: calc(var(--space-5) / -2 - 1px); right: auto; }
+.body-row.is-assistant-wide .qn-card.is-drop-after::after { left: auto; right: calc(var(--space-5) / -2 - 1px); }
+.body-row.is-assistant-wide .qn-empty { grid-column: 1 / -1; }
+

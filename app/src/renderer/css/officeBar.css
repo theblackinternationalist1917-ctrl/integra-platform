@@ -1,0 +1,137 @@
+/*
+ * The office bar (officeBar.js) — the Word editor's, the spreadsheet's and the presentation editor's
+ * alike — drawn as the Goals view draws its header: the pane's own ground under a hairline, related
+ * tools gathered in pill capsules like the Goals view switcher, what is on in the same soft wash,
+ * the count on the left set as Goals sets its section labels, and lone tools as round buttons.
+ *
+ *   162 WORDS      ( Title ▾  Cambria ▾  28 ▾ )  ( B  I  U  Aa  A )  ( ≔  ⒈ )  ( ≡  ↕ )  ( ▦ )      ( Fit width ▾ )  ◯ ◯
+ *
+ * It takes the writing surface's palette (shell.css), so it is paper on the Paper theme and black
+ * on Dark; only the bar is styled here, never the page, grid or slide under it.
+ */
+
+.docx-reader, .deck-reader, .sheet-reader {
+  /* The writing accent, for selection and the filmstrip (deck.css). */
+  --d-on: color-mix(in srgb, var(--accent) 22%, transparent); --d-on-ink: var(--accent);
+  --d-hover: color-mix(in srgb, var(--accent) 10%, transparent); --d-line: color-mix(in oklab, var(--heading) 16%, transparent);
+  /* The bar's own: a capsule's rim, a tool under the pointer, a tool that is on. */
+  --ob-rim: var(--divider);
+  --ob-hover: var(--accent-faint);
+  --ob-on: var(--accent-soft);
+  --ob-height: 30px;
+}
+:root[data-palette='dark'] :is(.docx-reader, .deck-reader, .sheet-reader) {
+  --d-on: color-mix(in srgb, var(--sand) 16%, transparent); --d-on-ink: var(--sand); --d-hover: color-mix(in srgb, var(--sand) 8%, transparent);
+  --ob-rim: color-mix(in srgb, var(--sand) 16%, transparent);
+  --ob-hover: color-mix(in srgb, var(--sand) 7%, transparent);
+  --ob-on: color-mix(in srgb, var(--sand) 14%, transparent);
+}
+
+/* --- the bar: count · tools across the pane · view and file ---------------------------------------- */
+.office-bar {
+  display: flex;
+  /* Let the editing controls use the whole pane.  Centering this group in a three-column grid
+     left blank gutters whenever the word count is absent, making the bar look detached. */
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 50px;
+  padding: 0 var(--space-5) 0 var(--space-6);
+  background: var(--bg);
+  border-bottom: 1px solid var(--divider);
+}
+.office-bar > .pdf-bar-left { flex: none; min-width: 0; overflow: hidden; }
+.office-bar > .office-tools { flex: 1 1 auto; }
+.office-bar > .pdf-bar-right { flex: none; justify-content: flex-end; gap: var(--space-2); }
+.office-bar .pdf-name { display: none; } /* the file's name is in the note bar just above */
+.office-bar .is-overflowed { display: none !important; }
+
+/* The count, as Goals labels its sections: small capitals, spaced, quiet. */
+.docx-words {
+  color: var(--muted); font-size: var(--size-xs); letter-spacing: 0.12em; text-transform: uppercase;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+/* --- capsules ------------------------------------------------------------------------------------- */
+.office-tools { min-width: 0; display: flex; align-items: center; gap: var(--space-3); overflow: hidden; }
+.office-tools[hidden] { display: none; }
+/* Between capsules the gap is the divider; a hairline only inside one (the deck's text tools). */
+.office-tools > .docx-sep { display: none; }
+.docx-group, .office-bar .pdf-zoombox {
+  flex: none; display: flex; align-items: center; gap: 1px;
+  padding: 2px; border: 1px solid var(--ob-rim); border-radius: var(--radius-pill);
+}
+.docx-group[hidden] { display: none; }
+.docx-group > .docx-sep { width: 1px; height: 16px; margin: 0 var(--space-2); background: var(--ob-rim); }
+/*
+ * Groups marked `data-join` share one pill with the group shown before them, a hairline between: as
+ * few pills as the kinds of tool allow. Each group still steps into the » menu on its own, and the
+ * line is re-joined whenever groups come or go (officeBar.js tidyLines sets these two classes).
+ */
+.docx-group.is-joined { margin-left: calc(-1 * var(--space-3) - 1px); border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.docx-group.is-joined::before { content: ''; flex: none; width: 1px; height: 16px; margin: 0 var(--space-2) 0 0; background: var(--ob-rim); }
+.docx-group.joins-next { border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+/* --- the tools ------------------------------------------------------------------------------------ */
+.office-bar .tb-button {
+  width: var(--ob-height); height: var(--ob-height); border: 0; border-radius: var(--radius-pill);
+  color: var(--muted);
+  transition: color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+.office-bar .tb-button:hover { background: var(--ob-hover); color: var(--heading); }
+.office-bar .tb-button:active { background: var(--ob-on); }
+.office-bar .tb-button:focus-visible { box-shadow: inset 0 0 0 1px var(--accent-edge); color: var(--heading); }
+.office-bar .tb-button.is-on { background: var(--ob-on); color: var(--heading); }
+.office-bar .tb-icon { width: 16px; height: 16px; stroke-width: 1.5; }
+
+/* Letters for the marks, in the UI's face; each shows its own emphasis. */
+.docx-mark { font-family: var(--font-ui); font-size: 14px; font-weight: 600; }
+.docx-italic { font-style: italic; }
+.docx-strike { text-decoration: line-through; }
+.docx-underline { text-decoration: underline; text-underline-offset: 3px; }
+.docx-color { text-decoration: underline 2.5px #a8423b; text-underline-offset: 4px; }
+.docx-highlight { color: var(--accent); }
+
+/* Integra's dropdowns (officeBar.js): a word and a chevron, as wide as the word. */
+.office-bar .office-drop {
+  width: auto; min-width: 0; max-width: 150px; gap: 5px; padding: 0 9px 0 12px;
+  color: var(--text); font-family: var(--font-ui); font-size: var(--size-sm); white-space: nowrap;
+}
+.office-drop-text { overflow: hidden; text-overflow: ellipsis; }
+.office-chevron { flex: none; width: 11px; height: 11px; fill: none; stroke: var(--faint); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--dur-fast) ease; }
+.office-drop:hover .office-chevron { stroke: var(--heading); }
+.office-drop:disabled { opacity: 0.45; cursor: default; }
+.docx-style { min-width: 76px; }
+.docx-font { min-width: 84px; }
+.docx-size { min-width: 46px; }
+.office-zoom { min-width: 64px; }
+.sheet-format { min-width: 92px; }
+
+/* Present: the deck's one call to action, a gold pill. */
+.office-bar .deck-present { width: auto; height: 32px; padding: 0 var(--space-5) 0 var(--space-4); gap: 6px; color: var(--accent-text); background: var(--accent); font-weight: 600; font-size: var(--size-sm); }
+.office-bar .deck-present:hover { background: color-mix(in srgb, var(--accent) 88%, black); color: var(--accent-text); }
+.deck-present .tb-icon { fill: currentColor; width: 13px; height: 13px; }
+
+/* The » at the end of a squeezed line. */
+.office-bar .office-overflow { flex: none; font-family: var(--font-ui); font-size: 15px; }
+
+/* --- popovers: a swatch grid, a table grid or a field, on the Goals art bar's card ----------------- */
+.office-pop {
+  position: fixed; z-index: 2000; padding: var(--space-4); border: 1px solid var(--border); border-radius: 14px;
+  background: var(--panel); box-shadow: var(--shadow-mid); color: var(--text); font-family: var(--font-ui);
+  animation: office-pop 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes office-pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+:root[data-motion='reduced'] .office-pop { animation: none; }
+.office-swatches { display: grid; gap: var(--space-2); }
+.office-swatch-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-5); margin-top: var(--space-1); }
+.office-swatch-title { font-size: var(--size-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.office-swatch-none { padding: 2px 9px; border: 1px solid var(--ob-rim, var(--border)); border-radius: var(--radius-pill); background: transparent; color: var(--text); font: inherit; font-size: var(--size-xs); cursor: pointer; }
+.office-swatch-none:hover { background: var(--ob-hover, var(--accent-faint)); }
+.office-swatch-grid { display: grid; grid-template-columns: repeat(8, 22px); gap: 6px; }
+.office-swatch {
+  width: 22px; height: 22px; padding: 0; border-radius: 50%; cursor: pointer;
+  background: var(--swatch); border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.office-swatch:hover, .office-swatch:focus-visible { transform: scale(1.12); box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent); outline: none; }
+.office-pop.is-find .sheet-find, .office-pop.is-link .docx-link-field { width: 240px; }

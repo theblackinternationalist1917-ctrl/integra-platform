@@ -1,0 +1,36 @@
+{
+  "/Users/anonymous/Documents/Experimental Harness": {
+    "head": "24ea27b624ff3cee04dca0a6dc324050e7c6117d",
+    "sha256": {
+      "src/integra_runtime/change_sets.py": "be53f1f2f9013aac981f265eb28cd5f6dd898411d4e610c9e50e9dc7196ecf51",
+      "src/integra_runtime/tasks.py": "4cc49d9ce9cf20f3d44928bc77a3846ba42ef06116a607ef7cb8626f9e45f659",
+      "src/integra_runtime/engine.py": "c70fab55008cfd8a06bcccc3f827a2ea2ed1fc8686b1a01660bb196a6beba24d",
+      "src/integra_runtime/roles.py": "7f80183fb369941c0bf185d617c8713316411d8d6ca1fbc223d89a813bcffc26",
+      "src/integra_runtime/server.py": "093420a4e0c2cc90d5334595f308d2b25b42d2f7199a42e93db6f2b3a819582f",
+      "tests/test_runtime_group_review.py": "0bf765bcf1a54a0dc866f4116725e7aa8599b49551061f0953927a8c548f5206",
+      "bench/gui_chunk1.js": "4ab62c7ca4a711fa93e633250214810dd60207a81a5ebe97fffbfcaef3d61ea1"
+    }
+  },
+  "/Users/anonymous/Documents/Integra GUI": {
+    "head": "9bced28096df6b33b2b99a867313340e4e1a9b97",
+    "sha256": {
+      "src/main/journalChangeSets.js": "89d24963acf02f3c8d80bb1b05ba12a26c2d4b9be663aad8851bb95b87170848",
+      "src/main/tasks.js": "dc3ccd5e3bd61529aae2a490d398efb9f6a86758ca4eae0ac111e8be005b2a40",
+      "src/main/engineSettings.js": "fcd7738b2e7a4f4a9e701a45960347eddf888603c165132ba8a9c41a6f8626fc",
+      "src/main/engineIpc.js": "12b1f6702f34e45d7b14221bff147ea0495f7b9c5a6e1303ab583cfa94ffdf4b",
+      "src/main/preload.js": "74ec03ad12e3129b68241996678168fb6670d8046c66cc05d983d887fb6aac03",
+      "src/renderer/js/instructionsSettings.js": "be45ec7c894212b97e519340e93aa935a6a239cde76bb8136242ec7db767aa82",
+      "src/renderer/js/modelRolesSettings.js": "e00ac57d18efbdde86be265d63c8c098439050ca46336667640f5e64b5765a9f",
+      "src/renderer/js/assistantChanges.js": "7471554be6c1d10cb43ad32b82731eee5595280768068f487c2c95ded7f2953f",
+      "src/renderer/js/assistantProposals.js": "bf6dc8c056df162b34a3b2b2ebb581f767c50ff0ef856ed45c8c1e14e1ca5229",
+      "src/renderer/js/assistantProposalsParts.js": "8c7106e15eb6a70a4140ae2246bcf569ecfb7bcccf8a3888b61dbc30afdbb6d5",
+      "src/renderer/js/assistant.js": "dc7fb6cf8736329f461a031db5019bdcbe004dc92fd781dac53e466648ee3ee0",
+      "src/renderer/js/assistantRules.js": "fb87b0fc76c68d7b2961dc8dc1206a0f5e35f00e6e73bac56179614a8e845651",
+      "src/renderer/js/settings.js": "c0ed4f042b3381ba6decc22b7e7fd333e07a2b884383cce7bc8085ef20862a7b",
+      "src/renderer/css/settings.css": "976c493da6ea5515d52c392446c977326830cfa0dbaa6493524f32191ae68d23",
+      "src/renderer/css/composerControls.css": "d33201dd57848588ee3e699e4cf5590806d73c4877f03d4a955a37519fa410f9",
+      "test/groupReviewJournal.test.js": "5fde09c42bd8f19c768d622a3c25f677b53cd1f9616e49ca9f7b4143043a0167",
+      "test/engineIpc.test.js": "2f65f013dc9262704552268dcf26b2d4a63833b95c0d3d8c8d6b85027dbf3349"
+    }
+  }
+}

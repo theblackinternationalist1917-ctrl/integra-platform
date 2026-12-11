@@ -1,0 +1,51 @@
+/*
+ * The Word reader (docxReader.js) around its pages; the pages themselves are styled in
+ * docxPage.css, inside the reader's shadow root. Its bar is the office bar (officeBar.css); its
+ * notice and find bar are the PDF reader's (pdfReader.css).
+ */
+
+.docx-surface { min-height: 100%; }
+/* Match the document's grey writing surface behind and between pages. */
+.docx-reader .pdf-stage { background: #dedede; }
+
+.ex-menu-item.docx-swatch > span { font-size: 18px; line-height: 1; }
+
+/* The table grid and the link field (in an .office-pop). */
+.docx-pop {
+  position: fixed; z-index: 2000; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--panel); box-shadow: var(--shadow-mid); color: var(--text); font-family: var(--font-ui);
+}
+.docx-grid-label { margin-bottom: var(--space-2); font-size: var(--size-sm); color: var(--muted); }
+.docx-grid { display: grid; grid-template-columns: repeat(10, 16px); gap: 3px; }
+.docx-grid-cell { width: 16px; height: 16px; padding: 0; border: 1px solid var(--divider-strong); border-radius: 2px; background: transparent; cursor: pointer; }
+.docx-grid-cell.is-on { background: var(--d-on); border-color: #cdac6a; }
+.docx-link-field, .docx-replace-field { width: 240px; height: 28px; padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font: inherit; }
+.docx-replace-field { width: 150px; height: auto; }
+.docx-replace { padding: 0 var(--space-3); font-size: var(--size-sm); }
+
+/*
+ * Office's usual faces, where this computer lacks them: a document set in Calibri or Cambria is
+ * drawn in the nearest face macOS has, rather than the browser's default serif. A real copy of
+ * the font, if installed, is used first. Fonts are the document's, not a shadow root's, so the
+ * faces are declared here.
+ */
+@font-face { font-family: "Calibri"; font-weight: 400; font-style: normal; src: local("Calibri"), local("HelveticaNeue"); }
+@font-face { font-family: "Calibri"; font-weight: 700; font-style: normal; src: local("Calibri Bold"), local("HelveticaNeue-Bold"); }
+@font-face { font-family: "Calibri"; font-weight: 400; font-style: italic; src: local("Calibri Italic"), local("HelveticaNeue-Italic"); }
+@font-face { font-family: "Calibri"; font-weight: 700; font-style: italic; src: local("Calibri Bold Italic"), local("HelveticaNeue-BoldItalic"); }
+@font-face { font-family: "Aptos"; font-weight: 400; font-style: normal; src: local("Aptos"), local("HelveticaNeue"); }
+@font-face { font-family: "Aptos"; font-weight: 700; font-style: normal; src: local("Aptos Bold"), local("HelveticaNeue-Bold"); }
+@font-face { font-family: "Aptos"; font-weight: 400; font-style: italic; src: local("Aptos Italic"), local("HelveticaNeue-Italic"); }
+@font-face { font-family: "Aptos"; font-weight: 700; font-style: italic; src: local("Aptos Bold Italic"), local("HelveticaNeue-BoldItalic"); }
+@font-face { font-family: "Segoe UI"; font-weight: 400; font-style: normal; src: local("Segoe UI"), local("HelveticaNeue"); }
+@font-face { font-family: "Segoe UI"; font-weight: 700; font-style: normal; src: local("Segoe UI Bold"), local("HelveticaNeue-Bold"); }
+@font-face { font-family: "Segoe UI"; font-weight: 400; font-style: italic; src: local("Segoe UI Italic"), local("HelveticaNeue-Italic"); }
+@font-face { font-family: "Segoe UI"; font-weight: 700; font-style: italic; src: local("Segoe UI Bold Italic"), local("HelveticaNeue-BoldItalic"); }
+@font-face { font-family: "Cambria"; font-weight: 400; font-style: normal; src: local("Cambria"), local("Charter-Roman"); }
+@font-face { font-family: "Cambria"; font-weight: 700; font-style: normal; src: local("Cambria Bold"), local("Charter-Bold"); }
+@font-face { font-family: "Cambria"; font-weight: 400; font-style: italic; src: local("Cambria Italic"), local("Charter-Italic"); }
+@font-face { font-family: "Cambria"; font-weight: 700; font-style: italic; src: local("Cambria Bold Italic"), local("Charter-BoldItalic"); }
+@font-face { font-family: "Constantia"; font-weight: 400; font-style: normal; src: local("Constantia"), local("Charter-Roman"); }
+@font-face { font-family: "Constantia"; font-weight: 700; font-style: normal; src: local("Constantia Bold"), local("Charter-Bold"); }
+@font-face { font-family: "Constantia"; font-weight: 400; font-style: italic; src: local("Constantia Italic"), local("Charter-Italic"); }
+@font-face { font-family: "Constantia"; font-weight: 700; font-style: italic; src: local("Constantia Bold Italic"), local("Charter-BoldItalic"); }

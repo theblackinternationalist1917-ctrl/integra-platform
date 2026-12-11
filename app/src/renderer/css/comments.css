@@ -1,0 +1,78 @@
+/*
+ * Comments on a note in a shared vault (commentsView.js): the washed passages, the button that
+ * follows a selection, the card where a thread is read, and the count in the note's header.
+ * Each person's mark is their own colour (`--member`), as everywhere else in a shared vault.
+ */
+.cm-note-comment {
+  --member: var(--accent);
+  background: color-mix(in oklab, var(--member) 22%, transparent);
+  border-bottom: 1.5px solid color-mix(in oklab, var(--member) 55%, transparent);
+  cursor: pointer;
+}
+.cm-note-comment:hover { background: color-mix(in oklab, var(--member) 34%, transparent); }
+
+.cmt-icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; }
+.cmt-add {
+  position: fixed; z-index: 60; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  border: 1px solid var(--border); border-radius: var(--radius-pill, 999px);
+  background: var(--panel); color: var(--text); font: 500 var(--size-md, 13px) / 1 var(--font-ui);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35); cursor: pointer;
+}
+.cmt-add:hover { border-color: var(--accent-edge); background: var(--accent-soft); }
+
+.note-comments {
+  display: inline-flex; align-items: center; gap: 4px; margin-right: var(--space-4, 12px); padding: 3px 7px;
+  border: 0; border-radius: var(--radius-pill, 999px); background: transparent; color: var(--muted); font: inherit; cursor: pointer;
+}
+.note-comments:hover { background: var(--accent-faint); color: var(--text); }
+.note-comments.has-open { color: var(--text); }
+.note-comments-count { font-size: var(--size-sm, 11px); }
+
+.cmt-card {
+  position: fixed; z-index: 61; width: 320px; max-width: calc(100vw - 24px); max-height: min(70vh, 560px); overflow-y: auto; padding: 12px 14px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--panel); color: var(--text);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.5); font: var(--size-md, 13px) / 1.45 var(--font-ui);
+}
+.cmt-card[hidden], .cmt-add[hidden], .note-comments[hidden] { display: none; }
+.cmt-top { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 6px; }
+.cmt-state { margin-right: auto; color: var(--success); font-size: var(--size-sm, 11px); }
+.cmt-heading { margin: 0 0 8px; color: var(--muted); font-size: var(--size-sm, 11px); }
+.cmt-quote {
+  --member: var(--faint);
+  margin: 0 0 10px; padding: 2px 0 2px 10px; border-left: 2px solid var(--member); color: var(--muted); font-style: italic;
+  overflow-wrap: anywhere;
+}
+.cmt-lost { color: var(--faint); font-style: normal; }
+.cmt-thread { display: grid; gap: 12px; }
+.cmt-who { display: flex; align-items: center; gap: 8px; }
+.cmt-avatar { width: 22px; height: 22px; }
+.cmt-name { --member: var(--text); color: var(--member); font-weight: 600; }
+.cmt-time { color: var(--faint); font-size: var(--size-sm, 11px); }
+.cmt-text { margin: 4px 0 0 30px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmt-del {
+  margin-left: auto; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent;
+  color: var(--faint); font-size: 15px; line-height: 1; cursor: pointer; opacity: 0;
+}
+.cmt-msg:hover .cmt-del, .cmt-del:focus-visible { opacity: 1; }
+.cmt-del:hover { background: var(--accent-soft); color: var(--text); }
+.cmt-compose { display: grid; gap: 6px; margin-top: 12px; }
+.cmt-input {
+  width: 100%; box-sizing: border-box; resize: none; padding: 7px 9px; border: 1px solid var(--divider-strong); border-radius: 8px;
+  background: var(--bg); color: var(--text); font: inherit;
+}
+.cmt-input:focus { outline: none; border-color: var(--accent-edge); }
+.cmt-send {
+  justify-self: end; padding: 4px 12px; border: 0; border-radius: var(--radius-pill, 999px);
+  background: var(--ink-button-text); color: var(--ink-button); font: 600 var(--size-md, 13px) / 1.4 var(--font-ui); cursor: pointer;
+}
+.cmt-send:disabled { opacity: 0.35; cursor: default; }
+.cmt-quiet { padding: 2px 6px; border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+.cmt-quiet:hover:not(:disabled) { color: var(--text); }
+.cmt-compose .cmt-quiet { justify-self: end; margin-top: -30px; margin-right: 76px; }
+.cmt-note { margin: 10px 0 0; color: var(--muted); }
+.cmt-row { display: block; width: 100%; padding: 8px 6px; border: 0; border-top: 1px solid var(--divider); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cmt-row:hover { background: var(--accent-faint); }
+.cmt-row.is-resolved { opacity: 0.55; }
+.cmt-row .cmt-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cmt-quote-line { margin: 2px 0 0 30px; color: var(--faint); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmt-replies { margin-left: 30px; color: var(--faint); font-size: var(--size-sm, 11px); }

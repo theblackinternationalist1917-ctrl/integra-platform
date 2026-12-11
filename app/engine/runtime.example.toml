@@ -1,0 +1,13 @@
+[runtime]
+provider = "opencode"
+base_url = "https://opencode.ai/zen/go/v1"
+key_env = "OPENCODE_GO_API_KEY"
+model = "qwen3.8-max"
+escalation_model = ""
+timeout = 60
+max_turns = 8
+max_recoveries = 3
+max_same_retries = 2
+max_session_tokens = 100000
+turn_timeout = 0          # seconds; 0 = no limit, so a long answer is never cut off by the clock
+capture_content = false

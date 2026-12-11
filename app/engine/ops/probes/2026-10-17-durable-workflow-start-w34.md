@@ -1,0 +1,19 @@
+# W3.4 — acknowledge workflow start after durable resume
+
+Measured 2026-10-17 18:10:01Z. Engine branch at base `627e492`; source and rebuilt native runs are preserved under `bench/results/workorders-durable-start-source/` and `bench/results/workorders-durable-start-native/`. The rebuilt native engine SHA256 is `e787b8bf930f2befe2a8de6ffcf0584171fa3748a4a87e5443faefe8a38f27db`.
+
+## Change and regression coverage
+
+`workflow.run` previously acknowledged after scheduling its worker. The response now comes from the worker after `Runner.run()` durably changes the persisted workflow to `running`; its acknowledgement carries the workflow ID, persisted revision and state. If resume preparation fails before that transition (missing or cancelled workflow), the protocol emits one error and no success acknowledgement, then releases the worker reservation and session lock.
+
+`tests/test_workorders.py` adds coverage for the contract. It holds the scheduled function until after dispatch returns, asserts there is no early acknowledgement, resumes a `budget_exhausted` record, inspects the persisted `running` state from inside the acknowledgement callback, and blocks the provider behind an event to show the acknowledgement does not wait for inference completion. A parameterized missing/cancelled test verifies exactly one error, zero success acknowledgements, and released admission state. Focused tests pass: 24 work-order tests (21 before these additions). The full engine suite passed at 1107 collected / 3 skipped, rc=0. The added parametrized test cases require the repository's four test-count pins to move in the same commit.
+
+## Headless source/native observations
+
+Both `result.json` artifacts pass in baseline and inspect-polling modes. The measured workflow reuses completed extraction and runs `extract → assess → followup_4 → assess → draft`, with five synthetic provider intents, one adaptation, unchanged sources and completed final records. In each inspect-polling run, 204 workflow inspections and 334 host callbacks settled. This checks host/protocol coordination with scripted responses; it is not live-provider or synthesis-quality evidence. The native engine identity is recorded above. No visible GUI app or renderer was changed or launched.
+
+The historical W3.3 `luna-c` attempt remains a separate unresolved failure: its validate adapter response was HTTP 200, but the saved record stayed `assess=running` with an in-flight token and no receipt. This headless reproduction did not reproduce a polling-related stall: baseline and inspect-polling modes both completed in source and native runs. That narrows the evidence but does not establish the cause of the old packaged run or prove that exact failure fixed.
+
+The negative-control run temporarily restored the old protocol implementation; all three new tests failed. The restored working implementation hash is `b8743e354c20cd8f8a3394f4e626990365c64ab3a257980c69cb5676e48ceea0`. The first native build used the wrong model path and failed. A second overlapped the temporary negative-control edit and was discarded. The final build and native observation were repeated only after restoring the source; the resulting native hash, signatures and bundled models verified successfully. These failed measurements remain in the work log/artifacts rather than being counted as proof.
+
+Review `ops/reviews/review-20261017T211641Z.md`: MINOR, no blocking findings. Removed its duplicated W3.3 status row. The reviewer reproduced all 24 work-order cases and documentation cases; its full suite could not create a keychain inside its sandbox. The operator full suite exited 0 with working keychain access. The later interruption lasted roughly three hours; review and commit occurred after resumption. Hermes was pointed at the handoff through its existing job prompt and durable notepad; no new agent run or paid provider call was launched.

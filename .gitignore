@@ -1,2 +1,4 @@
 .preview/
 node_modules/
+app/engine/ops/reviews/
+app/engine/bench/results/

@@ -10,6 +10,7 @@
     "test": "node --test \"test/*.test.js\" integration/fleet.test.js",
     "test:fleet:peer": "node --test integration/fleet-peer.test.js",
     "demo": "node demo.js",
+    "app": "npm --prefix app start",
     "test:integra": "node --test integration/integra.test.js"
   }
 }

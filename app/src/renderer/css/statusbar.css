@@ -1,0 +1,97 @@
+/*
+ * The status bar under a note, in three: the Integra bookmark seal in the centre
+ * (pins.css, pinsView.js), an empty track at the left, and the counts
+ * at the right (editorStatus.js). Equal outer columns keep
+ * the mark centred whatever the counts say.
+ *
+ * Like Obsidian's and VS Code's status bars, it is part of the layout rather than something shown
+ * when data arrives: it is there exactly when a note's page is (the rule at the end), so the two
+ * can never be out of step. It folds away in reading view.
+ */
+
+.statusbar {
+  flex: 0 0 auto;
+  height: var(--foot-height);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-7);
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-ui);
+  font-size: var(--size-sm);
+  background: var(--statusbar-bg, var(--bg));
+  color: var(--statusbar-text, var(--faint));
+  font-variant-numeric: tabular-nums;
+  /* A number that changes as you type must not be selectable by a stray drag through it. */
+  user-select: none;
+  transition: height 260ms var(--ease), border-top-width 260ms var(--ease), visibility 0s linear 0s;
+  /* The bar's own width decides what it shows, so a note in a strip and a note in a narrow window
+     take the same rule — no flag from whoever resized the pane. */
+  container-type: inline-size;
+}
+
+/* Four children, three tracks: each sits in its own cell, or the counts (last in the markup) wrap to
+   a second row and fall out of the bar. Plugin controls take the left cell. */
+.statusbar > * { grid-row: 1; }
+.statusbar > #general-pin { grid-column: 2; }
+.statusbar > .plugin-slot { grid-column: 1; justify-self: start; }
+.statusbar > .status-counts { grid-column: 3; }
+
+/* Filling its track and right-aligned, rather than `justify-self: end`: an end-aligned grid item
+   keeps its content's width however narrow the track is, so a long count overflows its column and
+   reaches the mark — which is what it used to do. As a track-filling box, its own ellipsis does
+   the work.
+   Leaving is a fade, not a blink: `display` is discretely animatable, so it happens over the
+   fade's own duration and the bar settles rather than snapping between two states. */
+.statusbar .status-counts {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: right;
+  transition: opacity var(--dur-med) var(--ease), display var(--dur-med) allow-discrete;
+}
+/* How it comes back: from nothing, so the entry transitions too rather than popping in. */
+@starting-style {
+  .statusbar .status-counts { opacity: 0; }
+}
+
+/*
+ * A bar too narrow for the counts beside the mark: they go, and only the bookmark seal remains.
+ * The query reads the bar's *content* box — its width less its own 22px padding either side.
+ *
+ * At its narrowest useful that box holds the mark (36), its two gaps (16) and a four-figure count
+ * on each side — "1,204 words · 6,812 characters" measures 150 — which is 352. 360 is that point
+ * with the two edges kept apart rather than touching; hiding any earlier would be early, since the
+ * counts still fit. A longer count than that ellipsizes (above) instead of reaching the mark.
+ */
+@container (max-width: 360px) {
+  .statusbar .status-counts { display: none; opacity: 0; }
+}
+
+.statusbar .status-mark {
+  width: 36px;
+  height: 36px;
+  color: inherit; /* its button's: grey, like the pin and the counts (pins.css) */
+  /* The mark is a mask, so its lines cannot be drawn heavier; a hairline halo in its own
+     colour, twice over, thickens every stroke evenly. */
+  filter: drop-shadow(0 0 0.45px currentColor) drop-shadow(0 0 0.45px currentColor);
+}
+
+/* Reading view: the bar folds away and the page takes its room; editing unfolds it. Only the
+   contents fade — the bar stays paper, since a fading bar shows the black shell behind it.
+   Once folded it is out of reach of pointer and keyboard. Reduced motion (surface.css) makes
+   it instant. */
+.statusbar > * { transition: opacity 180ms var(--ease); }
+.center:has(#editor-host > .cm-editor.is-reading) > .statusbar {
+  height: 0;
+  border-top-width: 0;
+  visibility: hidden;
+  transition: height 260ms var(--ease), border-top-width 260ms var(--ease), visibility 0s linear 260ms;
+}
+.center:has(#editor-host > .cm-editor.is-reading) > .statusbar > * { opacity: 0; }
+
+/* No note's page on show (none open, or a PDF or picture instead): no bar. */
+.center:not(:has(#editor-host > .cm-editor:not([hidden]))) > .statusbar { display: none; }

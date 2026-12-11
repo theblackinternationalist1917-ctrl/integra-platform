@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "Persistent instruction UI adds explicit app/vault scopes through actual IPC.",
+    "Stale saves preserve the typed draft and do not overwrite saved instructions.",
+    "Saved instructions survive actual application restart.",
+    "UI correction and forgetting update the durable store and preserve unrelated unsaved drafts.",
+    "An unrelated vault exposes only the explicitly app-wide rule, not vault instructions or unsaved drafts.",
+    "A late settings-page failure cannot replace the page the person navigated to.",
+    "Model-role UI reads actual saved configuration and persists the executed checker policy.",
+    "Grouped review accepts A, refuses externally changed B, and prepares recovery for B only.",
+    "Restart/resume restores partial grouped decisions without repeating accepted edits or model calls.",
+    "Two successive turns with the same group definition keep independent review progress."
+  ],
+  "providerRequests": 3,
+  "failure": null
+}

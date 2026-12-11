@@ -1,0 +1,103 @@
+/* Lean + menu AI Read-Scope section and Zero-Trust Integra Studio drawer. */
+
+.plus-section-label {
+  margin: 4px 6px 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--divider);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  user-select: none;
+}
+
+.plus-scope-item {
+  font-size: var(--size-xs);
+  color: var(--muted);
+}
+
+.plus-scope-item.is-on {
+  color: var(--text);
+}
+
+.plus-scope-item.is-warn.is-on {
+  color: var(--warning);
+}
+
+/* Zero-Trust Integra Studio Live Canvas Drawer */
+.kernel-studio-drawer {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: min(560px, calc(100vw - 32px));
+  height: min(460px, calc(100vh - 80px));
+  display: flex;
+  flex-direction: column;
+  background: var(--bg, #0b0b0c);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-high);
+  overflow: hidden;
+  z-index: 900;
+}
+
+.kernel-studio-drawer.is-expanded {
+  width: min(980px, calc(100vw - 48px));
+  height: min(720px, calc(100vh - 64px));
+}
+
+.kernel-studio-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-soft);
+  font-size: var(--size-sm);
+}
+
+.kernel-studio-title {
+  font-weight: 600;
+  color: var(--heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kernel-studio-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kernel-studio-status {
+  font-size: var(--size-xs);
+  color: var(--faint);
+}
+
+.kernel-trigger {
+  appearance: none;
+  padding: 3px 4px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--size-xs);
+  color: var(--faint);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease;
+}
+
+.kernel-trigger:hover,
+.kernel-trigger:focus-visible {
+  color: var(--heading);
+  background: transparent;
+  transform: none;
+}
+
+.kernel-studio-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: var(--bg, #0b0b0c);
+}

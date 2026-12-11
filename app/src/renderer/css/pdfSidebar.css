@@ -1,0 +1,123 @@
+/*
+ * The PDF reader's sidebar (pdfSidebar.js): page thumbnails, which can be selected and dragged
+ * into a new order, and the PDF's own table of contents.
+ */
+
+.pdf-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: 168px;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+}
+.pdf-side-tabs { display: flex; gap: 2px; padding: var(--space-3); }
+.pdf-side-tab {
+  flex: 1;
+  padding: 4px;
+  font: inherit;
+  font-size: var(--size-sm);
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.pdf-side-tab.is-on { color: var(--heading); background: var(--accent-soft); }
+.pdf-side-tab:disabled { opacity: 0.45; cursor: default; }
+.pdf-side-empty { padding: var(--space-5); font-size: var(--size-sm); font-style: italic; color: var(--faint); }
+
+.pdf-thumbs {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-5) var(--space-7);
+  overflow: auto;
+  outline: none;
+}
+.pdf-thumb {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 116px;
+  cursor: pointer;
+}
+.pdf-thumb-frame {
+  width: 100%;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.22);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.pdf-thumb-frame canvas { display: block; width: 100%; height: 100%; }
+.pdf-thumb-n { font-size: var(--size-xs); color: var(--faint); font-variant-numeric: tabular-nums; }
+.pdf-thumb.is-current .pdf-thumb-frame { outline-color: var(--divider-strong); }
+.pdf-thumb.is-current .pdf-thumb-n { color: var(--heading); }
+.pdf-thumb.is-selected .pdf-thumb-frame { outline-color: var(--accent); }
+.pdf-thumb.is-drop-before::before,
+.pdf-thumb.is-drop-after::after {
+  content: '';
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+.pdf-thumb.is-drop-before::before { top: -7px; }
+.pdf-thumb.is-drop-after::after { bottom: -7px; }
+
+.pdf-outline { flex: 1; overflow: auto; padding: var(--space-1) var(--space-2) var(--space-7); }
+.pdf-outline-item { position: relative; }
+.pdf-outline-link {
+  /* Two lines, never more: this rail is 168px, so an unbounded title runs to eight lines and the list
+     loses its rhythm (measured on a 137-entry book: mean row 46px, longest 131px, only 50 of them one
+     line). Two lines is the clamp that shows the whole title for 86% of the entries where one line
+     would cut 48% of them — the app's own idiom for a label that may not fit (explorer.css, activity.css). */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  width: 100%;
+  padding: 3px 6px 3px 20px; /* the 20px is clearance for the fold mark: 3px + its 14px box + 3px */
+  font: inherit;
+  font-size: var(--size-md);
+  line-height: var(--leading-tight);
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.pdf-outline-link:hover { background: var(--accent-faint); color: var(--heading); }
+.pdf-outline-fold {
+  position: absolute;
+  top: 3px;
+  width: 14px;
+  height: 16px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.pdf-outline-fold::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 4px;
+  width: 4px;
+  height: 4px;
+  border-right: 1.4px solid var(--muted);
+  border-bottom: 1.4px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform var(--dur-fast) var(--ease);
+}
+.pdf-outline-fold.is-open::before { transform: rotate(45deg); }

@@ -1,0 +1,60 @@
+/*
+ * The Goals pages around the board — Plans (with Courses), Upcoming and Community — in the same
+ * press colours as an open board (planBoardPress.css): the plain panel black,
+ * plans and courses as white paper cards in the note page's dress, section names as sand labels,
+ * the ways to start something new as sand dashed outlines.
+ */
+
+.goals.is-press :is(.gv-home, .gv-agenda, .gv-community) { background: #121215; }
+
+/* Section names: sand small capitals over a hairline, as the Overview's label is. */
+.goals.is-press :is(.gh-heading, .ga-heading) {
+  margin: 0 0 var(--space-6); padding-bottom: var(--space-4); border-bottom: 1px solid var(--divider);
+  color: var(--sand); font-family: var(--font-ui); font-size: var(--size-xs); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+}
+/* The Courses shelf sits in the Plans column. */
+.goals.is-press .cs { max-width: 1040px; margin: 0 auto; padding: var(--space-6) var(--space-7) 60px; box-sizing: border-box; }
+.goals.is-press .gh { padding-bottom: var(--space-6); }
+
+/* --- plan and course cards: paper ------------------------------------------------------------ */
+.goals.is-press .gh-card:not(.gh-new) {
+  --heading: #0b0b0c; --text: #1f1f22; --muted: #5f5b54; --faint: #8d877c;
+  --divider: rgb(11 11 12 / 0.09); --divider-strong: rgb(11 11 12 / 0.2);
+  --g-done: #e8c574; --g-done-ink: #8f7038; --g-line: rgb(11 11 12 / 0.12);
+  position: relative; padding: 22px 24px 18px; border: 0; border-radius: var(--radius-md);
+  background: #ffffff; color: var(--text);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 28px rgb(0 0 0 / 0.5);
+  transition: transform 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+/* The note page's double rule, just inside the edge. */
+.goals.is-press .gh-card:not(.gh-new)::before, .goals.is-press .gh-card:not(.gh-new)::after {
+  content: ''; position: absolute; pointer-events: none; border-radius: 5px;
+}
+.goals.is-press .gh-card:not(.gh-new)::before { inset: 6px; border: 1px solid rgb(11 11 12 / 0.14); }
+.goals.is-press .gh-card:not(.gh-new)::after { inset: 9px; border: 1px solid rgb(11 11 12 / 0.07); border-radius: 3px; }
+.goals.is-press .gh-card:not(.gh-new):hover { background: #ffffff; transform: translateY(-2px); box-shadow: 0 0 0 2px var(--sand), 0 14px 32px rgb(0 0 0 / 0.55); }
+.goals.is-press .gh-card:not(.gh-new):focus-visible { outline: none; box-shadow: 0 0 0 2px var(--sand), 0 14px 32px rgb(0 0 0 / 0.55); }
+.goals.is-press .gh-title { font-family: var(--font-prose); font-size: 18px; font-weight: 700; line-height: 1.25; letter-spacing: -0.005em; color: #0b0b0c; }
+.goals.is-press .gh-sub { color: #5f5b54; }
+.goals.is-press .gh-pct { color: #0b0b0c; }
+.goals.is-press .gh-foot { border-top-color: rgb(11 11 12 / 0.1); }
+.goals.is-press .gh-next-t { color: #1f1f22; }
+
+/* --- starting something new: sand dashed outlines on the black ------------------------------- */
+.goals.is-press .gh-new {
+  background: transparent; border: 1px dashed color-mix(in srgb, var(--sand) 35%, transparent); box-shadow: none;
+  color: color-mix(in oklab, var(--sand) 70%, #9a9aa0); transition: border-color 200ms var(--ease), color 200ms var(--ease), background 200ms var(--ease);
+}
+.goals.is-press .gh-new:hover { background: color-mix(in srgb, var(--sand) 5%, transparent); border-color: var(--sand); color: #f4f4f2; transform: none; }
+
+/* --- Upcoming: rows on the black --------------------------------------------------------------- */
+.goals.is-press .ga-group.is-overdue .ga-heading { color: #c8102e; border-bottom-color: color-mix(in srgb, #c8102e 40%, transparent); }
+.goals.is-press .ga-title { color: #f4f4f2; }
+.goals.is-press .ga-row { border-bottom-color: var(--divider); }
+.goals.is-press .ga-main:hover { background: var(--accent-faint); }
+
+/* --- the empty Goals invitation and Community's search, on the black ------------------------- */
+.goals.is-press .gh-invite-title { color: #f4f4f2; font-family: var(--font-prose); }
+.goals.is-press .gh-invite .g-primary { background: #f4f4f2; color: #0b0b0c; }
+.goals.is-press .gh-invite .g-secondary { color: #f4f4f2; border-color: var(--divider-strong); }
+.goals.is-press .gc-search { background: #0b0b0c; color: #f4f4f2; border-color: var(--divider-strong); }

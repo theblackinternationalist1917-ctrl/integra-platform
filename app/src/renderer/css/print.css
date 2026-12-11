@@ -1,0 +1,112 @@
+/*
+ * A note on paper (print.html, for Export to PDF).
+ *
+ * The page is the reading view's, with what belongs to a screen taken away: the window's fixed
+ * height, the editor's measure and padding (the PDF's margins do that job), the paper tint
+ * (paper is white), and anything that only makes sense under a pointer.
+ */
+
+html,
+body {
+  height: auto;
+  overflow: visible;
+  background: #ffffff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.print-page {
+  --bg: #ffffff;
+  --zoom: 1;
+  background: #ffffff;
+  font-family: var(--font-prose);
+  font-size: var(--size-editor);
+  line-height: var(--leading-prose);
+  color: var(--editor);
+}
+
+.print-page .cm-editor .cm-content {
+  max-width: none;
+  padding: 0;
+}
+.print-page .cm-editor .cm-scroller {
+  overflow: visible;
+  line-height: var(--leading-prose);
+}
+
+/* Room above a heading's letters. Their tight leading lets the tops rise past the line, and
+   where a page break falls just before the heading, Chromium painted that sliver on the page
+   before as well: invisible, but the PDF's bookmark read "Appendix Appendix". */
+.print-page .print-h { padding-top: 0.35em; }
+
+/* --- the title and the properties, each switched from the dialog ----------------------- */
+
+.print-title {
+  margin: 0 0 0.9em;
+  color: var(--heading);
+  font-family: var(--font-prose);
+  font-size: 1.7em;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+body:not(.with-title) .print-title,
+body:not(.with-properties) .print-props { display: none; }
+
+.print-props {
+  width: 100%;
+  margin: 0 0 1.4em;
+  border-collapse: collapse;
+  font-size: 0.86em;
+  line-height: 1.45;
+}
+.print-props th,
+.print-props td {
+  padding: 0.3em 0.8em 0.3em 0;
+  border-bottom: 1px solid var(--divider);
+  text-align: left;
+  vertical-align: top;
+}
+.print-props th { width: 28%; color: var(--muted); font-weight: 500; }
+
+/* --- pagination ------------------------------------------------------------------------- */
+
+/* A heading is never the last line on a page, nor split across two. */
+.print-h { break-after: avoid; break-inside: avoid; }
+/* "New page for each top-level heading": every `# ` after the first starts a page. */
+.break-h1 .print-h1 ~ .print-h1 { break-before: page; }
+
+/* Things that make no sense cut in half. A paragraph may break; a picture may not. */
+.cm-content > :not(.cm-line),
+.cm-line img,
+.cm-table-wrap,
+.cm-diagram,
+.cm-embed-media,
+.katex-display,
+.print-file,
+.print-props tr {
+  break-inside: avoid;
+}
+.cm-line { orphans: 3; widows: 3; }
+.print-page img { max-width: 100%; }
+
+/* --- links: followable in the PDF, and still looking like the note's own --------------- */
+
+.print-page a { color: inherit; text-decoration: none; }
+
+/* An attachment that cannot be printed — a PDF in a frame, a recording — named instead. */
+.print-file {
+  display: block;
+  margin: 0.4em 0;
+  padding: 0.6em 0.9em;
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.print-file::before { content: 'Attachment: '; color: var(--faint); }
+
+/* Affordances for a pointer, which paper does not have. */
+.print-page .cm-embed-head { cursor: default; }
+.print-page .cm-code-label button,
+.print-page .cm-fold-marker { display: none; }

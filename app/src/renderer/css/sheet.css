@@ -1,0 +1,94 @@
+/*
+ * The spreadsheet (sheetReader.js and its parts). Its top bar is the office bar (officeBar.css), its
+ * notice and menus the PDF reader's (pdfReader.css); this is the formula row, the grid and the sheet tabs.
+ * Gridlines and headers are the app's own hairlines and greys, so a sheet reads as part of the
+ * vault rather than as Excel inside it.
+ */
+
+.sheet-format:disabled { opacity: 0.5; }
+.sheet-find {
+  width: 240px; height: 30px; padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text); font: inherit; font-size: var(--size-sm);
+}
+.sheet-find:focus { outline: none; border-color: var(--accent-edge); }
+
+/* --- the formula row ----------------------------------------------------------------------------- */
+.sheet-formula-row {
+  flex: none; display: flex; align-items: center; gap: var(--space-3);
+  height: 32px; padding: 0 var(--space-4); border-bottom: 1px solid var(--border);
+}
+.sheet-namebox, .sheet-formula {
+  height: 24px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent;
+  color: var(--text); font-family: var(--font-mono); font-size: var(--size-sm);
+}
+.sheet-namebox { flex: none; width: 92px; padding: 0 var(--space-2); text-align: center; border-color: var(--ob-rim, var(--border)); border-radius: var(--radius-pill); }
+.sheet-formula { flex: 1; min-width: 0; padding: 0 var(--space-2); }
+.sheet-namebox:focus, .sheet-formula:focus { outline: none; border-color: var(--accent-edge); background: var(--panel-soft); }
+.sheet-fx { flex: none; color: var(--faint); font-style: italic; font-family: Georgia, serif; }
+
+/* --- the grid ------------------------------------------------------------------------------------- */
+.sheet-stage { position: relative; flex: 1; min-height: 0; }
+.sheet-grid { position: absolute; inset: 0; overflow: auto; outline: none; font-family: var(--font-ui); color: var(--text); background: var(--bg); }
+.sheet-layer { position: sticky; top: 0; left: 0; overflow: hidden; z-index: 1; }
+.sheet-space { pointer-events: none; }
+.sheet-cells { position: absolute; inset: 0; }
+.sheet-vline, .sheet-hline { position: absolute; background: var(--divider); }
+.sheet-vline { top: 0; bottom: 0; width: 1px; }
+.sheet-hline { left: 0; right: 0; height: 1px; }
+
+.sheet-colheads, .sheet-rowheads, .sheet-corner { position: absolute; top: 0; left: 0; background: var(--panel); color: var(--muted); z-index: 2; }
+.sheet-colheads { right: 0; border-bottom: 1px solid var(--border); }
+.sheet-rowheads { bottom: 0; border-right: 1px solid var(--border); }
+.sheet-corner { z-index: 3; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); cursor: cell; }
+.sheet-colhead, .sheet-rowhead {
+  position: absolute; display: flex; align-items: center; justify-content: center;
+  box-sizing: border-box; font-variant-numeric: tabular-nums; user-select: none;
+}
+.sheet-colhead { top: 0; border-right: 1px solid var(--divider); cursor: s-resize; }
+.sheet-rowhead { left: 0; border-bottom: 1px solid var(--divider); cursor: e-resize; }
+.sheet-colhead.is-on, .sheet-rowhead.is-on { color: var(--heading); background: var(--accent-faint); font-weight: 600; }
+
+.sheet-cell {
+  position: absolute; box-sizing: border-box; padding: 0 5px; overflow: hidden;
+  display: flex; align-items: flex-end; padding-bottom: 3px; white-space: pre; line-height: 1.2;
+  pointer-events: none; font-variant-numeric: tabular-nums;
+}
+.sheet-cell > span { flex: 1; overflow: hidden; text-overflow: clip; }
+.sheet-cell.is-wrap { white-space: pre-wrap; align-items: flex-start; padding-top: 3px; }
+.sheet-cell.is-merged, .sheet-cell.is-filled { background: var(--bg); border-right: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+.sheet-cell.is-error { color: var(--error); }
+/* A value kept from the file because Integra cannot work its formula out: a small corner mark. */
+.sheet-cell.is-estimated::after { content: ""; position: absolute; top: 0; right: 0; border: 4px solid transparent; border-top-color: var(--warning); border-right-color: var(--warning); }
+
+.sheet-sel { position: absolute; box-sizing: border-box; background: var(--accent-faint); border: 1px solid var(--accent-edge); pointer-events: none; }
+.sheet-active { position: absolute; box-sizing: border-box; border: 2px solid var(--accent); pointer-events: none; border-radius: 1px; }
+.sheet-grid:not(:focus-within) .sheet-active { border-color: var(--divider-strong); }
+
+.sheet-editor {
+  position: absolute; z-index: 4; box-sizing: border-box; margin: 0; padding: 2px 5px; resize: none; overflow: hidden;
+  border: 2px solid var(--accent); border-radius: 1px; background: var(--bg); color: var(--text);
+  font-family: var(--font-ui); line-height: 1.35; white-space: pre; box-shadow: var(--shadow-low); outline: none;
+}
+.sheet-suggest {
+  position: absolute; z-index: 5; min-width: 160px; padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--panel); box-shadow: var(--shadow-mid); font-family: var(--font-mono); font-size: var(--size-sm);
+}
+.sheet-suggest-item { padding: 3px var(--space-3); border-radius: var(--radius-sm); cursor: pointer; }
+.sheet-suggest-item.is-on { background: var(--accent-soft); color: var(--heading); }
+
+/* --- the foot: sheet tabs and totals -------------------------------------------------------------- */
+.sheet-foot {
+  flex: none; display: flex; align-items: center; gap: var(--space-4);
+  height: 30px; padding: 0 var(--space-3); border-top: 1px solid var(--border); font-size: var(--size-sm);
+}
+.sheet-tabs { display: flex; align-items: stretch; gap: 2px; min-width: 0; overflow-x: auto; height: 100%; }
+.sheet-tab {
+  flex: none; padding: 0 var(--space-4); border: 0; border-top: 2px solid transparent; background: none;
+  color: var(--muted); font: inherit; cursor: pointer;
+}
+.sheet-tab:hover { color: var(--text); background: var(--accent-faint); }
+.sheet-tab.is-on { color: var(--heading); border-top-color: var(--accent); background: var(--bg); font-weight: 600; }
+.sheet-tab.is-hidden { font-style: italic; opacity: 0.7; }
+.sheet-add { font-size: 15px; }
+.sheet-tab-rename { width: 120px; margin: 3px 0; padding: 0 var(--space-2); border: 1px solid var(--accent-edge); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font: inherit; }
+.sheet-totals { margin-left: auto; display: flex; gap: var(--space-5); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }

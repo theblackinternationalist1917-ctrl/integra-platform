@@ -1,0 +1,188 @@
+/* The pages of a network — Home, Shared notes, Published notes, Library, People, search results
+   and the reader — identical in the Networks window and the in-app view (networkPages.js).
+   Everything is a panel of rows: a name, what it is, and when it last changed. */
+.net-pages { container-type: inline-size; }
+.net-pages > * { max-width: 940px; margin-inline: auto; }
+.net-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 14px; }
+.net-page-head > div:first-child { min-width: 0; }
+.net-page-title { margin: 0; color: var(--heading); font: 600 26px/1.2 var(--font-ui); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.net-about { max-width: 620px; margin: 8px 0 0; color: var(--muted); font-size: var(--size-lg); line-height: 1.7; white-space: pre-wrap; }
+.net-actions { display: flex; flex-wrap: wrap; gap: 8px; flex: none; }
+/* Members, connection, your role: read as data, so the mono face. */
+.net-meta { display: flex; flex-wrap: wrap; margin: 0 auto 22px; color: var(--faint); font: 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.net-meta span + span::before { content: '·'; margin: 0 9px; }
+.net-warning { margin-bottom: 14px; }
+
+.net-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.net-pages .net-tool { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 10px; background: var(--panel); box-shadow: var(--hairline-light); }
+.net-tool svg { color: var(--muted); transition: color var(--dur-med) ease; }
+.net-tool:hover svg { color: var(--accent); }
+
+/* Shared and published notes side by side: neighbours, never one list. */
+.net-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.net-pair > .net-panel { margin-bottom: 0; }
+@container (max-width: 700px) { .net-pair { grid-template-columns: minmax(0, 1fr); } }
+.net-panel { margin-bottom: 14px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--panel); box-shadow: var(--hairline-light); }
+.net-panel-head { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px 8px 14px; }
+.net-panel-head h2 { margin: 0; color: var(--heading); font: 600 var(--size-lg) var(--font-ui); }
+.net-count { margin-right: auto; color: var(--faint); font: 10px var(--font-mono); font-variant-numeric: tabular-nums; }
+.net-pages .net-panel-head button { padding: 4px 9px; font-size: var(--size-sm); }
+/* Adding: click to choose, or drop a file on it — the dashed edge says it catches things. */
+.net-pages .net-add { display: flex; align-items: center; gap: 5px; border-style: dashed; color: var(--muted); }
+.net-pages .net-add svg { width: 11px; height: 11px; }
+.net-pages .is-network-drop { border-style: solid; border-color: var(--heading); background: var(--accent-soft); color: var(--heading); }
+.net-rows { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+.net-pages .net-row { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 7px 14px; border: 0; border-radius: 0; text-align: left; }
+.net-row + .net-row { box-shadow: inset 0 1px 0 var(--border); }
+.net-pages button.net-row:hover { background: var(--accent-faint); }
+.net-row > svg { color: var(--faint); transition: color var(--dur-med) ease; }
+button.net-row:hover > svg { color: var(--heading); }
+.net-row-copy { display: grid; flex: 1; min-width: 0; }
+.net-row-copy strong { overflow: hidden; color: var(--heading); font: 500 var(--size-lg) var(--font-ui); text-overflow: ellipsis; white-space: nowrap; }
+.net-row-copy small { overflow: hidden; color: var(--muted); font-size: var(--size-sm); text-overflow: ellipsis; white-space: nowrap; }
+.net-row-meta { flex: none; color: var(--faint); font: 10px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
+/* An editorial gallery: document previews sit inside quiet frames, metadata below. */
+.net-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 28px 24px; padding: 18px 0 24px; }
+.net-panel:has(.net-card-cover) { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.net-panel:has(.net-card-cover) > .net-panel-head { padding-inline: 0; border-bottom: 1px solid var(--border); }
+.net-pages .net-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text); text-align: left; }
+.net-pages .net-card:hover { background: transparent; color: var(--heading); }
+.net-pages .net-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+.net-card-cover { display: grid; place-items: center; aspect-ratio: 1; padding: 14px; border: 1px solid var(--border); overflow: hidden; background: var(--bg); transition: border-color var(--dur-fast) ease; pointer-events: none; }
+.net-card:hover .net-card-cover { border-color: var(--accent); }
+.net-card-cover > :is(img,canvas) { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: top; }
+.net-cover-paper { display: flex; flex-direction: column; gap: 7px; width: 100%; height: 100%; padding: 16px 12px; overflow: hidden; background: #e5e3de; color: #242426; font: 7px/1.6 var(--font-ui); text-align: left; box-shadow: 0 1px 5px #0003; }
+.net-cover-paper b { font-size: 13px; line-height: 1.25; margin-bottom: 8px; }
+.net-cover-paper span { display: block; }
+.net-cover-paper .net-cover-heading { font-size: 9px; font-weight: 600; }
+.net-cover-fallback { display: grid; place-content: center; justify-items: center; gap: 18px; width: 100%; height: 100%; padding: 20px; color: var(--muted); text-align: center; }
+.net-cover-fallback svg { width: 42px; height: 42px; stroke-width: 1; }
+.net-cover-fallback span { font: 18px/1.3 var(--font-ui); }
+.net-card-top { display: flex; align-items: center; gap: 7px; min-width: 0; margin-top: 3px; color: var(--accent); font: 10px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+.net-card-top span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.net-card-top svg { width: 13px; height: 13px; }
+.net-card strong { display: -webkit-box; overflow: hidden; color: var(--heading); font: 500 21px/1.3 var(--font-ui); -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.net-card-excerpt { display: -webkit-box; overflow: hidden; color: var(--muted); font: 15px/1.6 var(--font-ui); -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
+.net-card-meta { color: var(--faint); font: 10px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
+@container (max-width: 440px) { .net-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; } .net-card strong { font-size: 17px; } .net-cover-paper { padding: 12px 8px; } }
+.net-none { margin: 0; padding: 20px 14px; border-top: 1px solid var(--border); color: var(--faint); text-align: center; }
+.net-none-page { border: 0; padding: 60px 14px; }
+.net-pages .net-more { display: block; width: 100%; padding: 9px; border: 0; border-top: 1px solid var(--border); border-radius: 0; color: var(--muted); font: 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.net-pages .net-more:hover { background: var(--accent-faint); }
+.net-start { display: grid; place-content: center; justify-items: center; gap: 18px; min-height: 70%; text-align: center; }
+.net-start .net-actions { justify-content: center; }
+
+/* --- the reader: one item, its files, and what you can do with it --------------------------- */
+.net-preview { width: 100%; min-width: 0; }
+.net-preview-head { display: flex; align-items: center; gap: 20px; margin: 0 0 20px; }
+.net-preview-head h2 { color: var(--heading); font-size: 24px; margin: 4px 0 0; }
+.net-preview-eyebrow { color: var(--muted); font: 10px var(--font-ui); text-transform: uppercase; letter-spacing: .1em; }
+/* A template's size, in the sand of the ornament and the gold marks. */
+.net-preview-size { color: var(--sand); }
+.net-preview-actions { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+.net-preview-status { color: var(--muted); font-size: 12px; }
+.net-preview-status:empty { display: none; }
+.net-preview-layout { display: flex; min-height: 480px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.net-preview-tree { flex: 0 0 200px; width: 200px; padding: 12px; overflow: auto; border-right: 1px solid var(--border); background: var(--panel); }
+.net-preview-tree button { display: flex; gap: 7px; align-items: center; width: 100%; padding: 9px 7px; border: 0; background: transparent; text-align: left; font-size: 11px; }
+.net-preview-tree button svg { flex: none; width: 15px; height: 15px; color: var(--muted); }
+.net-preview-tree button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.net-preview-tree button[aria-current='true'] { background: var(--accent-faint); color: var(--heading); box-shadow: inset 2px 0 var(--accent); }
+.net-preview-folder { color: var(--muted); font-size: 11px; }
+.net-preview-folder > summary { padding: 9px 2px; cursor: pointer; }
+.net-preview-folder > div { padding-left: 10px; }
+.net-preview-stage { flex: 1; min-width: 0; background: var(--panel); overflow: auto; }
+.net-preview-filebar { display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.net-preview-prose { padding: 32px; margin: 18px; background: #dedede; color: #17181b; min-height: 400px; font: 15px/1.8 var(--font-ui); overflow-wrap: anywhere; }
+.net-preview-prose :is(h1,h2,h3,h4) { color: #0b0b0c; line-height: 1.35; margin: 1em 0 .6em; }
+.net-preview-prose > :first-child { margin-top: 0; }
+.net-preview-text { padding: 24px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.7 var(--font-mono); color: var(--text); }
+.net-preview-description { max-width: 760px; color: var(--muted); font-size: 12px; line-height: 1.6; margin-bottom: 18px; }
+.net-preview-image { display: block; max-width: calc(100% - 36px); max-height: 620px; object-fit: contain; margin: 18px auto; }
+.net-preview-pdf { display: block; max-width: calc(100% - 36px); height: auto; margin: 18px auto; }
+.net-preview-pdf-controls { display: flex; align-items: center; justify-content: center; gap: 14px; padding-top: 12px; font-size: 12px; }
+.net-preview-binary { display: grid; justify-items: center; gap: 18px; padding: 90px 24px; color: var(--muted); }
+.net-preview-binary svg { width: 48px; height: 48px; }
+.net-preview-unlock { max-width: 360px; padding: 30px; margin: 30px auto; }
+@media (max-width: 900px) { .net-preview-tree { flex-basis: 150px; width: 150px; } .net-preview-prose { padding: 24px; margin: 12px; } }
+.net-pages .net-back { display: flex; align-items: center; gap: 6px; flex: none; padding: 6px 11px 6px 7px; color: var(--muted); }
+
+/* Network home reads as an introduction, then a collection of foundational documents. */
+.net-mission { padding: 36px 0 28px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.net-mission-prose { max-width: 65ch; margin: 22px auto 0; color: var(--text); font: 20px/1.7 var(--font-ui); overflow-wrap: anywhere; }
+.net-mission-prose > :last-child { margin-bottom: 0; }
+.net-mission-prose :is(h1,h2,h3) { font-size: 1.15em; line-height: 1.4; color: var(--heading); }
+.net-mission .net-ghost { margin-top: 18px; font-size: 11px; }
+
+/* The same CodeMirror editor and formatting bar as a regular note, with network Save/Cancel. */
+.net-document-dialog { width: min(1120px, calc(100vw - 40px)); height: min(900px, calc(100vh - 40px)); max-height: none; padding: 0; overflow: hidden; }
+.net-document-dialog > form { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.net-document-dialog > form > :is(h2,.net-hint,.net-error,.net-form-actions) { flex: none; margin: 0; padding: 12px 22px; }
+.net-document-dialog > form > .net-hint { padding-top: 0; color: var(--muted); }
+.net-document-dialog .net-form-body { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 0; }
+.net-document-dialog .net-form-body > .net-field { margin: 0; padding: 10px 22px; }
+.net-document-dialog .net-form-body > :is(button,.net-hint) { margin: 6px 22px; flex: none; }
+.net-document-editor { display: flex; flex-direction: column; flex: 1; min-height: 200px; overflow: hidden; }
+.net-document-page { flex: 1; min-height: 0; overflow: auto; background: var(--bg); }
+.net-document-page .cm-content { min-height: 100%; }
+.net-document-status { padding: 6px 22px; color: var(--muted); font: 10px var(--font-mono); border-block: 1px solid var(--border); }
+.net-document-dialog .toolbar .tb-button { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.net-document-dialog .toolbar svg { width: 18px; height: 18px; }
+.net-document-dialog .toolbar .tb-groups { overflow-x: auto; }
+.net-document-dialog .net-error:empty { display: none; }
+
+.net-document-dialog > form > h2 { padding-block: 8px; font: 10px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.net-document-dialog > form > .net-hint { display: none; }
+.net-document-dialog .net-document-title > span { display: none; }
+.net-document-dialog .net-document-title input { background: transparent; border: 0; padding: 4px 0; font: 24px/1.3 var(--font-ui); text-align: center; }
+.net-document-dialog .net-document-editor { min-height: 0; }
+
+.net-home-heading { margin: 0 0 16px; color: var(--accent); font: 11px/1.4 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.net-mission-prose { margin-inline: 0; }
+.net-mission-prose > p:first-child { font-size: 24px; line-height: 1.65; }
+
+/* Inline editor: keep the network's navigation and give the note the remaining content area. */
+:is(.net-content,.network-compact-body).is-network-editing { position: relative; overflow: hidden; padding: 0; }
+.is-network-editing > :not(.net-editor-workspace) { display: none !important; }
+.is-network-editing > .net-editor-workspace { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.net-workspace-head { flex: none; display: flex; align-items: center; gap: 18px; min-height: 44px; padding: 8px 16px; border-bottom: 1px solid var(--border); color: var(--muted); background: var(--bg); }
+.net-workspace-head span { flex: 1; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px var(--font-ui); }
+.net-workspace-head button { font-size: 12px; }
+
+/* The overview's front cover: a single portrait plate and an editorial caption. */
+.net-overview-cover { padding: 18px 0 46px; text-align: center; }
+.net-pages .net-overview-link { display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%; padding: 0; border: 0; background: transparent; color: var(--heading); }
+.net-pages .net-overview-link:hover { background: transparent; border-color: transparent; }
+.net-overview-frame { display: block; width: min(100%, 360px); aspect-ratio: .74; padding: 14px; border: 1px solid var(--edge-strong); transition: border-color var(--dur-fast) ease; }
+.net-overview-link:hover .net-overview-frame { border-color: var(--accent); }
+.net-overview-frame > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.net-overview-default { display: grid; place-items: center; width: 100%; height: 100%; background: #fff; }
+.net-overview-default .logo { position: relative; z-index: 1; width: 34%; height: auto; aspect-ratio: 1; color: #940302; opacity: 1; }
+.net-overview-network { margin-top: 10px; color: var(--muted); font: 10px var(--font-mono); letter-spacing: .22em; text-transform: uppercase; }
+.net-overview-title { color: var(--heading); font: 500 clamp(30px, 4vw, 48px)/1.1 var(--font-ui); }
+.net-overview-cover-actions { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+.net-pages .net-overview-cover-actions button { font-size: 11px; }
+.net-overview-reader-head { display: flex; align-items: center; gap: 20px; margin-bottom: 32px; }
+.net-overview-reader-head h1 { flex: 1; }
+.net-overview-reader .net-mission-prose { max-width: 65ch; }
+
+/* The overview alone has a decorative book binding; document previews keep plain frames. */
+.net-overview-default { position: relative; color: #940302; }
+.net-overview-default .net-book-frame { position: absolute; inset: 0; width: 100%; height: 100%; color: inherit; pointer-events: none; }
+.net-editor-workspace { animation: net-editor-enter var(--dur-panel) var(--ease-panel) both; }
+@keyframes net-editor-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+.net-picker { width: 100%; padding-top: 20px; }
+.net-picker-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+.net-picker-eyebrow { display: block; color: var(--accent); font: 10px/1.4 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.net-picker-head h1 { margin-top: 10px; font-size: 32px; }
+.net-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px,100%),1fr)); gap: 36px 28px; }
+:is(.networks,.network-compact) .net-picker-card { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 0; border: 0; border-radius: 0; background: transparent; text-align: left; }
+:is(.networks,.network-compact) .net-picker-card:hover { background: transparent; }
+.net-picker-cover { display: block; aspect-ratio: .8; max-height: 340px; padding: 14px; border: 1px solid var(--border); }
+.net-picker-card:hover .net-picker-cover { border-color: var(--accent); }
+.net-picker-cover .logo-hero { position: relative; z-index: 1; width: 34%; height: auto; aspect-ratio: 1; color: #940302; opacity: 1; }
+.net-picker-card strong { color: var(--heading); font: 500 24px/1.3 var(--font-ui); overflow-wrap: anywhere; }
+.net-picker-about { color: var(--muted); font: 15px/1.6 var(--font-ui); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.net-picker-enter { color: var(--faint); font: 10px/1.5 var(--font-mono); margin-top: auto; padding-top: 8px; }
+@container (max-width: 580px) { .net-picker-head { align-items: start; flex-direction: column; } }

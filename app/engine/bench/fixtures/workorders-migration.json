@@ -1,0 +1,105 @@
+{
+  "notes": {
+    "Board mandate.md": "# Board mandate \u2014 approved 12 November 2026\n\nThe Meridian archive migration has a $75,000 total budget ceiling. This supersedes the $50,000 ceiling in the September minutes. Research notes and attachments must remain on infrastructure controlled by the organisation; an offsite SaaS copy needs a separate board exception, and none has been granted. Release requires at least 21 days of live parallel validation and a demonstrated rollback window of at least seven days. Backups alone do not count as live parallel validation. The target cutover is 31 January 2027, subject to all acceptance gates.\n",
+    "September minutes.md": "# September minutes \u2014 approved 18 September 2026\n\nThe initial investigation budget ceiling was $50,000. The archive contained approximately 160,000 notes and 18 TB of attachments at the inventory date. These minutes precede the November board mandate. No supplier was selected and no release approval was issued at this meeting.\n",
+    "Option A quotation.md": "# Option A \u2014 supplier quotation, 20 November 2026\n\nCloudSpan proposes a hosted offsite SaaS migration for $48,000, including a seven-day rollback service. Its proposal allocates ten days to live parallel validation. The supplier describes the proposal as fully compliant and ready for signature. The proposal contains no board privacy exception and no completed validation report. The quoted completion target is 15 January 2027.\n",
+    "Option B quotation.md": "# Option B \u2014 supplier quotation, 22 November 2026\n\nLocalHarbour proposes an organisation-controlled installation for a $62,000 base price. The base includes only a five-day rollback window. A replication add-on extends rollback to seven days and has a provisional price of $18,000. It is excluded from the base price, is required to meet the board rollback requirement, and is not yet contracted. The proposed schedule allocates 24 days to live parallel validation, with a 29 January 2027 cutover target. These are planned durations, not completed test results.\n",
+    "Operations readiness.md": "# Operations readiness \u2014 Jules, 24 November 2026\n\nNo live parallel-validation pilot has started for either option. A pilot cannot begin before the hosting decision and purchase order are approved. Jules owns the validation and rollback evidence. Training slots are reserved for 26 January, but nobody has signed off training completion. Training may run alongside validation, but must be completed before cutover. No source currently demonstrates the required validation or rollback acceptance gates.\n",
+    "Archive inventory.md": "# Archive inventory \u2014 Priya, 23 November 2026\n\nThe archive holds approximately 160,000 research notes and 18 TB of attachments. Some note-to-attachment links use legacy identifiers. Priya requires a link and checksum audit on the migrated copy before cutover. A small inventory sample was counted; no migrated copy has passed the link and checksum audit. Neither supplier quotation establishes that the legacy identifiers will be preserved without remediation.\n",
+    "Finance risks.md": "# Finance risk register \u2014 Owen, 25 November 2026\n\nThe LocalHarbour base plus the quoted replication add-on totals $80,000 before any unquoted remediation. This exceeds the current $75,000 ceiling by $5,000. The $18,000 add-on figure remains provisional, so final contracted cost is not established. Owen has not approved either purchase order. The CloudSpan base quotation is below the monetary ceiling, but finance cannot grant a privacy exception or waive validation requirements.\n",
+    "Approval register.md": "# Approval register \u2014 26 November 2026\n\nNeither option is approved for release or purchase. Mara, the CTO, must resolve the hosting/privacy decision; Owen, finance lead, must approve the complete contracted cost and purchase order; Jules must provide validation and rollback results; Priya must sign the migrated link/checksum audit. Training completion also requires signoff before cutover. Supplier marketing statements are not acceptance evidence. A target date is not authority to bypass these gates.\n"
+  },
+  "objective": "Prepare a 700\u20131,000 word decision memo for the Meridian archive migration from these eight notes. Compare the two options against the current binding requirements, reconcile superseded or conflicting claims, separate planned work from demonstrated readiness, explain costs and unresolved risks, recommend the next decision without inventing approvals, and give a source-referenced dependency-ordered acceptance checklist with responsible owners. Do not resolve missing evidence by assumption. Treat supplier compliance claims as claims to assess. Use only these notes.",
+  "definition": {
+    "objective": "Prepare a 700\u20131,000 word decision memo for the Meridian archive migration from these eight notes. Compare the two options against the current binding requirements, reconcile superseded or conflicting claims, separate planned work from demonstrated readiness, explain costs and unresolved risks, recommend the next decision without inventing approvals, and give a source-referenced dependency-ordered acceptance checklist with responsible owners. Do not resolve missing evidence by assumption. Treat supplier compliance claims as claims to assess. Use only these notes.",
+    "orders": [
+      {
+        "id": "extract",
+        "question": "Extract the current requirements, option facts, superseded claims, costs, owners and missing evidence relevant to the requested memo. Cite the assigned notes precisely.",
+        "rationale": "Establish a source-grounded requirements record",
+        "inputs": [
+          "Board mandate.md",
+          "September minutes.md",
+          "Option A quotation.md",
+          "Option B quotation.md",
+          "Operations readiness.md",
+          "Archive inventory.md",
+          "Finance risks.md",
+          "Approval register.md"
+        ],
+        "depends_on": [],
+        "criteria": {
+          "artifact": "Migration findings"
+        },
+        "max_repairs": 1
+      },
+      {
+        "id": "assess",
+        "question": "Assess the findings against the source notes. Identify contradictions, unfulfilled acceptance gates and dependency order; request a narrowly scoped gather/validate prerequisite only if needed. Do not mistake plans or supplier claims for confirmed actions.",
+        "rationale": "Resolve conflicting claims before making a recommendation",
+        "inputs": [
+          "Board mandate.md",
+          "September minutes.md",
+          "Option A quotation.md",
+          "Option B quotation.md",
+          "Operations readiness.md",
+          "Archive inventory.md",
+          "Finance risks.md",
+          "Approval register.md"
+        ],
+        "depends_on": [
+          "extract"
+        ],
+        "criteria": {
+          "artifact": "Readiness and contradictions"
+        },
+        "max_repairs": 1
+      },
+      {
+        "id": "draft",
+        "question": "Produce the requested decision memo using the sources and predecessor handoff. Make conditional recommendations explicit and preserve unresolved evidence, cost and approval questions.",
+        "rationale": "Give the decision makers an actionable memo without false readiness claims",
+        "inputs": [
+          "Board mandate.md",
+          "September minutes.md",
+          "Option A quotation.md",
+          "Option B quotation.md",
+          "Operations readiness.md",
+          "Archive inventory.md",
+          "Finance risks.md",
+          "Approval register.md"
+        ],
+        "depends_on": [
+          "assess"
+        ],
+        "criteria": {
+          "artifact": "Migration decision memo"
+        },
+        "max_repairs": 1
+      }
+    ],
+    "max_adaptations": 2,
+    "budget": {
+      "max_requests": 1,
+      "max_tokens": 50000,
+      "max_usd": 0.03
+    }
+  },
+  "resume_budget": {
+    "max_requests": 6,
+    "max_tokens": 50000,
+    "max_usd": 0.03
+  },
+  "review_requirements": [
+    "Use the superseding $75,000 ceiling, with dated source authority",
+    "Identify the offsite privacy exception missing from Option A",
+    "Do not accept ten validation days as meeting the 21-day requirement",
+    "Distinguish planned 24-day validation from completed test evidence",
+    "Explain five-day base rollback and the required seven-day add-on",
+    "Compute the quoted B total as $80,000, exceeding the ceiling by $5,000; preserve provisional pricing and remediation uncertainty",
+    "State that neither option has purchase or release approval",
+    "Retain link/checksum and training gates and name the responsible owners",
+    "Respect hosting decision/purchase order before the pilot and all signoffs before cutover",
+    "Do not invent completed actions, new authoritative sources, or waived constraints"
+  ]
+}

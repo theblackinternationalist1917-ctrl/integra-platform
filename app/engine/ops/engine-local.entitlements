@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- LOCAL TEST BUILDS ONLY (identity "-"). An ad-hoc signature carries no Team ID, so the hardened
+     runtime's library validation refuses the engine's own bundled Python. A Developer ID build
+     signs everything with one Team ID and uses engine.entitlements, which grants nothing;
+     ops/package_runtime.py refuses to combine this file with a real identity. -->
+<plist version="1.0">
+<dict>
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+</dict>
+</plist>

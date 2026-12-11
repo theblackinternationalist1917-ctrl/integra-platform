@@ -1,0 +1,92 @@
+/*
+ * The pieces of the old chat page that the Community view (community.css) still uses: the rows of the list
+ * of chats and the group editor (chatGroups.js), and the ringing bar (chatRing.js).
+ */
+
+.ct-lock { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; color: var(--muted); }
+
+/* The list of groups: each a row with its last message; the one shown marked; others' greyed. */
+.ct-rooms { display: grid; padding: var(--space-2) 0; }
+.ct-room {
+  display: grid; gap: 3px; width: 100%; padding: var(--space-4) var(--space-5); border: 0; border-radius: 0;
+  background: none; text-align: left; font: inherit; cursor: pointer;
+}
+.ct-room:hover { background: var(--accent-faint); }
+.ct-room.is-current { background: var(--accent-soft); }
+.ct-room-top { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.ct-room-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-3); color: var(--heading); font-size: var(--size-md); }
+.ct-room-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-room-time { flex: none; color: var(--faint); font-size: var(--size-sm); font-variant-numeric: tabular-nums; }
+.ct-room-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-deep); }
+.ct-room-preview { color: var(--muted); font-size: var(--size-sm); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-room.is-unread .ct-room-name { font-weight: 600; }
+.ct-room.is-unread .ct-room-preview { color: var(--text); }
+.ct-room.is-closed { cursor: default; }
+.ct-room.is-closed:hover { background: none; }
+.ct-room.is-closed .ct-room-name, .ct-room.is-closed .ct-room-preview { color: var(--faint); }
+
+/* The group editor takes the page while open. */
+.ct-editor { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: var(--space-5); }
+.ct-editor .ct-editor-name {
+  width: 100%; height: 30px; padding: 0 var(--space-4);
+  border: 1px solid var(--divider-strong); border-radius: var(--radius-sm); background: transparent;
+  color: var(--heading); font: var(--size-md) / 1 var(--font-ui);
+}
+.ct-editor .ct-editor-name:focus, .ct-editor .ct-editor-name:focus-visible { outline: none; box-shadow: none; border-color: var(--accent-edge); }
+.ct-editor-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: var(--space-5) 0 var(--space-2); color: var(--muted); font-size: var(--size-sm);
+}
+.ct-editor-count { font-variant-numeric: tabular-nums; }
+.ct-editor-people { display: grid; gap: 1px; margin: 0 calc(-1 * var(--space-3)); }
+.ct-person {
+  position: relative; display: flex; align-items: center; gap: var(--space-4); min-height: 30px;
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); cursor: pointer;
+}
+.ct-person:hover { background: var(--accent-faint); }
+.ct-person.is-always { cursor: default; }
+.ct-person.is-always:hover { background: none; }
+.ct-person-box { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.ct-person-dot { --member: var(--faint); flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--member); }
+.ct-person-face { width: 18px; height: 18px; margin: 0 -5px; } /* a picture, where the person has one: the dot's place, a little wider */
+.ct-person-who { flex: 1; min-width: 0; display: grid; }
+.ct-person-name { color: var(--text); font-size: var(--size-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-person-tag { color: var(--muted); font-size: var(--size-xs); }
+.ct-person-check {
+  flex: none; display: grid; place-items: center; width: 16px; height: 16px;
+  border: 1px solid var(--divider-strong); border-radius: 50%; color: transparent;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.ct-person-check svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ct-person-box:checked ~ .ct-person-check { background: var(--heading); border-color: var(--heading); color: var(--bg); }
+.ct-person-box:disabled ~ .ct-person-check { opacity: 0.45; }
+.ct-person-box:focus-visible ~ .ct-person-check { outline: 1px solid var(--accent-edge); outline-offset: 2px; }
+.ct-editor-hint { margin: var(--space-4) 0 0; color: var(--muted); font-size: var(--size-sm); line-height: 1.5; }
+.ct-editor-hint.is-warning { color: var(--warning); }
+.ct-editor-foot { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-6); }
+.ct-editor-gap { flex: 1; }
+.ct-button {
+  height: 26px; padding: 0 var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-pill);
+  background: none; color: var(--text); font: var(--size-sm) / 1 var(--font-ui); cursor: pointer; white-space: nowrap;
+}
+.ct-button:hover { background: var(--accent-soft); }
+.ct-button.is-primary { border-color: var(--heading); background: var(--heading); color: var(--bg); }
+.ct-button.is-primary:hover { filter: brightness(0.92); }
+.ct-button.is-primary:disabled { opacity: 0.35; cursor: default; filter: none; }
+.ct-button.is-danger { border-color: transparent; padding: 0 var(--space-2); color: var(--faint); }
+.ct-button.is-danger:hover { color: var(--accent); background: none; }
+.ct-editor-error:empty { display: none; }
+.ct-editor-error { margin: var(--space-4) 0 0; color: var(--error); font-size: var(--size-xs); }
+
+/* Someone ringing (chatRing.js): one bar at the top of the window, centred. */
+.ct-ring {
+  position: fixed; top: 52px; left: 50%; transform: translateX(-50%); z-index: 60;
+  display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--panel); box-shadow: 0 8px 28px rgb(0 0 0 / .18);
+}
+.ct-ring-who { color: var(--heading); font-weight: 600; }
+.ct-ring-note:empty { display: none; }
+.ct-ring-note { color: var(--muted); font-size: .9em; }
+.ct-ring button { padding: 4px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: transparent; color: var(--heading); cursor: pointer; }
+.ct-ring .ct-ring-join { background: var(--accent-deep); border-color: var(--accent-deep); color: var(--on-accent, #fff); }
+.ct-ring button:focus-visible { outline: 1px solid var(--accent-edge); outline-offset: 2px; }

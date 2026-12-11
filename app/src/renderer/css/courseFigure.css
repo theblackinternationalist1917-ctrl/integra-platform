@@ -1,0 +1,60 @@
+/* Subject-specific, flat teaching diagrams; existing formula and grading contracts are retained. */
+.cf { margin: 0; }
+.cf-plate { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); padding: var(--space-5); border-block: 1px solid var(--divider); }
+.cf-corner { position: static; color: var(--muted); font-family: var(--font-ui); font-size: 13px; line-height: 1.5; }
+.cf-corner.is-fig { color: var(--faint); }
+.cf-corner.is-title { text-align: right; color: var(--heading); font-weight: 600; }
+.cf-corner.is-hint { grid-column: 1 / -1; }
+.cf-corner.is-readout { grid-column: 1 / -1; color: var(--heading); font-variant-numeric: tabular-nums; }
+.cf-stage { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
+.cf-caption { margin-top: var(--space-4); color: var(--muted); font-size: var(--size-lg); line-height: 1.55; }
+.cf-flat-svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font-ui); }
+.cf-flat-line, .cf-flat-curve { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.cf-flat-accent, .cf-flat-curve.is-accent { fill: none; stroke: var(--accent); stroke-width: 2; }
+.cf-flat-curve.is-gold { stroke: var(--g-done-ink); }
+.cf-flat-box { fill: var(--panel); stroke: var(--divider-strong); stroke-width: 1.5; }
+.cf-flat-text { fill: var(--heading); font-family: var(--font-ui); font-size: 15px; stroke: none; }
+.cf-flat-dot { fill: var(--accent); }
+.cf-flat-beam { fill: var(--accent); stroke: none; }
+.cf-flat-cable { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-linecap: round; }
+.cf-flat-hardware { fill: var(--panel); stroke: var(--muted); stroke-width: 1.3; }
+.cf-flat-weight { fill: var(--panel-soft); stroke: var(--muted); stroke-width: 1.3; }
+.cf-flat-joint { fill: var(--heading); stroke: none; }
+.cf-flat-notch { stroke: var(--heading); stroke-width: 1; }
+.cf-flat-guide { stroke: var(--divider-strong); stroke-width: 1; stroke-dasharray: 3 4; }
+.cf-water { fill: var(--accent); opacity: .22; }
+.cf-flat-layer { stroke: var(--divider-strong); stroke-width: 1; }
+.cf-flat-layer.is-light { fill: var(--panel); }
+.cf-flat-layer.is-mid { fill: var(--panel-soft); }
+.cf-flat-layer.is-dark { fill: var(--divider-strong); }
+
+/* --- sliders: a rail with a crimson index, like the figure's one lit part ----------------------- */
+.cf-controls { display: grid; gap: var(--space-3); margin-top: var(--space-5); }
+.cf-slider { display: grid; grid-template-columns: minmax(80px, 160px) 1fr 76px; align-items: center; gap: var(--space-5); }
+.cf-slider-name { color: var(--text); font-size: var(--size-lg); }
+.cf-slider-value { color: var(--heading); font-family: var(--font-mono); font-size: var(--size-md); text-align: right; font-variant-numeric: tabular-nums; }
+.cf-range { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; }
+.cf-range::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 3px; border: 1px solid var(--divider-strong);
+  background: repeating-linear-gradient(90deg, var(--divider-strong) 0 1px, transparent 1px 10%) var(--g-card, var(--panel));
+}
+.cf-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 20px; margin-top: -8px; border-radius: 4px;
+  border: 1px solid var(--heading); background: var(--panel);
+  box-shadow: inset 0 -6px 0 -4px var(--accent), 0 1px 2px rgb(0 0 0 / 0.18);
+  transition: transform 160ms var(--ease);
+}
+.cf-range:hover::-webkit-slider-thumb { transform: scaleY(1.08); }
+.cf-range:focus-visible { outline: none; }
+.cf-range:focus-visible::-webkit-slider-thumb { box-shadow: inset 0 -6px 0 -4px var(--accent), 0 0 0 3px var(--accent-edge); }
+
+
+/* Laid out by the figure's own width, not the window's: a figure beside a note, or in the review, is narrow on a wide screen. */
+.cf { container-type: inline-size; }
+@container (max-width: 520px) {
+  .cf-slider { grid-template-columns: 1fr 64px; row-gap: 2px; }
+  .cf-slider .cf-range { grid-column: 1 / -1; grid-row: 2; }
+  .cf-plate { padding: 40px 10px 36px; }
+  .cf-corner.is-readout { max-width: 100%; left: 18px; text-align: right; bottom: 14px; }
+  .cf-corner.is-hint { bottom: 30px; }
+}

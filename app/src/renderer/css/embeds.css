@@ -1,0 +1,197 @@
+/*
+ * Content brought into a note from elsewhere: embedded notes and files, page previews,
+ * diagrams, and PDFs, audio and video (embeds.js, hover.js, mermaid.js, mediaView.js).
+ * Split from markdownExtras.css at the line ceiling.
+ */
+
+/* --- embeds --- */
+.cm-embed {
+  color: var(--muted);
+  font-size: 0.95em;
+}
+.cm-embed-image img {
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  vertical-align: middle;
+}
+.cm-embed-note {
+  display: block;
+  margin: var(--space-2) 0;
+  padding: var(--space-3) var(--space-5) var(--space-4);
+  border-left: 2px solid var(--divider-strong);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--editor);
+  line-height: 1.6;
+}
+.cm-embed-head {
+  font-family: var(--font-ui);
+  font-size: var(--size-sm);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: var(--space-2);
+  cursor: pointer;
+}
+.cm-embed-head:hover,
+.cm-embed-more:hover {
+  color: var(--accent);
+}
+.cm-embed-h { font-weight: 700; color: var(--heading); margin-top: 0.3em; }
+.cm-embed-h1 { font-size: 1.3em; }
+.cm-embed-h2 { font-size: 1.15em; }
+.cm-embed-li { position: relative; }
+.cm-embed-li::before {
+  content: '';
+  position: absolute;
+  left: 0.35em;
+  top: 0.72em;
+  width: 0.32em;
+  height: 0.32em;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+.cm-embed-quote { color: var(--muted); font-style: italic; padding-left: var(--space-3); }
+.cm-embed-code { font-family: var(--font-mono); font-size: 0.9em; white-space: pre-wrap; }
+.cm-embed-gap { height: 0.6em; }
+.cm-embed-more {
+  margin-top: var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--size-sm);
+  color: var(--faint);
+  cursor: pointer;
+}
+.cm-embed-missing,
+.cm-embed-file {
+  font-family: var(--font-ui);
+  font-size: var(--size-sm);
+  color: var(--faint);
+  font-style: italic;
+}
+
+/* --- page preview (hover.js) --- */
+.cm-editor .cm-tooltip.cm-tooltip-hover {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+.cm-page-preview {
+  width: min(460px, 70vw);
+  max-height: 320px;
+  overflow: auto;
+  padding: var(--space-4) var(--space-5);
+  font-family: var(--font-prose);
+  font-size: 0.92em;
+  line-height: 1.55;
+  color: var(--editor);
+}
+.cm-page-preview .cm-embed-head {
+  cursor: default;
+}
+
+/* --- diagrams (mermaid.js) --- */
+.cm-diagram {
+  display: flex;
+  justify-content: center;
+  margin: var(--space-3) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  font-family: var(--font-ui);
+  font-size: var(--size-sm);
+  color: var(--faint);
+  overflow-x: auto;
+}
+.cm-diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+.cm-diagram.is-error {
+  justify-content: flex-start;
+  color: var(--accent);
+}
+
+/* --- PDFs, audio and video (mediaView.js), in a note and in the viewer --- */
+.cm-embed-media {
+  display: block;
+  margin: var(--space-2) 0;
+}
+.media-pdf {
+  display: block;
+  width: 100%;
+  height: 560px;
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+}
+.media-video {
+  display: block;
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  background: #000;
+}
+.media-audio {
+  display: block;
+  width: min(100%, 520px);
+}
+.media-image {
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+}
+.media-unplayable {
+  font-family: var(--font-ui);
+  font-size: var(--size-sm);
+  font-style: italic;
+  color: var(--faint);
+}
+
+.media-viewer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  /* Meet the inner frame rule (8px inset + 5px double rule), with no loose strip between
+     the reader's horizontal rules and the frame. */
+  --media-frame-gutter: 13px;
+  padding-inline: var(--media-frame-gutter);
+  background-color: var(--bg);
+}
+/* Keep the reader's page/stage inside the printed frame, but let its chrome meet the
+   pane edge. This is the same full-bleed treatment as the Markdown formatting bar. */
+.media-viewer > .pdf-reader > .pdf-bar {
+  margin-inline: calc(-1 * var(--media-frame-gutter));
+}
+.media-viewer-title {
+  flex: none;
+  padding: var(--space-3) var(--space-6);
+  font-family: var(--font-ui);
+  font-size: var(--size-sm);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--divider);
+}
+.media-viewer-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  overflow: auto;
+}
+.media-viewer-pdf {
+  padding: 0;
+}
+.media-viewer-pdf .media-pdf {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+.media-viewer-video .media-video,
+.media-viewer-image .media-image {
+  max-height: 100%;
+  object-fit: contain;
+}

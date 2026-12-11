@@ -1,0 +1,34 @@
+[
+  {
+    "package": "smiles-drawer",
+    "version": "2.4.1",
+    "license": "MIT",
+    "npmIntegrity": "sha512-kJeD91Bp8EwLTQouq4az7hn5zUYdIaLQoyFt8XlsqriugPiZOdBFADJMUnfqDYpyu3XK9SFpBgTuDtczpbSUbA==",
+    "sha256": {
+      "smiles-drawer.min.mjs": "2face03104340f55161235eb0bc76a591a00bae5fede32967ebbb305c44be7e6",
+      "LICENSE.md": "919c7fa7363867d5785a1362aeb1df8ffa62f976db7f963fd57c397c2cbadeb4"
+    }
+  },
+  {
+    "package": "abcjs",
+    "version": "6.7.2",
+    "license": "MIT",
+    "npmIntegrity": "sha512-cHCyf8j0hAcxTuwZ9l2QznaSlLK1TD2s5oVw6Ig8Kfss6VfJKoNJ1kAzMBwa6DDWeyNl2JH7mN/U+MJ8MYbC5g==",
+    "sha256": {
+      "abcjs-basic-min.js": "3290ef44c918d5e882029d3a47ad3dd63c16c8819da5abe921f3d1e642b4f4f0",
+      "abcjs-basic-min.js.LICENSE": "57706d6d731055a627cde38fa5202cd1b274a8b1d57f98eb85b7dd5a1c09d247",
+      "LICENSE.md": "d7bdcd152b978adee22a2f9b92a4d72c4ec2c20a86512766c7c210b462b54702"
+    }
+  },
+  {
+    "package": "jsxgraph",
+    "version": "1.14.1",
+    "license": "MIT",
+    "npmIntegrity": "sha512-TrjfzohP5hkw4ZYqFjxrPD3w7hjZFct8lqGv6RlbgyUoOqIw6Z2Io3q7nVpO+FPK7KEOfH/xcf0Y2xotoQQQMA==",
+    "sha256": {
+      "jsxgraphcore.mjs": "29e2fda3e998f9acbc199441339277a80ecab064d4b64e27ee3754a512b6e002",
+      "jsxgraphcore.mjs.LICENSE.txt": "7f15c10b7ed23971076d2eae092f817ff481e14cfe9fd9ecf61be5345e9981ca",
+      "LICENSE.MIT": "43e325001487de7f09745fbe086b054bb1b70d4ab58060e87153849365b23ff1"
+    }
+  }
+]

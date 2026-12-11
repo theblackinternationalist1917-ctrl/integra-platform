@@ -1,0 +1,14 @@
+{
+  "measured_at": "2026-10-16T13:48:59.755186+00:00",
+  "engine_sha256": "428413b5b8959c31c0a642d7e80969819ce17f29fe8afa52bf004a6c3387bb63",
+  "installed_engine_sha256": "428413b5b8959c31c0a642d7e80969819ce17f29fe8afa52bf004a6c3387bb63",
+  "gui_commit": "c32de1f",
+  "installed_app": "/Users/anonymous/Applications/Integra.app",
+  "previous_installed_app": "/Users/anonymous/Documents/Experimental Harness/dist/workflows-20261016-w12/previous-installed.noindex/Integra.app",
+  "engine_build_rc": 0,
+  "package_rc": 0,
+  "dmg_verify_rc": 0,
+  "installed_codesign_verify_rc": 0,
+  "source_diff_rc": 0,
+  "app_run_verified": false
+}

@@ -1,0 +1,185 @@
+/*
+ * The palette overlay.
+ *
+ * Positioned high rather than centred: the list grows downward as you type, and a centred
+ * panel would move the input under your eyes every time the result count changed. Sitting
+ * at a fixed top offset means the one thing you are looking at never moves.
+ */
+
+.palette {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 14vh;
+  background: color-mix(in srgb, var(--panel-soft) 62%, transparent);
+  animation: pal-in var(--dur-fast) var(--ease);
+  /* No `backdrop-filter` here. A blur reads well in a mockup and broke the real thing: with
+     it applied, the panel's own opaque background stopped compositing and the note behind
+     showed straight through the list. Confirmed by removing it — the one change, and the
+     panel became solid. Not worth a second attempt for an effect nobody asked for. */
+}
+
+@keyframes pal-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.pal-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(620px, calc(100vw - var(--space-8) * 2));
+  max-height: 62vh;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-high);
+  overflow: hidden;
+  animation: pal-rise var(--dur-med) var(--ease);
+}
+
+@keyframes pal-rise {
+  from { transform: translateY(-6px); }
+  to { transform: none; }
+}
+
+/* --- input -------------------------------------------------------------------------------- */
+
+.pal-input {
+  flex: 0 0 auto;
+  padding: var(--space-5) var(--space-6);
+  font-family: var(--font-ui);
+  font-size: var(--size-title);
+  color: var(--heading);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.pal-input:focus {
+  outline: none;
+}
+
+/* --- results ------------------------------------------------------------------------------ */
+
+.pal-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--space-2);
+}
+
+.pal-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-height: var(--row-height);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--size-lg);
+  color: var(--text);
+  cursor: pointer;
+  /* Long paths truncate rather than wrap: a two-line row in a list you are arrowing through
+     makes the selection jump by an unpredictable amount. */
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.pal-row[data-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--heading);
+}
+
+.pal-dir {
+  flex: 0 0 auto;
+  font-size: var(--size-md);
+  color: var(--faint);
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pal-dir::after {
+  content: '/';
+  padding-left: 1px;
+}
+
+.pal-label {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pal-group {
+  /* One width for every group, the longest ("Navigation") included, so the labels start on
+     one line down the list. */
+  flex: 0 0 92px;
+  font-size: var(--size-sm);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* The matched characters. `mark` is the right element and the wrong default appearance —
+   a yellow block here would be louder than the row selection it sits inside. */
+.pal-hit {
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.pal-combo {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 1px var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--size-sm);
+  color: var(--muted);
+  background: var(--panel-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+/* --- the two footers ------------------------------------------------------------------------ */
+
+.pal-empty {
+  padding: var(--space-7) var(--space-6);
+  text-align: center;
+  font-size: var(--size-lg);
+  font-style: italic;
+  color: var(--faint);
+}
+
+.pal-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-6);
+  border-top: 1px solid var(--border);
+  font-size: var(--size-sm);
+  color: var(--faint);
+}
+
+.pal-hint-mode {
+  margin-left: auto;
+  font-family: var(--font-mono);
+}
+
+/* --- headings ------------------------------------------------------------------------------ */
+
+/* Depth as indentation. The hashes double as the marker and as the depth, which saves
+   inventing a second visual language for something markdown already writes down. */
+.pal-level {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--size-sm);
+  color: var(--faint);
+  letter-spacing: -0.08em;
+}
+
+.pal-row[data-level='2'] { padding-left: calc(var(--space-4) + var(--space-5)); }
+.pal-row[data-level='3'] { padding-left: calc(var(--space-4) + var(--space-5) * 2); }
+.pal-row[data-level='4'] { padding-left: calc(var(--space-4) + var(--space-5) * 3); }
+.pal-row[data-level='5'],
+.pal-row[data-level='6'] { padding-left: calc(var(--space-4) + var(--space-5) * 4); }

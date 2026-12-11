@@ -1,0 +1,169 @@
+/* Static surface finishes for the alloy variants and the Lysios-inspired lacquer theme.
+   Highlights and grain are background layers: they never cover text or intercept input. */
+
+:root:is([data-theme$='-metallic'], [data-theme='lysios']) {
+  --material-glint: rgb(235 242 255 / 0.13);
+  --material-line: rgb(235 242 255 / 0.17);
+  --material-grain: rgb(235 242 255 / 0.007);
+  --material-shade: rgb(0 0 0 / 0.25);
+  --material-lift: inset 0 1px 0 var(--material-line), inset 0 -1px 0 rgb(0 0 0 / 0.3);
+  --hairline-light: inset 0 1px 0 var(--material-line);
+  --shadow-low: 0 5px 12px rgb(0 0 0 / 0.22), 0 1px 3px rgb(0 0 0 / 0.3), var(--hairline-light);
+  --shadow-mid: 0 14px 32px rgb(0 0 0 / 0.32), var(--hairline-light);
+  --shadow-high: 0 26px 72px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.28), var(--hairline-light);
+}
+
+:root[data-theme='classic-metallic'] {
+  --bg: #0c0e12; --panel: #16191e; --panel-soft: #090b0f; --raised: #23272e;
+  --titlebar-bg: #090b0f; --composer-surface: #1c2026; --composer-outline: #454c57;
+}
+:root[data-theme='parchment-metallic'] {
+  --material-glint: rgb(255 224 167 / 0.13);
+  --material-line: rgb(255 231 186 / 0.19);
+  --material-grain: rgb(255 233 195 / 0.008);
+}
+:root[data-theme='daylight-metallic']:not([data-palette='dark']) {
+  --material-glint: rgb(255 255 255 / 0.4);
+  --material-line: rgb(255 255 255 / 0.65);
+  --material-grain: rgb(255 255 255 / 0.022);
+  --material-shade: rgb(40 46 58 / 0.12);
+}
+:root[data-theme='oxblood-metallic'] {
+  --material-glint: rgb(255 207 215 / 0.14);
+  --material-line: rgb(255 211 221 / 0.2);
+  --material-grain: rgb(255 220 227 / 0.007);
+}
+
+/* Lysios: oxblood lacquer, black glass, warm silver, and a faint rose highlight. */
+:root[data-theme='lysios'] {
+  --bg: #210910; --panel: #350d18; --panel-soft: #16060b; --raised: #471724; --float: #3b111d;
+  --titlebar-bg: #16060b; --composer-surface: #1b090f; --composer-outline: #70434d;
+  --heading: #f6eeea; --text: #e8d9d8; --editor: #d7c6c8; --muted: #c1abad; --faint: #a58b90;
+  --accent: #e3b6ba; --accent-deep: #c68895; --accent-text: #18080e;
+  --border: rgb(234 202 207 / 0.17); --edge-strong: rgb(246 220 222 / 0.42);
+  --divider: rgb(234 202 207 / 0.12); --divider-strong: rgb(234 202 207 / 0.23);
+  --accent-soft: rgb(228 188 196 / 0.1); --accent-faint: rgb(228 188 196 / 0.055); --accent-edge: rgb(228 188 196 / 0.3);
+  --ink-button: #e8d9d8; --ink-button-text: #230a12;
+  --material-glint: rgb(255 208 216 / 0.12); --material-line: rgb(255 222 226 / 0.2);
+  --material-grain: rgb(255 218 224 / 0.009); --material-shade: rgb(10 0 5 / 0.34);
+  --statusbar-bg: #14070b; --statusbar-text: #bda6ab; --statusbar-mark: #bda6ab; --statusbar-pinned: #f6eeea;
+}
+:root[data-theme='lysios']:not([data-palette='dark']) :is(.editor-host, .statusbar, .explorer, .ex-menu, .goals, .pdf-reader, .slides, .qn-card, .pane-divider, .web-browser) {
+  --bg: #f6efea; --panel: #fbf6f2; --panel-soft: #e8dcd8; --raised: #fbf6f2; --float: #fbf6f2;
+  --heading: #2a121b; --text: #362129; --editor: #4a343c; --muted: #705961; --faint: #826972;
+  --accent: #8d2943; --accent-deep: #8d2943; --frame-ink: rgb(79 37 53 / 0.22);
+  --border: rgb(79 37 53 / 0.16); --divider: rgb(79 37 53 / 0.12); --divider-strong: rgb(79 37 53 / 0.22);
+  --accent-soft: rgb(141 41 67 / 0.08); --accent-faint: rgb(141 41 67 / 0.045); --accent-edge: rgb(141 41 67 / 0.28);
+  --ink-button: #37131f; --ink-button-text: #f6eeea;
+}
+:root[data-theme='lysios'][data-palette='dark'] :is(.editor-host, .statusbar, .explorer, .ex-menu, .goals, .pdf-reader, .slides, .qn-card, .pane-divider, .web-browser) {
+  --bg: #17090e; --panel: #241017; --panel-soft: #10060b; --raised: #30151f; --float: #2b121c;
+  --heading: #f6eeea; --text: #e8d9d8; --editor: #d7c6c8; --muted: #c1abad; --faint: #a58b90;
+  --accent: #e3b6ba; --accent-deep: #c68895; --frame-ink: rgb(234 202 207 / 0.22);
+  --border: rgb(234 202 207 / 0.17); --divider: rgb(234 202 207 / 0.12); --divider-strong: rgb(234 202 207 / 0.23);
+  --accent-soft: rgb(228 188 196 / 0.1); --accent-faint: rgb(228 188 196 / 0.055); --accent-edge: rgb(228 188 196 / 0.3);
+  --ink-button: #e8d9d8; --ink-button-text: #230a12;
+}
+
+/* Brushed side panels, with broad light on the upper left and a darker lower edge. */
+:root:is([data-theme$='-metallic'], [data-theme='lysios']) :is(.panel, .net-sidebar) {
+  background-image: linear-gradient(125deg, var(--material-glint), transparent 34%, var(--material-shade)),
+    repeating-linear-gradient(0deg, var(--material-grain) 0 1px, transparent 1px 4px);
+  box-shadow: inset 1px 0 0 var(--material-line), inset -1px 0 0 rgb(0 0 0 / 0.28);
+}
+
+/* Machined header bands and footers. */
+:root:is([data-theme$='-metallic'], [data-theme='lysios']) :is(.titlebar, .panel-head, .toolbar, .sidebar-footer, .net-toolbar, .net-window-titlebar) {
+  background-image: linear-gradient(180deg, var(--material-glint), transparent 44%, var(--material-shade) 51%, transparent);
+  box-shadow: var(--material-lift);
+}
+:root:is([data-theme$='-metallic'], [data-theme='lysios']) :is(.panel-head, .settings-head, .net-window-titlebar) {
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+}
+
+/* The writing surface is recessed, with no grain behind document text. */
+:root:is([data-theme$='-metallic'], [data-theme='lysios']) .editor-host {
+  box-shadow: inset 1px 0 0 var(--border), inset -1px 0 0 var(--border), inset 0 10px 22px rgb(0 0 0 / 0.035);
+}
+
+/* Raised floating surfaces and a recessed composer. */
+:root:is([data-theme$='-metallic'], [data-theme='lysios']) :is(.settings-dialog, .pal-panel, .vault-menu, .ex-menu, .net-dialog) {
+  background-image: linear-gradient(135deg, var(--material-glint), transparent 32%, var(--material-shade));
+  box-shadow: var(--shadow-high);
+}
+:root:is([data-theme$='-metallic'], [data-theme='lysios']) .settings-head {
+  box-shadow: inset 0 1px 0 var(--material-line), 0 1px 0 rgb(0 0 0 / 0.2);
+}
+:root:is([data-theme$='-metallic'], [data-theme='lysios']) .prompt-box {
+  background-image: linear-gradient(165deg, rgb(0 0 0 / 0.16), transparent 55%);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.2), 0 1px 0 var(--material-line);
+}
+:root:is([data-theme$='-metallic'], [data-theme='lysios']) .settings-dialog :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select) {
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.18), 0 1px 0 var(--material-line);
+}
+:root:is([data-theme$='-metallic'], [data-theme='lysios']) .settings-dialog button:not(.settings-icon, .theme-choice, .settings-menu button, .vault-choice, .vault-remove, .quiet-action) {
+  background-image: linear-gradient(180deg, var(--material-glint), transparent 48%, rgb(0 0 0 / 0.1));
+  box-shadow: var(--material-lift), 0 2px 4px rgb(0 0 0 / 0.18);
+}
+:root:is([data-theme$='-metallic'], [data-theme='lysios']) .settings-dialog button:active:not(.settings-icon, .theme-choice, .settings-menu button) {
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.25);
+}
+
+/* Lacquer has a softer highlight and a wine-colored ambient reflection. */
+:root[data-theme='lysios'] :is(.panel, .net-sidebar) {
+  background-image: radial-gradient(ellipse at 20% 0, rgb(151 39 64 / 0.24), transparent 68%),
+    linear-gradient(130deg, rgb(255 225 230 / 0.045), transparent 35%, rgb(0 0 0 / 0.32));
+}
+
+/* Swatches show the material even while another theme is selected. */
+.theme-family h4 { margin: var(--space-5) 0 var(--space-3); font-size: var(--size-sm); font-weight: 500; color: var(--muted); }
+.theme-family .theme-choices { border-bottom: 0; }
+.theme-families { padding-bottom: var(--space-3); border-bottom: 1px solid var(--divider); }
+.theme-swatch[data-finish='metallic'] {
+  background-image: linear-gradient(150deg, rgb(255 255 255 / 0.18), transparent 35%, rgb(0 0 0 / 0.3)),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), 0 3px 6px rgb(0 0 0 / 0.2);
+}
+.theme-swatch[data-finish='metallic']::before, .theme-swatch[data-finish='metallic']::after {
+  background-image: linear-gradient(125deg, rgb(255 255 255 / 0.12), transparent 40%, rgb(0 0 0 / 0.25));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15);
+}
+.theme-swatch[data-finish='lacquer'] {
+  background-image: linear-gradient(140deg, rgb(255 217 226 / 0.13), transparent 40%, rgb(0 0 0 / 0.3));
+  box-shadow: inset 0 1px 0 rgb(255 225 230 / 0.3), 0 3px 7px rgb(0 0 0 / 0.3);
+}
+
+/* Fine substrate lines stay on the chrome, away from document text. */
+:root:is([data-theme='circuit'], [data-theme='circuit-noir']) :is(.panel, .net-sidebar) {
+  background-image: linear-gradient(var(--circuit-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--circuit-grid) 1px, transparent 1px),
+    radial-gradient(ellipse at 0 0, var(--circuit-ambient, rgb(88 181 155 / 0.08)), transparent 65%);
+  background-size: 26px 26px, 26px 26px, 100% 100%;
+  box-shadow: inset 1px 0 0 var(--border), inset -1px 0 0 var(--border);
+}
+:root:is([data-theme='circuit'], [data-theme='circuit-noir']) :is(.titlebar, .panel-head, .toolbar, .sidebar-footer, .net-toolbar, .net-window-titlebar) {
+  background-image: linear-gradient(180deg, var(--circuit-glint, rgb(140 219 197 / 0.055)), transparent 70%);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+.theme-swatch[data-finish='circuit'] { border-color: #538b78; }
+.theme-swatch[data-finish='circuit']::before, .theme-swatch[data-finish='circuit']::after {
+  background-image: radial-gradient(circle at 7px 12px, #cdb080 0 2px, transparent 2.5px),
+    linear-gradient(90deg, transparent 6px, #548c7d 6px 7px, transparent 7px),
+    linear-gradient(transparent 24px, #548c7d 24px 25px, transparent 25px);
+}
+@media (forced-colors: active) {
+  :root:is([data-theme='circuit'], [data-theme='circuit-noir']) :is(.panel, .net-sidebar, .titlebar, .panel-head, .toolbar, .sidebar-footer, .net-toolbar, .net-window-titlebar) { background-image: none; box-shadow: none; }
+}
+
+@media (forced-colors: active) {
+  :root:is([data-theme$='-metallic'], [data-theme='lysios']) :is(.panel, .net-sidebar, .titlebar, .panel-head, .files-tools, .assistant-tools, .toolbar, .sidebar-footer, .settings-dialog, .pal-panel, .vault-menu, .ex-menu, .net-dialog, .prompt-box, .net-toolbar, .net-window-titlebar) {
+    background-image: none; box-shadow: none; text-shadow: none;
+  }
+}
+
+.theme-swatch[data-theme='circuit-noir'] { border-color: #852039; }
+.theme-swatch[data-theme='circuit-noir']::before, .theme-swatch[data-theme='circuit-noir']::after {
+  background-image: radial-gradient(circle at 7px 12px, #f5f3f2 0 2px, transparent 2.5px),
+    linear-gradient(90deg, transparent 6px, #9d1731 6px 7px, transparent 7px),
+    linear-gradient(transparent 24px, #9d1731 24px 25px, transparent 25px);
+}

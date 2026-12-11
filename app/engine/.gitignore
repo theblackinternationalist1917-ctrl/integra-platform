@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Local secrets. The SDK reads TYPESAFE_API_KEY from the environment.
+.env
+
+# ops/ lane scratch: locks and raw event logs are not history
+ops/.build.lock
+ops/.audit.lock.d/
+ops/findings/*.jsonl
+
+# code review event logs are not history
+ops/reviews/*.jsonl
+
+/build/
+/dist/
+
+# Live runs on the owner's own vault (a copy of Editorial Work): their notes' titles and
+# excerpts stay on this Mac. Runs on the synthetic bench vault are committed.
+bench/results/gui-*
+bench/results/tooluse-archive*
+bench/results/skill-*
+
+# Local training account/job state; never part of a portable source bundle.
+training/lfm3/remote-status.json

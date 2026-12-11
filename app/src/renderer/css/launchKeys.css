@@ -1,0 +1,31 @@
+/* The launch window's keys page (launchKeys.js): first-run setup, the recovery key, the lock screen. */
+.keys-body { display: grid; gap: var(--space-5); padding: var(--space-6) var(--space-7); align-content: start; overflow: auto; }
+.keys-body [hidden], .auto-foot [hidden] { display: none; }
+.keys-body input, .keys-body textarea {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--heading);
+  font: var(--size-lg) / var(--leading-ui) var(--font-ui);
+}
+.keys-body textarea { resize: none; font-family: var(--font-mono); font-size: var(--size-md); word-break: break-all; }
+#keys-show { display: grid; gap: var(--space-4); justify-items: center; }
+.keys-key {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: var(--space-2) var(--space-5);
+  font: var(--size-lg) / 1.4 var(--font-mono);
+  color: var(--heading);
+  user-select: all;
+}
+.keys-key span.is-asked { color: var(--sand); }
+#keys-show .share-name { justify-self: stretch; }
+#keys-quiz { font-family: var(--font-mono); text-transform: uppercase; text-align: center; }
+
+/* Converting a folder (launchConvert.js). */
+.convert-left, .convert-file { margin: 0; font-size: var(--size-md); color: var(--muted); }
+.convert-file { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#convert-bar { width: 100%; height: 6px; accent-color: var(--sand); }
+#convert-page [hidden] { display: none; }

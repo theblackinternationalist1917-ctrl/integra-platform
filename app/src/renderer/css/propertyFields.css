@@ -1,0 +1,268 @@
+/*
+ * The controls inside a property row: the fields, the checkbox, the chips and the buttons.
+ *
+ * Split from `properties.css` when that file hit the line ceiling. The seam is the one the
+ * markup already has — `propertiesView.js` builds a card and then builds a control per type
+ * — so the card's shell and the things sitting in it are now a stylesheet each.
+ */
+
+/* --- fields ---------------------------------------------------------------------------- */
+
+.prop-key,
+.prop-input,
+.prop-chip-input {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  min-width: 0;
+  width: 100%;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.prop-key {
+  color: var(--muted);
+}
+
+.prop-input {
+  color: var(--text);
+}
+
+.prop-key:hover,
+.prop-input:hover {
+  border-color: var(--border);
+}
+
+.prop-key:focus,
+.prop-input:focus,
+.prop-chip-input:focus {
+  outline: none;
+  background: var(--panel);
+  border-color: var(--accent-edge);
+  user-select: text;
+}
+
+.prop-input::placeholder,
+.prop-chip-input::placeholder {
+  color: var(--faint);
+  font-style: italic;
+}
+
+/* A date that stopped being one. Flagged, never corrected. */
+.prop-input.is-invalid {
+  border-color: color-mix(in srgb, var(--warning) 55%, transparent);
+  color: var(--warning);
+}
+
+/*
+ * An input with a `<datalist>` gets Chromium's own picker glyph, which is drawn far brighter
+ * than anything else in the card. Dimmed rather than removed: it is the only visible sign
+ * that suggestions exist, and a field that silently has a menu is a field nobody opens.
+ */
+.prop-key::-webkit-calendar-picker-indicator,
+.prop-input::-webkit-calendar-picker-indicator,
+.prop-chip-input::-webkit-calendar-picker-indicator {
+  opacity: 0.25;
+  /* A hairline between the value and its arrow, so a long value runs into a rule rather than
+     into the glyph. Drawn in the text colour: the opacity above is what makes it faint. */
+  margin-left: var(--space-2);
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--text);
+  cursor: pointer;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.prop-key:hover::-webkit-calendar-picker-indicator,
+.prop-input:hover::-webkit-calendar-picker-indicator,
+.prop-chip-input:hover::-webkit-calendar-picker-indicator,
+.prop-key:focus::-webkit-calendar-picker-indicator,
+.prop-input:focus::-webkit-calendar-picker-indicator,
+.prop-chip-input:focus::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+}
+
+/* A value that carries a suggestion list travels with its `<datalist>`, so the input sits
+   inside a wrapper rather than being the grid cell itself. The datalist renders nothing. */
+.prop-field {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* --- checkbox: drawn, so it matches the task boxes rather than the platform ------------- */
+
+.prop-check {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+
+.prop-check input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.prop-check-box {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border: 1.4px solid var(--muted);
+  border-radius: var(--radius-sm);
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.prop-check input:checked + .prop-check-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* The tick as two borders on a rotated box — no glyph, so it cannot miss a font. */
+.prop-check input:checked + .prop-check-box::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--accent-text);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(43deg);
+}
+
+.prop-check input:focus-visible + .prop-check-box {
+  outline: 1px solid var(--accent-edge);
+  outline-offset: 2px;
+}
+
+/* --- lists as chips --------------------------------------------------------------------- */
+
+.prop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+.prop-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 1px var(--space-2) 1px var(--space-3);
+  font-size: var(--size-sm);
+  color: var(--muted);
+  /* Outline only. With the card gone, a filled pill was the one solid shape left in the
+     block and read as the loudest thing on the page — which a tag is not. */
+  background: transparent;
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--radius-pill);
+  max-width: 100%;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.prop-row:hover .prop-chip {
+  color: var(--text);
+  border-color: var(--accent-edge);
+}
+
+.prop-chip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prop-chip-input {
+  flex: 1 1 90px;
+  width: auto;
+  min-width: 90px;
+}
+
+/* --- the two buttons that remove things -------------------------------------------------- */
+
+.prop-chip-x,
+.prop-row-x,
+.prop-source {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+
+/* A delete button that is always visible invites the accident it enables. It appears on
+   hover, and on keyboard focus — which is the part that is usually forgotten. */
+.prop-row-x,
+.prop-chip-x {
+  opacity: 0;
+}
+
+.prop-row:hover .prop-row-x,
+.prop-row:hover .prop-chip-x,
+.prop-row:focus-within .prop-chip-x,
+.prop-row-x:focus-visible,
+.prop-chip-x:focus-visible {
+  opacity: 1;
+}
+
+/* A chip keeps its width whether or not its button is showing, so a row of tags does not
+   reflow the moment the pointer crosses it. */
+.prop-chip-x {
+  margin-right: 0;
+}
+
+.prop-chip-x:hover,
+.prop-row-x:hover,
+.prop-source:hover {
+  background: var(--accent-soft);
+  color: var(--error);
+}
+
+.prop-source:hover {
+  color: var(--text);
+}
+
+/* --- add ---------------------------------------------------------------------------------- */
+
+.prop-add,
+.prop-add-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  border-top: 1px solid var(--divider-strong);
+  padding: var(--space-3) var(--space-5);
+  font: inherit;
+  font-size: var(--size-sm);
+  color: var(--faint);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.prop-add:hover {
+  color: var(--text);
+  background: var(--accent-faint);
+}
+
+.prop-add-input {
+  cursor: text;
+  color: var(--text);
+  border: 1px solid var(--accent-edge);
+  background: var(--panel);
+}

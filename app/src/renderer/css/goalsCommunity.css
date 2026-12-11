@@ -1,0 +1,15 @@
+/* Community plans (goalsCommunity.js): a search over reviewed plans, as cards like the Plans page's. */
+.gc { max-width: 1040px; margin: 0 auto; padding: var(--space-8) var(--space-7) 60px; }
+.gc-head { display: grid; gap: var(--space-4); margin-bottom: var(--space-5); }
+.gc-lead { margin: 0; max-width: 640px; color: var(--muted); line-height: 1.55; }
+.gc-row { display: flex; align-items: center; gap: var(--space-5); }
+.gc-search { flex: 1; max-width: 420px; padding: 8px 12px; border: 1px solid var(--divider-strong); border-radius: var(--radius-pill); background: var(--g-card); color: var(--text); font: inherit; }
+.gc-search:focus { outline: none; border-color: var(--heading); }
+.gc-status { margin: 0 0 var(--space-5); }
+.gc-status:empty { display: none; }
+.gc-card { cursor: default; }
+.gc-card:hover { transform: none; }
+.gc-author { color: var(--g-done-ink); font-size: var(--size-sm); }
+.gc-facts { flex: 1; min-width: 0; }
+.gc-add { padding: 5px 16px; }
+.gc-grid > .gh-invite { grid-column: 1 / -1; }

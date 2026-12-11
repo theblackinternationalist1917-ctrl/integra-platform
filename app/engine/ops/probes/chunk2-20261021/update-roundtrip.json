@@ -1,0 +1,10 @@
+{
+  "mode": "disposable APFS clones of installed and freshly built signed bundles",
+  "credentialAccessTested": false,
+  "failure": null,
+  "passed": true,
+  "oldEngineSha256": "9128d3fee3da7784289d6e40b371810648c2cdee28171e7eb3abe7beaa699a4c",
+  "newEngineSha256": "f3e632d2a354a7cf93ff199156ed49d41f99484b3ac0d88e0f4941fc613a26ff",
+  "identifier": "ai.integra.engine",
+  "installedAppUnchanged": true
+}

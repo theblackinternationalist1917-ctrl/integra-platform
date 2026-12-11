@@ -1,0 +1,59 @@
+{
+  "app": "/Users/anonymous/Documents/Integra GUI/dist/head-20261024/apple-silicon.noindex/Integra.app/Contents/MacOS/Integra",
+  "engine": "/Users/anonymous/Documents/Integra GUI/dist/head-20261024/apple-silicon.noindex/Integra.app/Contents/Resources/engine/integra-engine",
+  "checks": [
+    {
+      "check": "task saved and enabled",
+      "ok": true,
+      "detail": "task:tmvmgfgol"
+    },
+    {
+      "check": "the first scheduled fire ran the task",
+      "ok": true,
+      "detail": "completed"
+    },
+    {
+      "check": "the second fire in the same hour was withheld by the ledger",
+      "ok": true,
+      "detail": "not run (unchanged): Nothing this workflow reads has changed since it last ran, so there is nothing to refresh."
+    },
+    {
+      "check": "one provider request for two fires",
+      "ok": true,
+      "detail": "1 completion request(s)"
+    },
+    {
+      "check": "the ledger holds exactly one run for the task",
+      "ok": true,
+      "detail": "1 run(s) in /Users/anonymous/Library/Application Support/Integra/recurring"
+    },
+    {
+      "check": "the run is settled completed",
+      "ok": true,
+      "detail": "slot [\"2026-10-24T13:00Z\"] outputs []"
+    },
+    {
+      "check": "no renderer error or warning",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "requests": 1,
+  "ledger": {
+    "store": "/Users/anonymous/Library/Application Support/Integra/recurring",
+    "files": 1,
+    "records": 1,
+    "runs": [
+      {
+        "state": "completed",
+        "reason": "completed",
+        "attempts": 1,
+        "outputs": []
+      }
+    ],
+    "removed": "/Users/anonymous/Library/Application Support/Integra/recurring/task-tmvmgfgol-588cee93.json"
+  },
+  "failure": null,
+  "task": "tmvmgfgol",
+  "passed": true
+}

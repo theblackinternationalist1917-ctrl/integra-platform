@@ -1,0 +1,108 @@
+/*
+ * Up next (goalPath.js): one of the assistant panel's pages (activity.js), with no title row.
+ * One plan as a chain down a single line: the goal you are on, the next, the one after that.
+ * Nothing is labelled. The current goal is ringed in crimson (as on the map), larger, with what
+ * it is about; the next reads plainly; the later ones fade. The line starts crimson and cools.
+ *
+ * The panel is the shell's ground, not the paper, so done is sand here, as on the dark map.
+ */
+
+.activity.is-bare .activity-head { display: none; }
+
+.gp {
+  --g-done: var(--sand);
+  --g-done-soft: color-mix(in srgb, var(--sand) 14%, transparent);
+  padding: var(--space-6) var(--space-5) 0;
+}
+.gp button { transform: none; }
+
+/* --- the plan: its name over a thin bar of the share done --- */
+.gp-plan { display: grid; gap: var(--space-3); width: 100%; margin: 0 0 var(--space-7); padding: 0; border: 0; border-radius: 0; text-align: left; color: var(--muted); }
+button.gp-plan:hover { background: transparent; }
+button.gp-plan:hover .gp-plan-title { color: var(--heading); }
+.gp-plan-title { min-width: 0; font-size: var(--size-sm); font-weight: 600; letter-spacing: 0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color var(--dur-fast) var(--ease); }
+.gp-bar { height: 2px; border-radius: 2px; background: var(--divider); overflow: hidden; }
+.gp-bar-fill { display: block; height: 100%; background: var(--sand); border-radius: inherit; transition: width 420ms var(--ease); }
+
+/* --- the chain --- */
+.gp-chain { position: relative; list-style: none; margin: 0; padding: 0 0 var(--space-7); }
+.gp-chain::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 14px;
+  bottom: calc(var(--space-7) + 10px);
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, var(--accent) 0, color-mix(in srgb, var(--accent) 40%, var(--divider-strong)) 70px, var(--divider-strong) 150px);
+}
+.gp-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  align-items: start;
+  gap: var(--space-4);
+  padding: 6px 0;
+  transition: opacity 200ms ease, transform 200ms var(--ease);
+}
+.gp-tick { justify-self: center; margin-top: 3px; background: var(--panel); }
+.gp-tick .g-icon { width: 11px; height: 11px; }
+.gp-stop.is-locked .gp-tick { color: var(--faint); opacity: 1; }
+.gp-main { display: grid; gap: 2px; min-width: 0; padding: 2px 0; border: 0; border-radius: 0; text-align: left; }
+.gp-main:hover { background: transparent; }
+.gp-title { color: var(--text); font-size: var(--size-md); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gp-main:hover .gp-title { color: var(--heading); text-decoration: underline; text-decoration-color: var(--accent-edge); text-underline-offset: 3px; }
+.gp-crumb { color: var(--faint); font-size: var(--size-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The goal you are on: ringed, larger, with what it is about. */
+.gp-stop.is-current { padding: 0 0 var(--space-6); }
+.gp-stop.is-current .gp-tick {
+  width: 26px;
+  height: 26px;
+  margin-top: 0;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.gp-stop.is-current .gp-tick .g-icon { width: 13px; height: 13px; }
+.gp-stop.is-current .gp-tick:hover:not(:disabled) { border-color: var(--g-done); }
+/* Nothing of it is cut: the name, where it sits and what it is about all wrap in full. */
+.gp-stop.is-current .gp-title { color: var(--heading); font-size: 15px; font-weight: 600; white-space: normal; }
+.gp-stop.is-current .gp-crumb { white-space: normal; }
+/* Its date, the only one shown: centred under the description, crimson once it has passed. */
+.gp-due { justify-self: center; margin-top: var(--space-4); color: color-mix(in oklab, var(--muted) 50%, var(--heading)); font-size: var(--size-xs); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gp-due.is-late { color: var(--accent); }
+.gp-detail { margin-top: var(--space-2); color: var(--muted); font-size: var(--size-sm); line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* The next reads plainly; the ones after it recede. */
+.gp-stop.is-next .gp-tick { border-color: var(--muted); }
+.gp-stop.is-next .gp-title { color: var(--heading); }
+.gp-stop.is-later .gp-main { opacity: 0.6; }
+.gp-stop.is-locked .gp-main { opacity: 0.5; }
+.is-leaving { opacity: 0; transform: translateX(12px); }
+
+/* The end of the line. */
+.gp-end { display: grid; grid-template-columns: 26px; justify-items: center; padding-top: var(--space-2); }
+.gp-end .g-icon { width: 14px; height: 14px; padding: 2px 0; background: var(--panel); color: var(--sand); }
+
+.gp-empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-8) var(--space-5); color: var(--muted); text-align: center; }
+.gp-empty p { margin: 0; }
+.gp-empty-icon { width: 26px; height: 26px; color: var(--sand); }
+
+/*
+ * Expanded (assistantView.js; the frame is activity.css's): a narrower column than the other pages,
+ * the chain read at the conversation's sizes, the plan's name in the prose face over its bar.
+ */
+.body-row.is-assistant-wide .activity-body > .gp { max-width: 600px; margin: 0 auto; padding: var(--space-7) 0 0; }
+.body-row.is-assistant-wide .gp-plan { gap: var(--space-4); margin-bottom: var(--space-8); }
+.body-row.is-assistant-wide .gp-plan-title { color: var(--heading); font-family: var(--font-prose); font-size: calc(var(--size-md) * 1.7); font-weight: 500; letter-spacing: 0; }
+.body-row.is-assistant-wide .gp-bar { height: 3px; }
+.body-row.is-assistant-wide .gp-stop { gap: var(--space-6); padding: var(--space-3) 0; }
+.body-row.is-assistant-wide .gp-title { font-size: var(--size-lg); }
+.body-row.is-assistant-wide .gp-crumb { font-size: var(--size-sm); }
+.body-row.is-assistant-wide .gp-stop.is-current { padding-bottom: var(--space-7); }
+.body-row.is-assistant-wide .gp-stop.is-current .gp-title { font-size: 18px; }
+.body-row.is-assistant-wide .gp-detail { margin-top: var(--space-3); font-size: var(--size-md); line-height: 1.6; }
+.body-row.is-assistant-wide .gp-due { justify-self: start; font-size: var(--size-sm); }
+.body-row.is-assistant-wide .gp-empty { padding-top: 16vh; }
+.body-row.is-assistant-wide .gp-empty p { color: var(--muted); font-family: var(--font-prose); font-size: calc(var(--size-md) * 1.7); }
+

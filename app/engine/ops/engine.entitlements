@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The engine runs under the hardened runtime with no exceptions: it loads no unsigned code,
+     needs no JIT, and calls Security.framework through ctypes without callbacks. -->
+<plist version="1.0">
+<dict/>
+</plist>

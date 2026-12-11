@@ -1,0 +1,21 @@
+AssertionError [ERR_ASSERTION]: Timed out: !!document.querySelector('.research-card .research-draft[aria-label="Research report"]') && document.querySelector('.research-card .research-state').textContent==='Done'
+    at until (/Users/anonymous/Documents/Experimental Harness/bench/gui_task_consolidation.js:69:37)
+    at async /Users/anonymous/Documents/Experimental Harness/bench/gui_task_consolidation.js:138:5
+
+chat:
+Final helper answer.
+
+Applied TOKEN_OLD
+
+Applied TOKEN_NEW
+
+Research example.com using the internet
+NEEDS YOU
+Continue
+Stop
+
+Research example.com using the internet
+
+Evidence must cover every assigned source
+
+6 requests · 150 tokens

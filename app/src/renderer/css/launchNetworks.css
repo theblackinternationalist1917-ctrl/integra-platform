@@ -1,0 +1,26 @@
+/* The same launcher type and black, white and red palette as the network window. */
+.launch-networks-body { -webkit-app-region: no-drag; overflow: auto; padding: 12px 36px 22px; flex: 1; min-height: 0; }
+.launch-networks-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 15px; margin-bottom: 12px; }
+.launch-networks-heading h3 { margin: 0; font-size: var(--size-lg); color: var(--heading); font-weight: 500; }
+.launch-networks-heading span { color: var(--muted); font-size: var(--size-sm); }
+.launcher-networks-list { list-style: none; margin: 0 0 26px; padding: 0; }
+.launcher-network-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.launcher-network-open { display: flex; flex: 1; min-width: 0; align-items: center; gap: 11px; border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; padding: 5px 0; font: inherit; }
+.launcher-network-avatar { display: inline-flex; align-items: center; justify-content: center; width: 33px; height: 33px; border: 1px solid var(--accent); border-radius: var(--radius-sm); color: var(--heading); flex-shrink: 0; }
+.launcher-network-text { min-width: 0; }
+.launcher-network-text strong { display: block; font-size: var(--size-lg); font-weight: 500; color: var(--heading); overflow: hidden; text-overflow: ellipsis; }
+.launcher-network-text small { display: block; margin-top: 3px; font-size: var(--size-sm); color: var(--muted); }
+.launcher-network-leave { border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; color: var(--muted); padding: 5px 10px; font: var(--size-sm) var(--font-ui); cursor: pointer; }
+.launcher-network-leave:hover { color: var(--heading); border-color: var(--accent); }
+.launcher-network-open:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.launcher-network-open:focus-visible, .launcher-network-leave:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.launch-networks-empty { color: var(--muted); font-size: var(--size-md); line-height: var(--leading-prose); margin: 16px 0 28px; }
+#launcher-networks-create { font: inherit; color: var(--heading); background: transparent; border: 1px solid var(--accent); border-radius: var(--radius-sm); padding: 9px 15px; cursor: pointer; }
+.launcher-network-join { padding-top: 22px; border-top: 1px solid var(--border); display: grid; gap: 14px; }
+.launcher-network-join h3 { margin: 0; font-size: var(--size-lg); font-weight: 500; color: var(--heading); }
+.launcher-network-join label { display: grid; gap: 7px; color: var(--muted); font-size: var(--size-md); }
+.launcher-network-join input, .launcher-network-join textarea { font: var(--size-md)/var(--leading-ui) var(--font-ui); color: var(--heading); padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.launcher-network-join textarea { resize: vertical; min-height: 66px; font-family: var(--font-mono); font-size: var(--size-sm); }
+.launcher-network-join button { justify-self: end; font: var(--size-md) var(--font-ui); padding: 9px 15px; border: 1px solid var(--accent); border-radius: var(--radius-sm); color: var(--accent-text); background: var(--accent); cursor: pointer; }
+.launcher-network-join button:hover { background: var(--accent-deep); }
+.launcher-network-join button:disabled, .launcher-network-row button:disabled { opacity: .5; cursor: wait; }

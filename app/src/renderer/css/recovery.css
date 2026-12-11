@@ -1,0 +1,25 @@
+.center { position: relative; }
+.recovery-surface { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: max(48px, 12vh); gap: 18px; padding: clamp(22px, 5vw, 64px); overflow: auto; background: var(--bg); color: var(--heading); text-align: center; animation: recovery-enter 220ms ease-out; }
+.recovery-surface[hidden] { display: none; }
+.recovery-surface h1 { font-family: inherit; font-size: clamp(22px, 3vw, 32px); font-weight: 500; margin: 0; }
+.recovery-surface p { max-width: 560px; line-height: 1.6; margin: 0; }
+.recovery-mark { display: block; width: 54px; height: 54px; flex-shrink: 0; }
+.recovery-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.recovery-surface button { padding: 9px 14px; border: 1px solid var(--line, #8885); border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+.recovery-surface button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.recovery-details { display: grid; gap: 14px; max-width: 680px; width: 100%; }
+.recovery-copy { border: 1px solid var(--line, #8885); border-radius: 8px; padding: 16px; display: grid; gap: 10px; }
+.recovery-copy h3 { margin: 0; font-size: 15px; }
+.recovery-status { font-size: 13px; opacity: .8; }
+.has-recovery-gate .center > :not(.recovery-surface), .has-recovery-gate .tree, .has-recovery-gate #panel-right > .panel-scroll { visibility: hidden; pointer-events: none; }
+@keyframes recovery-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .recovery-surface { animation: none; } }
+html[data-motion="off"] .recovery-surface, html[data-motion="reduced"] .recovery-surface { animation: none; }
+
+.recovery-preview { text-align: left; overflow-wrap: anywhere; }
+.recovery-preview pre { white-space: pre-wrap; max-height: 200px; overflow: auto; font: inherit; font-size: 13px; }
+
+.recovery-vault-switcher { display: flex; align-items: center; gap: 12px; align-self: stretch; justify-content: flex-end; margin-bottom: 20px; }
+.recovery-vault-switcher select { max-width: min(360px, 75vw); border: 1px solid var(--border, #8885); border-radius: 7px; background: var(--bg); color: var(--heading); padding: 10px 32px 10px 14px; font: inherit; }
+.recovery-picker-label { font-size: 12px; color: var(--muted); }
+@media (max-width: 600px) { .recovery-vault-switcher { justify-content: center; } }

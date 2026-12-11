@@ -1,0 +1,45 @@
+/*
+ * The assistant's answers drawn as Markdown (chatMarkdown.js): set like the note's reading view,
+ * scaled to the panel — tight spacing, the panel's own sizes, no colour but the text's. Research
+ * drafts on their card (assistantResearch.js) are drawn by the same rules.
+ */
+
+:is(.msg.md, .research-draft) { white-space: normal; }
+:is(.msg.md, .research-draft) > :first-child, :is(.msg.md, .research-draft) li > :first-child { margin-top: 0; }
+:is(.msg.md, .research-draft) > :last-child, :is(.msg.md, .research-draft) li > :last-child { margin-bottom: 0; }
+:is(.msg.md, .research-draft) p { margin: 0 0 0.65em; }
+:is(.msg.md, .research-draft) strong { color: var(--heading); font-weight: 650; }
+:is(.msg.md, .research-draft) em { font-style: italic; }
+:is(.msg.md, .research-draft) del { color: var(--muted); }
+:is(.msg.md, .research-draft) h1, :is(.msg.md, .research-draft) h2, :is(.msg.md, .research-draft) h3, :is(.msg.md, .research-draft) h4, :is(.msg.md, .research-draft) h5, :is(.msg.md, .research-draft) h6 {
+  margin: 1em 0 0.4em; color: var(--heading); font-weight: 650; line-height: 1.35;
+}
+:is(.msg.md, .research-draft) h1 { font-size: 1.25em; }
+:is(.msg.md, .research-draft) h2 { font-size: 1.15em; }
+:is(.msg.md, .research-draft) h3 { font-size: 1.05em; }
+:is(.msg.md, .research-draft) h4, :is(.msg.md, .research-draft) h5, :is(.msg.md, .research-draft) h6 { font-size: 1em; }
+:is(.msg.md, .research-draft) ul, :is(.msg.md, .research-draft) ol { margin: 0 0 0.65em; padding-left: 1.4em; }
+:is(.msg.md, .research-draft) li { margin: 0.15em 0; }
+:is(.msg.md, .research-draft) li > p { margin: 0; }
+:is(.msg.md, .research-draft) li::marker { color: var(--muted); }
+:is(.msg.md, .research-draft) .md-task::before { content: '☐'; margin-right: 0.4em; color: var(--muted); }
+:is(.msg.md, .research-draft) .md-task.is-done::before { content: '☑'; }
+:is(.msg.md, .research-draft) li:has(> .md-task) { list-style: none; margin-left: -1.1em; }
+:is(.msg.md, .research-draft) blockquote {
+  margin: 0 0 0.65em; padding: 0 0 0 0.8em; border-left: 2px solid var(--border); color: var(--muted);
+}
+:is(.msg.md, .research-draft) code {
+  padding: 0.05em 0.3em; border-radius: 3px; background: var(--accent-faint);
+  font-family: var(--font-mono); font-size: 0.88em;
+}
+:is(.msg.md, .research-draft) pre {
+  margin: 0 0 0.65em; padding: 0.6em 0.8em; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  overflow-x: auto; white-space: pre; line-height: 1.5;
+}
+:is(.msg.md, .research-draft) pre code { padding: 0; background: none; font-size: 0.85em; }
+:is(.msg.md, .research-draft) hr { margin: 0.9em 0; border: 0; border-top: 1px solid var(--divider-strong); }
+:is(.msg.md, .research-draft) a { color: inherit; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 2px; }
+:is(.msg.md, .research-draft) a:hover { text-decoration-color: currentColor; }
+:is(.msg.md, .research-draft) table { display: block; max-width: 100%; overflow-x: auto; margin: 0 0 0.65em; border-collapse: collapse; font-size: 0.95em; }
+:is(.msg.md, .research-draft) th, :is(.msg.md, .research-draft) td { padding: 0.25em 0.6em; border: 1px solid var(--divider-strong); text-align: left; vertical-align: top; }
+:is(.msg.md, .research-draft) th { color: var(--heading); font-weight: 600; }

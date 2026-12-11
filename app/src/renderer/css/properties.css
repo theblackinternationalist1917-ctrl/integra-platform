@@ -1,0 +1,239 @@
+/*
+ * The frontmatter properties card.
+ *
+ * Metadata is not prose, so none of this inherits the editor's serif or its 1.8 leading. It
+ * is set in the UI face at a smaller size, in a quiet panel that sits above the note rather
+ * than competing with it — the first thing you should read in a note is its first sentence,
+ * not its tags.
+ *
+ * Every value here is a token. There are no literal colours, radii or durations in this
+ * file, which is what lets the palettes, the density setting and the theme crossfade reach
+ * inside the card without knowing it exists.
+ */
+
+.properties {
+  margin: 0 0 var(--space-7);
+  /*
+   * Printed the other way up from the note.
+   *
+   * The centre column is paper now, so the frontmatter inverts against it — the same move
+   * the ICA site makes with its masthead, and the reason it works there is the reason it
+   * works here: metadata is not prose, and the clearest way to say so is to set it on a
+   * different ground rather than to shrink it.
+   *
+   * The whole text ramp is re-pointed rather than each rule recoloured, so the keys, the
+   * values, the chips and the dividers all invert together and keep their relationship.
+   */
+  --bg: #0b0b0c;
+  --panel: #121215;
+  --panel-soft: #08080a;
+  --heading: #f4f4f2;
+  --text: #e4e4e0;
+  --muted: color-mix(in oklab, var(--sand) 26%, #9a9aa0);
+  --faint: #78736a;
+  /* Neutral grey rather than sand: the warm rules read as olive on this near-black. */
+  --divider: color-mix(in srgb, var(--text) 12%, transparent);
+  --divider-strong: color-mix(in srgb, var(--text) 20%, transparent);
+  --accent-soft: color-mix(in srgb, var(--sand) 10%, transparent);
+  --accent-faint: color-mix(in srgb, var(--sand) 6%, transparent);
+  --accent-edge: color-mix(in srgb, var(--sand) 28%, transparent);
+
+  padding: var(--space-2) 0;
+  background: var(--bg);
+  color: var(--text);
+  border: 0;
+  border-radius: var(--radius-md);
+  /* The rows bleed their hover fill outwards to meet the dividers; without this it escapes
+     the block's corners. */
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: var(--size-md);
+  line-height: var(--leading-ui);
+  color: var(--text);
+  /* The card is chrome inside a text flow, so it opts out of the caret and of selection
+     dragging across it — both of which read as bugs when they happen over a form. */
+  user-select: none;
+}
+
+/* --- head ------------------------------------------------------------------------------ */
+
+.prop-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  /* Stronger than the dividers between rows: this one separates a label from a table, and
+     those separate one row from the next. Same family, different jobs. */
+  border-bottom: 1px solid var(--divider-strong);
+}
+
+.prop-title {
+  font-size: var(--size-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.prop-count {
+  font-size: var(--size-xs);
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.prop-source {
+  margin-left: auto;
+}
+
+/* --- rows ------------------------------------------------------------------------------ */
+
+.prop-rows {
+  display: grid;
+  /* One grid for the whole card rather than a grid per row: the keys align down the card
+     however long any one of them is, which is the difference between a form and a list. */
+  grid-template-columns: auto minmax(80px, 168px) 1fr auto;
+  align-items: center;
+  /* No row gap. A divider with a gap either side floats between the rows instead of
+     separating them, which is the difference between a rule and a stripe. */
+  gap: 0 var(--space-3);
+  padding: 0 var(--space-5);
+}
+
+.prop-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  /* A little taller than a tree row: this one holds a control, and the dividers now do the
+     work of telling rows apart that the spacing used to do. */
+  min-height: calc(var(--row-height) + var(--space-2));
+  position: relative;
+}
+
+/*
+ * The divider as a pseudo-element rather than a border.
+ *
+ * The rows carry the card's horizontal padding so their columns line up, which means a
+ * border on them stops short of the card's edges — while the header's rule, drawn on an
+ * element that spans the full width, does not. Two rules of different lengths in one small
+ * card is the kind of thing you see before you can say what is wrong with it. This one is
+ * pulled back out to the edges so every rule in the card is the same rule.
+ */
+.prop-row::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--space-5) * -1);
+  right: calc(var(--space-5) * -1);
+  bottom: 0;
+  height: 1px;
+  background: var(--divider);
+}
+
+/* The last row's rule would double with the one above "Add property". */
+.prop-row:last-child::after {
+  display: none;
+}
+
+/* Extended to where the rules end, so hovering a row lights the band between two dividers
+   rather than a floating rectangle inset from them. */
+.prop-row:hover {
+  background: var(--accent-faint);
+  box-shadow: calc(var(--space-5) * -1) 0 0 var(--accent-faint),
+    var(--space-5) 0 0 var(--accent-faint);
+}
+
+/* --- the type icon, with a native select laid over it ---------------------------------- */
+
+.prop-type {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--faint);
+  border-radius: var(--radius-sm);
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.prop-row:hover .prop-type {
+  color: var(--muted);
+}
+
+.prop-type:hover {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.prop-icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.prop-icon-sm {
+  width: 12px;
+  height: 12px;
+}
+
+/* Invisible but present: the platform's own menu and keyboard handling, with our icon as
+   the thing actually seen. `opacity: 0` rather than `display: none`, or it stops working. */
+.prop-type-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+  border: 0;
+}
+
+.prop-type-select:focus-visible + *,
+.prop-type:focus-within {
+  outline: 1px solid var(--accent-edge);
+  outline-offset: 1px;
+}
+
+/*
+ * On the dark theme the writing surface is already this ground, so the card stops being a
+ * block and goes back to being rules between fields. Inverting against a surface it matches
+ * would draw a rectangle around nothing.
+ */
+:root[data-palette='dark'] .properties {
+  background: transparent;
+  padding: 0;
+}
+
+/*
+ * On the paper theme the card sits on the page rather than inverting against it: ink rules
+ * and black text, with crimson — the site's one colour — kept for the marks that are not
+ * text (the type icons and the checkbox outlines, set below).
+ */
+:root:not([data-palette='dark']) .properties {
+  --bg: #dedede;
+  --panel: #e9e9e9;
+  --panel-soft: #d5d5d5;
+  --heading: #0b0b0c;
+  --text: #17181b;
+  --muted: #0b0b0c;
+  --faint: #4d4d52;
+  --divider: #0b0b0c;
+  --divider-strong: #0b0b0c;
+  --accent-soft: color-mix(in srgb, #940302 10%, transparent);
+  --accent-faint: color-mix(in srgb, #940302 5%, transparent);
+  --accent-edge: color-mix(in srgb, #940302 45%, transparent);
+
+  background: transparent;
+}
+
+:root:not([data-palette='dark']) .properties .prop-type {
+  color: #940302;
+}
+
+:root:not([data-palette='dark']) .properties .prop-check-box {
+  border-color: #940302;
+}

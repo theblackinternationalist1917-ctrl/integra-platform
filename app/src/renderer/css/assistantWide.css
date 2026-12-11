@@ -1,0 +1,185 @@
+/*
+ * The expanded assistant (assistantView.js): the conversation in the wide column, the note to
+ * its right. Only layout lives here — the messages keep every appearance setting they have in
+ * the side panel, because they are the same elements.
+ */
+
+/* Extra controls and their open panels belong to the expanded assistant. */
+.body-row:not(.is-assistant-wide) .assistant-expanded-only { display: none; }
+
+/* --- the header: expand, page buttons, status --- */
+.assistant-head { gap: var(--space-3); min-width: 0; overflow: hidden; }
+/* A narrow panel: the page buttons that do not fit wait behind ⋯ (activity.js). */
+.assistant-tools { flex: 1 0 auto; justify-content: space-evenly; }
+.assistant-more svg { stroke-width: 2.8; }
+.assistant-expand {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin-left: calc(var(--space-2) * -1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.assistant-expand:hover { color: var(--heading); background: var(--accent-faint); }
+.assistant-expand.is-on { color: var(--heading); }
+.assistant-expand svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* The arrows turn inward when expanded: the icon says what a click will do next. */
+.assistant-expand path { transform-box: view-box; transform-origin: center; transition: opacity 120ms var(--ease), transform 150ms var(--ease); }
+.assistant-expand .exp-in { opacity: 0; transform: rotate(-90deg) scale(0.7); }
+.assistant-expand.is-on .exp-out { opacity: 0; transform: rotate(90deg) scale(0.7); }
+.assistant-expand.is-on .exp-in { opacity: 1; transform: none; }
+
+/* --- the swap: assistant beside Files, then the note --- */
+.body-row.is-assistant-wide #panel-left { order: 0; }
+.body-row.is-assistant-wide #resize-left { order: 1; }
+.body-row.is-assistant-wide .panel-right {
+  order: 2;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  border-left: 0;
+  border-right: 1px solid var(--accent-edge);
+}
+/* Draggable here too (assistantView.js): it sets the right-hand column's width, not the assistant's. */
+.body-row.is-assistant-wide #resize-right { order: 3; }
+.body-row.is-assistant-wide .center {
+  order: 4;
+  /* The note takes the width the assistant had — the two trade places and sizes — until the
+     divider between them is dragged (--wide-center). */
+  flex: 0 0 var(--wide-center, var(--right-width));
+  min-width: 0;
+}
+/* The page tightens. The formatting bar arranges itself from its own width (toolbar.css): the wrap
+   it used to be given here fought the width-driven arrangement, and at this column width the bar
+   takes the narrow arrangement rather than wrapping. */
+.body-row.is-assistant-wide .editor-host .cm-editor .cm-content { padding: var(--space-6) var(--space-5); }
+.body-row.is-assistant-wide .editor-host .cm-editor :is(.inline-title, .cm-note-title) { --title-base: 1.45em; }
+.body-row.is-assistant-wide .panel-right .panel-scroll { min-width: 0; }
+/*
+ * While the columns trade places (assistantView.js, a view transition): each is a picture gliding
+ * from its old box to its new one, at its own size and cropped by the box rather than stretched to
+ * it; its old look gives way to its new early on, and the assistant passes over the note, lifted.
+ * The rest of the window does not move, so it is not cross-faded.
+ */
+.body-row.is-swapping .panel-right { view-transition-name: assistant-column; }
+.body-row.is-swapping .center { view-transition-name: note-column; }
+::view-transition-group(assistant-column),
+::view-transition-group(note-column) {
+  overflow: clip;
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+::view-transition-group(assistant-column) { z-index: 1; box-shadow: 0 0 48px rgb(0 0 0 / 0.35); }
+::view-transition-old(assistant-column), ::view-transition-new(assistant-column),
+::view-transition-old(note-column), ::view-transition-new(note-column) {
+  inline-size: auto;
+  block-size: auto;
+  animation-duration: 140ms;
+  animation-timing-function: linear;
+}
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+
+/* --- the conversation: a centred column of reading width --- */
+.body-row.is-assistant-wide .chat {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-7) var(--space-6);
+  gap: var(--space-6);
+}
+.body-row.is-assistant-wide .msg {
+  font-size: var(--size-md);
+  line-height: 1.7;
+}
+.body-row.is-assistant-wide .msg[data-from='you'] { max-width: 78%; }
+/* --- the prompt at the foot, wide and lifted --- */
+.body-row.is-assistant-wide .composer {
+  padding: var(--space-2) var(--space-7) var(--space-6);
+  border-top: 0;
+  background: transparent;
+}
+.body-row.is-assistant-wide .composer > * {
+  max-width: 820px;
+  margin-left: auto;
+  margin-right: auto;
+}
+/* A single surface: writing above, attachments and permissions below, model and send at right. */
+.composer-toolbar { display: none; }
+.body-row.is-assistant-wide .prompt-box {
+  container-type: inline-size;
+  border: 1px solid var(--composer-outline);
+  border-radius: 22px;
+  background: var(--bg);
+  box-shadow: 0 4px 18px rgb(0 0 0 / .1);
+  transition: border-color var(--dur-fast) ease;
+}
+.body-row.is-assistant-wide .prompt-box:focus-within { border-color: var(--composer-outline); box-shadow: 0 0 0 2px color-mix(in srgb, var(--composer-outline) 16%, transparent); }
+.body-row.is-assistant-wide .prompt {
+  min-height: 104px;
+  padding: 16px 18px 10px;
+  border: 0;
+  border-radius: 22px 22px 0 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  font-size: 14px;
+}
+.body-row.is-assistant-wide .composer-toolbar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: nowrap;
+  padding: 12px 14px 12px; min-height: 58px;
+}
+.composer-actions { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 0 1 260px; }
+/* With a mode on, the bar keeps the + , the mode and the permissions whole; the model name gives way. */
+.body-row.is-assistant-wide .composer-actions:has(> .mode-pill:not([hidden])) { flex: 0 0 auto; }
+.body-row.is-assistant-wide .composer-toolbar .attach-button,
+.body-row.is-assistant-wide .composer-toolbar .send {
+  position: relative; right: auto; bottom: auto; flex: none; width: 34px; height: 34px;
+}
+.body-row.is-assistant-wide .composer-toolbar .attach-button .g-icon { width: 19px; height: 19px; stroke-width: 1.8; }
+.body-row.is-assistant-wide .composer-toolbar .send svg { width: 17px; height: 17px; }
+.composer-model {
+  display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: auto;
+  font: inherit; font-size: var(--size-md); color: var(--text); background: transparent;
+  border: 0; border-radius: var(--radius-sm); padding: 8px; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px;
+}
+.composer-model:hover { background: var(--accent-soft); }
+.composer-model:focus-visible { outline: 1px solid var(--edge-strong); outline-offset: 1px; }
+.body-row.is-assistant-wide .composer-toolbar .mode-trigger {
+  font-size: var(--size-md); color: var(--muted); padding: 8px;
+}
+.body-row.is-assistant-wide .composer-toolbar .assistant-controls[data-mode='full-access'] .mode-trigger,
+.body-row.is-assistant-wide .composer-toolbar .assistant-controls[data-mode='vault-full'] .mode-trigger { color: var(--warning); }
+/* Small vertical rules divide actions without turning them into separate buttons. */
+.composer-toolbar .assistant-controls { position: relative; min-width: 0; padding-left: 8px; }
+.composer-toolbar .assistant-controls > div { min-width: 0; }
+.composer-toolbar .assistant-controls::before,
+.composer-model::before,
+.composer-toolbar .send::before {
+  content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 1px; height: 16px; background: var(--divider-strong); pointer-events: none;
+}
+.composer-model { position: relative; padding-left: 14px; flex: 0 1 220px; gap: 7px; }
+.composer-model span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.composer-model::after {
+  content: ''; display: block; flex: none; width: 4px; height: 4px;
+  border: 1px solid currentColor; transform: rotate(45deg);
+  opacity: 0.45; transition: opacity var(--dur-fast) ease;
+}
+.composer-model:hover::after { opacity: 0.9; }
+.composer-toolbar .send::before { left: -7px; }
+@container (max-width: 560px) {
+  .body-row.is-assistant-wide .composer-toolbar { gap: 8px; padding-inline: 10px; }
+  .composer-actions { flex: 1 1 190px; gap: 8px; }
+  .composer-toolbar .assistant-controls { padding-left: 6px; }
+  .body-row.is-assistant-wide .composer-toolbar .mode-trigger { font-size: var(--size-sm); }
+  .composer-model { flex: 0 1 160px; font-size: var(--size-sm); padding-left: 10px; padding-right: 2px; gap: 5px; }
+  .composer-toolbar .send::before { left: -5px; }
+}

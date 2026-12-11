@@ -1,0 +1,282 @@
+/* Shared vaults: the title bar's people and Share button, the Share panel, presence in the
+   note header and the file list, and other members' cursors in the editor. Member colours
+   arrive as `--member`, always one of presenceState.js's palette. */
+
+/* --- title bar ------------------------------------------------------------------------------- */
+.titlebar .share-area {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  -webkit-app-region: no-drag;
+}
+.share-area[hidden] { display: none; }
+.share-people, .note-people { display: flex; align-items: center; }
+.face {
+  --member: var(--faint);
+  width: 20px;
+  height: 20px;
+  margin-left: -4px;
+  border-radius: var(--radius-pill);
+  display: inline-grid;
+  place-items: center;
+  font: 600 9px/1 var(--font-ui);
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: var(--member);
+  box-shadow: 0 0 0 2px var(--panel-soft);
+}
+.face:first-child { margin-left: 0; }
+.face-more { background: var(--divider-strong); color: var(--text); }
+.share-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 24px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: var(--size-md) / 1 var(--font-ui);
+}
+.share-button:hover { background: var(--accent-soft); color: var(--heading); }
+.share-button.is-shared { color: var(--heading); }
+.share-button.is-shared::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--success); }
+
+/* --- note header ------------------------------------------------------------------------------ */
+.editor-head .note-people { margin-right: var(--space-4); }
+.editor-head .note-people .face { box-shadow: 0 0 0 2px var(--bg); }
+
+/* --- file list: a dot on notes someone else has open ----------------------------------------- */
+.tree .row[data-present]::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 var(--space-3) 0 auto;
+  border-radius: var(--radius-pill);
+  background: var(--member);
+}
+
+/* --- the Share panel --------------------------------------------------------------------------- */
+.share-panel {
+  position: fixed;
+  z-index: 60;
+  width: min(380px, calc(100vw - 16px));
+  max-height: calc(100vh - 80px);
+  overflow: auto;
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-mid);
+  color: var(--text);
+  font: var(--size-lg) / var(--leading-ui) var(--font-ui);
+}
+.share-panel[hidden] { display: none; }
+.share-panel.is-menu { width: min(220px, calc(100vw - 16px)); padding: var(--space-2); border-radius: var(--radius-md); }
+.social-action {
+  display: block; width: 100%; padding: var(--space-4); text-align: left;
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text);
+  font: var(--size-md) / var(--leading-ui) var(--font-ui);
+}
+.social-action:hover, .social-action:focus-visible { background: var(--accent-soft); color: var(--heading); }
+.social-back {
+  margin: 0 0 var(--space-4); padding: var(--space-1) 0;
+  border: 0; background: transparent; color: var(--muted); font: var(--size-sm) / var(--leading-ui) var(--font-ui);
+}
+.social-back:hover { color: var(--heading); }
+.share-panel h2 { overflow-wrap: anywhere; margin: 0 0 var(--space-2); font-size: var(--size-title); color: var(--heading); font-weight: 600; }
+.share-panel h3 { margin: 0; font-size: var(--size-sm); color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.share-panel p { margin: 0 0 var(--space-5); }
+.share-panel .share-small { font-size: var(--size-sm); color: var(--muted); margin-top: var(--space-3); }
+.share-panel .share-error { color: var(--error); font-size: var(--size-md); min-height: 1em; margin: var(--space-3) 0 0; }
+/* Files not shared (sharePanel.js): one line, the list folded under it. */
+.share-panel .share-not-shared summary { cursor: pointer; list-style-position: inside; }
+.share-panel .share-not-shared-list { max-height: 180px; overflow: auto; margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.share-panel .share-not-shared-list li { display: grid; gap: 1px; padding: var(--space-2) 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.share-panel .share-not-shared-list .share-small { margin-top: 0; }
+.share-small-button {
+  justify-self: start; margin-top: var(--space-2); padding: 3px var(--space-4);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--heading);
+  font: var(--size-md) / 1.2 var(--font-ui);
+}
+.share-small-button:hover { background: var(--accent-soft); }
+/* The connection line, with Resync across from it when it would help. */
+.share-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); color: var(--muted); font-size: var(--size-md); }
+.share-status::before { content: ''; width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--faint); flex: none; }
+.share-status > span { flex: 1; min-width: min(160px, 100%); overflow-wrap: anywhere; }
+.share-status.is-live::before { background: var(--success); }
+.share-status.is-warning { color: var(--warning); }
+.share-status.is-warning::before { background: var(--warning); }
+/* A quiet text action: Resync, Copy invite code. */
+.share-link {
+  flex: none; margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3)); padding: var(--space-2) var(--space-3);
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--heading);
+  font: 600 var(--size-md) / 1.2 var(--font-ui); white-space: nowrap; cursor: pointer;
+}
+.share-link:hover { background: var(--accent-soft); }
+.share-link.is-urgent { color: var(--warning); }
+.share-primary {
+  width: 100%;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--ink-button);
+  color: var(--ink-button-text);
+  font: 600 var(--size-lg) / 1 var(--font-ui);
+}
+.share-primary:hover { filter: brightness(1.15); }
+.share-primary:disabled { opacity: 0.6; }
+.share-field { display: grid; gap: var(--space-2); margin: var(--space-5) 0; font-size: var(--size-md); color: var(--muted); }
+/* Your name with your picture beside it (sharePanel.js): a click on the picture chooses one. */
+.share-identity { display: flex; align-items: center; gap: var(--space-4); }
+.share-identity input { flex: 1; min-width: 0; }
+.share-face { flex: none; display: grid; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.share-face .avatar { width: 30px; height: 30px; font-size: var(--size-md); transition: box-shadow var(--dur-fast) var(--ease); }
+.share-face:is(:hover, :focus-visible) .avatar { box-shadow: 0 0 0 2px var(--accent-edge); }
+.share-face:focus-visible { outline: none; }
+.share-field input, .share-field select {
+  height: 30px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--heading);
+  font: var(--size-lg) / 1 var(--font-ui);
+}
+/* Lockdown (sharePermissions.js): Lock in the Permissions box; while locked, a band with Unlock. */
+.share-lock {
+  flex: none; padding: var(--space-2) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--error) 55%, transparent); border-radius: var(--radius-sm);
+  background: none; color: var(--error); font: 600 var(--size-md) / 1.2 var(--font-ui); white-space: nowrap; cursor: pointer;
+}
+.share-lock:hover:not(:disabled) { background: color-mix(in srgb, var(--error) 14%, transparent); }
+.share-lock:disabled { opacity: 0.5; cursor: default; }
+.share-lock-message {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin: var(--space-5) 0 0; padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md); background: color-mix(in srgb, var(--warning) 12%, transparent); color: var(--warning); font-size: var(--size-md);
+}
+.share-panel .share-lock-message p { flex: 1; margin: 0; }
+.share-lock-message .share-lock { border-color: var(--border); color: var(--heading); }
+.share-lock-message .share-lock:hover:not(:disabled) { background: var(--accent-soft); }
+.pdf-reader[data-writable="false"] .editToolbar { display: none !important; }
+.pdf-reader[data-writable="false"] .annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor) { pointer-events: none; }
+.editor-permission, .pdf-reader[data-permission]:not([data-permission=""])::before {
+  content: attr(data-permission);
+  display: block;
+  padding: var(--space-3) var(--space-6);
+  color: var(--warning);
+  background: var(--panel-soft);
+  font: var(--size-md) / var(--leading-ui) var(--font-ui);
+}
+/* A section (sharePermissions.js): its heading with an action across, then its rows in one box. */
+.share-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 20px; margin: var(--space-7) 0 var(--space-3); }
+.share-box { min-width: 0; border: 1px solid var(--divider-strong); border-radius: var(--radius-md); }
+.share-box > * + * { border-top: 1px solid var(--divider); }
+.share-row, .share-member { display: flex; align-items: center; gap: var(--space-4); min-height: 42px; padding: var(--space-3) var(--space-5); }
+label.share-row { cursor: pointer; }
+.share-row-text, .share-who { display: grid; flex: 1; min-width: 0; }
+.share-row-label { overflow-wrap: anywhere; color: var(--heading); }
+.share-name { color: var(--heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-tag { font-size: var(--size-sm); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-value { flex: none; font-size: var(--size-md); color: var(--muted); }
+/* Members: a picture with a dot while they are online, the name over how recently, the role across. */
+.share-avatar { position: relative; display: grid; flex: none; }
+.share-member .avatar { width: 28px; height: 28px; font-size: var(--size-md); }
+.share-member.is-online .share-avatar::after {
+  content: ''; position: absolute; right: -1px; bottom: -1px; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--success); box-shadow: 0 0 0 2px var(--panel);
+}
+/* Your own name, edited where it is shown: plain text until hovered or focused. */
+.share-name-input {
+  width: calc(100% + 10px); min-width: 0; margin: -2px -5px; padding: 1px 4px;
+  border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent;
+  color: var(--heading); font: inherit; text-overflow: ellipsis;
+}
+.share-name-input:hover { border-color: var(--border); }
+.share-name-input:focus { border-color: var(--accent-edge); background: var(--bg); outline: none; }
+.share-role {
+  flex: none; display: inline-flex; align-items: center; gap: var(--space-2); margin-right: calc(-1 * var(--space-3)); padding: var(--space-2) var(--space-3);
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); font: var(--size-md) / 1.2 var(--font-ui); cursor: pointer;
+}
+.share-role::after { content: ''; border: 3.5px solid transparent; border-top-color: currentColor; border-bottom: 0; margin-top: 1px; }
+.share-role:hover { background: var(--accent-soft); color: var(--heading); }
+/* Read-only files: each with × to clear it, then a menu to add one. */
+.share-files { min-width: 0; grid-template-columns: minmax(0, 1fr); display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-5) var(--space-5); }
+.share-files .share-row-label { margin-bottom: var(--space-1); }
+.share-file { display: flex; align-items: center; gap: var(--space-3); min-height: 24px; }
+.share-file .share-name { flex: 1; min-width: 0; font-size: var(--size-md); color: var(--text); }
+.share-x {
+  flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-right: calc(-1 * var(--space-2)); padding: 0;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); font: 16px / 1 var(--font-ui); cursor: pointer;
+}
+.share-x:hover { background: var(--accent-soft); color: var(--heading); }
+.share-files select { width: 100%; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.share-row-text .share-tag { white-space: normal; overflow-wrap: anywhere; }
+.share-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
+.share-add {
+  height: 28px; margin-top: var(--space-1); padding: 0 var(--space-3);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--muted); font: var(--size-md) / 1 var(--font-ui);
+}
+.share-leave {
+  display: block; margin: var(--space-6) 0 0 calc(-1 * var(--space-3));
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: var(--size-md) / 1 var(--font-ui);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+}
+.share-leave:hover { color: var(--error); background: var(--accent-faint); }
+
+/* --- other members' cursors (y-codemirror.next), qualified with .cm-editor so they win over
+   the library's base theme rather than tying with it ------------------------------------------- */
+.cm-editor .cm-ySelectionCaret { position: relative; border-left: 2px solid; margin: 0 -1px; box-sizing: border-box; display: inline; }
+.cm-editor .cm-ySelectionCaretDot { display: none; }
+.cm-editor .cm-ySelectionInfo {
+  position: absolute;
+  top: -1.35em;
+  left: -2px;
+  padding: 1px 5px;
+  border-radius: 3px 3px 3px 0;
+  font: 600 10px / 1.3 var(--font-ui);
+  color: #fff;
+  background-color: inherit;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  /* Shown while the person is active, then out of the way of the text (collabSetup.js restarts
+     this on every movement); the flag stays, and hovering it brings the name back. */
+  animation: y-name 3.4s var(--ease) forwards;
+}
+@keyframes y-name { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.cm-editor .cm-ySelectionCaret::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background-color: inherit;
+}
+.cm-editor .cm-ySelectionCaret { pointer-events: auto; }
+.cm-editor .cm-ySelectionCaret:hover .cm-ySelectionInfo { animation: none; opacity: 1; }
+
+/* The access sheet and the lock on a restricted folder (communityAccess.js). */
+.acc-form { display: grid; gap: var(--space-4); }
+.acc-list { border: 0; margin: 0; padding: 0; display: grid; gap: 1px; }
+.acc-list legend { padding: 0 0 var(--space-2); color: var(--muted); font-size: var(--size-sm); }
+.acc-row { display: flex; align-items: center; gap: var(--space-3); min-height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-sm); cursor: pointer; font-size: var(--size-sm); }
+.acc-row:hover { background: var(--accent-faint); }
+.acc-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-tag { color: var(--muted); font-size: var(--size-xs); }
+.acc-none, .acc-else, .acc-summary { margin: 0; color: var(--muted); font-size: var(--size-sm); }
+.acc-error:empty { display: none; }
+.acc-error { margin: 0; color: var(--error); font-size: var(--size-xs); }
+.row[data-area='true'] .name::after {
+  content: ''; display: inline-block; width: 10px; height: 10px; margin-left: var(--space-2); vertical-align: -1px; background: var(--faint);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat;
+}

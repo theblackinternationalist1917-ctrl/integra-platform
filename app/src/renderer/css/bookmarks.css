@@ -1,0 +1,20 @@
+/* Standard pins for views; the Integra seal remains on notes. */
+.bookmark-seal {
+  flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px;
+  padding: 3px; border: 0; border-radius: var(--radius-sm); background: transparent;
+  color: var(--faint); cursor: pointer;
+}
+.bookmark-seal .logo { width: 24px; height: 24px; color: inherit; pointer-events: none; }
+.bookmark-pin { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.bookmark-seal.is-pinned .bookmark-pin { fill: color-mix(in oklab, currentColor 18%, transparent); }
+.bookmark-seal:hover, .bookmark-seal.is-pinned, .bookmark-seal:focus-visible { color: var(--accent); }
+.bookmark-seal:disabled { opacity: .35; cursor: default; }
+.bookmark-seal:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.bookmark-list-row { display: flex; align-items: center; gap: var(--space-2); }
+.bookmark-list-row > :first-child { flex: 1; min-width: 0; }
+.tree .row[data-kind='bookmark'] .chev { visibility: hidden; }
+.tree .row[data-kind='bookmark']:focus-visible, .tree .row[data-kind='pin-group']:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+.tree .row[data-bookmark-drop='before'].is-drop-target { border-top: 2px solid var(--accent); }
+.tree .pin-head { align-items: center; }
+.tree .pin-head .bookmark-add-folder { margin-left: auto; padding: 0 4px; border: 0; background: transparent; color: var(--faint); font-size: 18px; }
+.tree .pin-head .bookmark-add-folder:hover { color: var(--text); }

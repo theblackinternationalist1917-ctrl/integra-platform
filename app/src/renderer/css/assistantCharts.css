@@ -1,0 +1,145 @@
+/*
+ * OpenUI animated graphics, charts, timelines, tabs, accordions & interactive diagrams
+ * (assistantCharts.js, assistantUI.js, assistantDiagram.js).
+ * 100% local CSS/SVG animations honoring Integra's monochrome + crimson + sand grammar.
+ */
+
+/* --- shared viz header & legend ---------------------------------------------------------- */
+.aui-viz { margin: 0; min-width: 0; }
+.aui-chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+.aui-chart-head h4 { margin: 0; font-family: var(--font-prose); font-size: 1.02em; font-weight: 600; color: var(--heading); }
+.aui-chart-readout { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.04em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.aui-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; font-size: var(--size-xs); color: var(--muted); }
+.aui-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.aui-legend-swatch { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+
+/* --- SVG charts (line, area, grouped bar, donut, sparkline) ------------------------------ */
+.aui-svg-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.aui-grid-line { stroke: var(--divider); stroke-width: 1; stroke-dasharray: 2 3; }
+.aui-axis-label { fill: var(--faint); font: 10px var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.aui-line-path {
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 100; stroke-dashoffset: 100;
+  animation: aui-draw-stroke 760ms var(--ease-settle, cubic-bezier(0.22, 0.7, 0.22, 1)) forwards;
+}
+.aui-area-fill { opacity: 0; animation: aui-fade-in 520ms ease forwards; }
+.aui-line-dot { opacity: 0; animation: aui-dot-pop 320ms var(--ease-settle, ease-out) forwards; transition: r 140ms ease; }
+.aui-hit-dot { cursor: pointer; }
+.aui-svg-bar { transform-box: fill-box; transform-origin: bottom center; animation: aui-bar-rise 560ms var(--ease-settle, cubic-bezier(0.22, 0.7, 0.22, 1)) both; cursor: pointer; transition: opacity 150ms ease; }
+.aui-svg-bar:hover { opacity: 0.85; }
+
+@keyframes aui-draw-stroke { to { stroke-dashoffset: 0; } }
+@keyframes aui-fade-in { to { opacity: 1; } }
+@keyframes aui-dot-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes aui-bar-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* --- donut / pie chart ------------------------------------------------------------------- */
+.aui-donut-body { display: grid; grid-template-columns: minmax(140px, 180px) minmax(0, 1fr); align-items: center; gap: 18px; }
+@container (max-width: 380px) { .aui-donut-body { grid-template-columns: 1fr; justify-items: center; } }
+.aui-donut-svg { width: 100%; max-width: 180px; height: auto; }
+.aui-donut-seg {
+  transform: rotate(-90deg); transform-origin: 90px 90px; cursor: pointer;
+  transition: stroke-width 160ms ease, opacity 160ms ease;
+  animation: aui-donut-sweep 700ms var(--ease-settle, cubic-bezier(0.22, 0.7, 0.22, 1)) both;
+}
+.aui-donut-seg:hover { opacity: 0.86; stroke-width: 21; }
+@keyframes aui-donut-sweep { from { opacity: 0; stroke-width: 0; } to { opacity: 1; } }
+.aui-donut-val { fill: var(--heading); font: 600 18px var(--font-prose); font-variant-numeric: tabular-nums; }
+.aui-donut-lbl { fill: var(--faint); font: 9px var(--font-mono); letter-spacing: 0.08em; }
+.aui-donut-legend { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; }
+.aui-donut-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 8px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text); font: var(--size-xs) var(--font-ui); text-align: left; cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.aui-donut-item:hover, .aui-donut-item:focus-visible { background: var(--accent-faint); color: var(--heading); outline: none; }
+.aui-donut-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aui-donut-item strong { font-family: var(--font-mono); font-size: 11px; color: var(--heading); font-variant-numeric: tabular-nums; }
+
+/* --- sparkline & progress ---------------------------------------------------------------- */
+.aui-sparkline { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 4px 0 4px 12px; border-left: 1px solid var(--border); }
+.aui-spark-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.aui-spark-svg { width: 120px; height: 38px; flex: none; overflow: visible; }
+.aui-spark-end { animation: aui-pulse 2.2s ease-in-out infinite; }
+@keyframes aui-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.aui-progress { display: flex; flex-direction: column; gap: 6px; }
+.aui-progress-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.aui-progress-pct { font-family: var(--font-mono); font-size: 11px; color: var(--heading); font-variant-numeric: tabular-nums; }
+
+/* --- Header, Callout, Tabs, Accordion, Timeline ------------------------------------------ */
+.aui-header { position: relative; padding-bottom: 10px; border-bottom: 1px solid var(--divider); }
+.aui-header::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 32px; height: 1px; background: var(--accent); }
+.aui-header h3 { margin: 0; font-family: var(--font-prose); font-size: 1.14em; font-weight: 600; color: var(--heading); line-height: 1.3; }
+.aui-header p { margin: 3px 0 0; font-size: var(--size-xs); color: var(--muted); }
+
+.aui-callout { padding: 10px 14px; border-left: 2px solid var(--accent); background: var(--accent-faint); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.aui-callout[data-variant='info'] { border-left-color: #7a9cc6; }
+.aui-callout[data-variant='warn'] { border-left-color: var(--sand); }
+.aui-callout[data-variant='success'] { border-left-color: #7ab896; }
+.aui-callout strong { display: block; font-size: var(--size-sm); color: var(--heading); margin-bottom: 3px; }
+.aui-callout p { margin: 0; font-size: var(--size-xs); color: var(--text); line-height: 1.55; }
+
+.aui-tabs { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.aui-tab-bar { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--border); }
+.aui-tab-btn {
+  position: relative; padding: 7px 12px; border: 0; background: transparent; color: var(--muted);
+  font: var(--size-xs) var(--font-ui); cursor: pointer; transition: color var(--dur-fast) ease;
+}
+.aui-tab-btn:hover { color: var(--heading); }
+.aui-tab-btn.is-active { color: var(--heading); }
+.aui-tab-btn::after {
+  content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px;
+  background: var(--accent); transform: scaleX(0); transition: transform 180ms var(--ease);
+}
+.aui-tab-btn.is-active::after { transform: scaleX(1); }
+.aui-tab-panel { animation: aui-in 160ms ease both; }
+
+.aui-accordion { display: flex; flex-direction: column; border-top: 1px solid var(--divider); }
+.aui-acc-item { border-bottom: 1px solid var(--divider); }
+.aui-acc-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 9px 2px;
+  border: 0; background: transparent; color: var(--text); font: 500 var(--size-sm) var(--font-ui); text-align: left; cursor: pointer;
+}
+.aui-acc-trigger:hover { color: var(--heading); }
+.aui-acc-diamond { width: 5px; height: 5px; flex: none; border: 1px solid var(--muted); transform: rotate(45deg); transition: background 150ms ease, border-color 150ms ease; }
+.aui-acc-item.is-open .aui-acc-diamond { background: var(--accent); border-color: var(--accent); }
+.aui-acc-body { padding: 2px 0 12px; animation: aui-in 160ms ease both; }
+
+.aui-timeline { display: flex; flex-direction: column; gap: 10px; }
+.aui-timeline h4 { margin: 0; font-family: var(--font-prose); font-size: 1.02em; font-weight: 600; color: var(--heading); }
+.aui-tl-list { position: relative; display: flex; flex-direction: column; gap: 12px; padding-left: 18px; }
+.aui-tl-list::before { content: ''; position: absolute; left: 4px; top: 6px; bottom: 6px; width: 1px; background: var(--border); }
+.aui-tl-item { position: relative; display: flex; flex-direction: column; gap: 2px; animation: aui-in 260ms var(--ease-settle, ease) both; }
+.aui-tl-item::before {
+  content: ''; position: absolute; left: -17px; top: 5px; width: 6px; height: 6px;
+  background: var(--bg); border: 1px solid var(--accent); transform: rotate(45deg);
+}
+.aui-tl-item:first-child::before { background: var(--accent); }
+.aui-tl-date { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+.aui-tl-item strong { font-size: var(--size-sm); color: var(--heading); font-weight: 500; }
+.aui-tl-item p { margin: 0; font-size: var(--size-xs); color: var(--muted); line-height: 1.5; }
+
+/* --- interactive FlowDiagram animation & hover focus + streaming shimmer ----------------- */
+.aui-diagram .aui-edge {
+  stroke-dasharray: 100; stroke-dashoffset: 100;
+  animation: aui-draw-stroke 680ms var(--ease-settle, ease) forwards;
+  transition: opacity 160ms ease, stroke-width 160ms ease;
+}
+.aui-diagram g.aui-node { cursor: pointer; transition: opacity 160ms ease; }
+.aui-diagram g.aui-node rect { transition: stroke 160ms ease, fill 160ms ease; }
+.aui-diagram g.aui-node.is-lit rect { stroke: var(--accent); stroke-width: 1.5; }
+.aui-diagram g.aui-node.is-dim, .aui-diagram .aui-edge.is-dim { opacity: 0.25; }
+.aui-diagram .aui-edge.is-lit { stroke: var(--accent); stroke-width: 2; opacity: 1; }
+
+.aui-table th.is-sortable { cursor: pointer; user-select: none; }
+.aui-table th.is-sortable:hover { color: var(--heading); }
+.aui-streaming-bar { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--faint); }
+.aui-streaming-bar::before { content: ''; width: 5px; height: 5px; background: var(--accent); transform: rotate(45deg); animation: aui-pulse 1.1s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aui-line-path, .aui-diagram .aui-edge { stroke-dashoffset: 0 !important; animation: none !important; }
+  .aui-area-fill, .aui-line-dot, .aui-svg-bar, .aui-donut-seg, .aui-spark-end, .aui-tl-item, .aui-streaming-bar::before { opacity: 1 !important; animation: none !important; }
+}
+:root[data-motion='off'] .aui-line-path, :root[data-motion='off'] .aui-diagram .aui-edge { stroke-dashoffset: 0 !important; animation: none !important; }
+:root[data-motion='off'] :is(.aui-area-fill, .aui-line-dot, .aui-svg-bar, .aui-donut-seg, .aui-spark-end, .aui-tl-item, .aui-streaming-bar::before) { opacity: 1 !important; animation: none !important; }
