@@ -85,7 +85,10 @@ function registerDesktopModules({ ipcMain, kernel, getVault }) {
   }));
   ipcMain.handle('modules:create', (_event, id, values) => use(id, module => module.create(values)));
   ipcMain.handle('modules:read', (_event, id, recordId) => use(id, module => module.read(recordId)));
-  return { install: hash => serialize(() => install(hash)) };
+  return {
+    install: hash => serialize(() => install(hash)),
+    acceptApprovals: snapshot => serialize(() => refreshApprovals.acceptMirror(snapshot)),
+  };
 }
 
 module.exports = { registerDesktopModules };

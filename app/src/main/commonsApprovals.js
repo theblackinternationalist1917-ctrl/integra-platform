@@ -41,10 +41,9 @@ function verifyApproval({ attestations }, keys, now) {
 
 function commonsApprovals(directory, now = Date.now) {
   const acceptedFile = join(directory, 'commons-accepted.json');
-  return async function refresh() {
-    const previous = (await readPrivateJson(acceptedFile)).snapshot;
-    const incoming = await readPrivateJson(join(directory, 'commons-approvals.json'));
-    if (!Object.hasOwn(incoming, 'attestations')) return previous;
+  const readAccepted = () => readPrivateJson(acceptedFile);
+  async function accept(incoming, accepted, source) {
+    const previous = accepted.snapshot;
     const { keys } = await readPrivateJson(join(directory, 'commons-maintainers.json'));
     // Existing installations can operate offline under the last accepted policy.
     const next = verifyApproval(incoming, keys, -Infinity);
@@ -53,9 +52,21 @@ function commonsApprovals(directory, now = Date.now) {
       throw new Error('Commons approval rollback');
     }
     if (next.expiresAt <= now()) throw new Error('Invalid or expired Commons approval snapshot');
-    await writePrivateJson(acceptedFile, { snapshot: next, attestations: incoming.attestations });
+    await writePrivateJson(acceptedFile, { snapshot: next, attestations: incoming.attestations, source });
     return next;
-  };
+  }
+  async function refresh() {
+    const accepted = await readAccepted();
+    const incoming = await readPrivateJson(join(directory, 'commons-approvals.json'));
+    if (!Object.hasOwn(incoming, 'attestations')) return accepted.snapshot;
+    // A mirror can advance beyond the operator file left on this device.
+    if (accepted.source === 'mirror' && incoming.attestations?.[0]?.version < accepted.snapshot.version) {
+      return accepted.snapshot;
+    }
+    return accept(incoming, accepted, 'local');
+  }
+  refresh.acceptMirror = async incoming => accept(incoming, await readAccepted(), 'mirror');
+  return refresh;
 }
 
 module.exports = { commonsApprovals, verifyApproval };

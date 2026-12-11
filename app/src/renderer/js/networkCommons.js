@@ -47,7 +47,10 @@ export function renderCommonsPage({ host, kernelApi, targetScopeId = 'solo-local
     syncBtn.disabled = true;
     try {
       const res = await commonsApi.syncSeeds({ query });
-      notify(res.errors?.length ? `Synced ${res.synced} packages (${res.errors.length} mirror offline)` : `Synced ${res.synced} signed packages`);
+      const status = [`Synced ${res.synced} signed packages`];
+      if (res.errors?.length) status.push(`${res.errors.length} catalog sync errors`);
+      if (res.approvalErrors?.length) status.push(`${res.approvalErrors.length} approval sync errors`);
+      notify(status.join('. '));
       await refresh();
     } catch (e) { notify(e.message); }
     finally { syncBtn.disabled = false; }

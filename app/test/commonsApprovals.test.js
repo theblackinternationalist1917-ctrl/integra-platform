@@ -44,3 +44,19 @@ test('accepted revocations persist offline and reject rollback after restart', a
   await fs.unlink(incoming);
   assert.deepEqual(await commonsApprovals(dir, () => 201)(), revoked);
 });
+
+test('mirror approvals use local trust and supersede an older operator snapshot', async t => {
+  const dir = await fs.mkdtemp(join(tmpdir(), 'integra-mirror-approval-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const refresh = commonsApprovals(dir, () => 99);
+  await assert.rejects(refresh.acceptMirror({ ...signed(initial), keys }), /maintainer keys/);
+  await writePrivateJson(join(dir, 'commons-maintainers.json'), { keys });
+  await writePrivateJson(join(dir, 'commons-approvals.json'), signed(initial));
+  assert.deepEqual(await refresh(), initial);
+  const revoked = { ...initial, version: 2, approved: [], revoked: [hash] };
+  await refresh.acceptMirror(signed(revoked));
+  const restarted = commonsApprovals(dir, () => 101);
+  assert.deepEqual(await restarted(), revoked);
+  await assert.rejects(restarted.acceptMirror(signed(initial)), /rollback/);
+  assert.deepEqual(await restarted(), revoked);
+});

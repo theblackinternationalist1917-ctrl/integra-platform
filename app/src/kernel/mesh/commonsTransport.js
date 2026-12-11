@@ -13,6 +13,8 @@ const { URL } = require('node:url');
 
 const MAX_JSON_BODY = 2 * 1024 * 1024;
 const MAX_CHUNK_BODY = 2 * 1024 * 1024;
+const MAX_APPROVAL_BODY = 1024 * 1024;
+const COMMONS_TIMEOUT_MS = 10000;
 const HEX64 = /^[0-9a-f]{64}$/;
 const SAFE_SCOPE = /^[a-zA-Z0-9._-]{1,80}$/;
 
@@ -40,7 +42,7 @@ function sendJson(res, status, obj) {
  * Create an HTTP server backed by a `BlindSeedPeer` and optional `CommonsCatalog`.
  * Holds ZERO vault/area decryption keys.
  */
-function createSeedHttpServer({ seedPeer, commons = null }) {
+function createSeedHttpServer({ seedPeer, commons = null, readApprovals = null }) {
   return http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url || '/', 'http://127.0.0.1');
@@ -48,6 +50,13 @@ function createSeedHttpServer({ seedPeer, commons = null }) {
 
       if (req.method === 'GET' && url.pathname === '/health') {
         return sendJson(res, 200, { ok: true, id: seedPeer.id, blind: true });
+      }
+
+      if (req.method === 'GET' && url.pathname === '/commons/approvals.json') {
+        const approvals = await readApprovals?.();
+        if (!approvals) return sendJson(res, 404, { error: 'No Commons approvals' });
+        if (Buffer.byteLength(JSON.stringify(approvals)) > MAX_APPROVAL_BODY) throw new Error('Commons approval snapshot exceeds 1 MiB');
+        return sendJson(res, 200, approvals);
       }
 
       // Public Commons federated catalog index
@@ -112,9 +121,10 @@ function createHttpSeedClient(baseUrl, { id = null } = {}) {
   const root = String(baseUrl || '').replace(/\/+$/, '');
   const peerId = id || root;
 
-  async function reqJson(method, pathname, body = null) {
+  async function reqJson(method, pathname, body = null, signal) {
     const res = await fetch(`${root}${pathname}`, {
       method,
+      signal,
       headers: body ? { 'Content-Type': 'application/json' } : {},
       body: body ? JSON.stringify(body) : undefined,
     });
@@ -126,7 +136,34 @@ function createHttpSeedClient(baseUrl, { id = null } = {}) {
   return {
     id: peerId,
     health: () => reqJson('GET', '/health'),
-    fetchCommonsCatalog: (query = '') => reqJson('GET', `/commons/index.json${query ? `?q=${encodeURIComponent(query)}` : ''}`),
+    fetchCommonsCatalog: (query = '') => reqJson('GET', `/commons/index.json${query ? `?q=${encodeURIComponent(query)}` : ''}`,
+      null, AbortSignal.timeout(COMMONS_TIMEOUT_MS)),
+    async fetchCommonsApprovals() {
+      const res = await fetch(`${root}/commons/approvals.json`, { redirect: 'error', signal: AbortSignal.timeout(COMMONS_TIMEOUT_MS) });
+      if (res.status === 404) { await res.body?.cancel(); return null; }
+      if (!res.ok || !res.body) {
+        await res.body?.cancel();
+        throw new Error('Commons approvals unavailable (HTTP ' + res.status + ')');
+      }
+      const reader = res.body.getReader();
+      const parts = [];
+      let length = 0;
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          length += value.byteLength;
+          if (length > MAX_APPROVAL_BODY) throw new Error('Commons approval snapshot exceeds 1 MiB');
+          parts.push(value);
+        }
+        const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(parts)));
+        if (!data || !Array.isArray(data.attestations)) throw new Error('Invalid Commons approval snapshot');
+        return data;
+      } finally {
+        await reader.cancel().catch(() => {});
+        reader.releaseLock();
+      }
+    },
     listScopeManifests: (scopeId) => reqJson('GET', `/scopes/${encodeURIComponent(scopeId)}/manifests`),
     pushManifest: (scopeId, manifest, { publicCommons = false } = {}) =>
       reqJson('POST', `/scopes/${encodeURIComponent(scopeId)}/manifests`, { manifest, publicCommons }),
@@ -162,4 +199,4 @@ function createHttpSeedClient(baseUrl, { id = null } = {}) {
   };
 }
 
-module.exports = { createSeedHttpServer, createHttpSeedClient };
+module.exports = { createSeedHttpServer, createHttpSeedClient, MAX_APPROVAL_BODY };

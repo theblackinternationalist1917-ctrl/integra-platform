@@ -46,9 +46,12 @@ the profile's `kernel-v2` directory. The maintainers file contains the three tru
 hex Ed25519 public keys in `keys`. The approvals file contains `attestations` over
 the same `integra.commons.approval.v1` snapshot with an integer `version`, Unix
 millisecond `expiresAt`, and `approved` and `revoked` digest lists. Distribute those
-files through a trusted operator path for this preview. The app persists accepted
-versions, preserves revocations, and prevents a revoked release from reopening.
-Catalog delivery and maintainer key rotation are still to be integrated.
+maintainer keys through a trusted operator path for this preview. You can seed
+approvals by placing a copy of `commons-approvals.json` in the `--dir` of
+`node app/bin/integra-seed.js`. Attach that mirror in Commons and choose
+**Sync mirrors** to receive approvals and revocations. The app verifies the
+signatures against its local keys, persists accepted versions, and prevents a
+revoked release from reopening. Maintainer key rotation still requires a design.
 
 For a contributor-supplied file, call `readModuleManifest(filename)` from
 `src/load-module.js`, then pass the result to `createRegistry(store, authorize).enable(manifest)`.

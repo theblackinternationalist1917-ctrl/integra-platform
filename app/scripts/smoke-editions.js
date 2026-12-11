@@ -10,6 +10,7 @@ const path = require('node:path');
 const { setTimeout: pause } = require('node:timers/promises');
 const { writePrivateJson } = require('../src/main/collab/privateFile');
 const { generateIdentity, signEnvelope } = require('../src/kernel/mesh/crypto');
+const { createSeedHttpServer } = require('../src/kernel/mesh/commonsTransport');
 
 const root = path.resolve(__dirname, '..');
 const artifacts = process.env.INTEGRA_EDITION_ARTIFACTS;
@@ -42,13 +43,13 @@ async function smoke(edition) {
     }
   }
   const scratch = await fs.mkdtemp(path.join(os.tmpdir(), `integra-${edition}-smoke-`));
-  let child, socket;
+  let child, socket, mirror;
   const errors = [];
   try {
     const vault = path.join(scratch, 'vault');
     const profile = path.join(scratch, 'profile');
     const catalogDir = path.join(profile, 'kernel-v2');
-    const testModule = edition === 'productivity' && !artifacts;
+    const testModule = edition === 'productivity';
     const maintainers = testModule ? Array.from({ length: 3 }, () => generateIdentity()) : [];
     if (testModule) await writePrivateJson(path.join(catalogDir, 'commons-maintainers.json'), {
       keys: maintainers.map(({ publicKey }) => publicKey),
@@ -117,10 +118,17 @@ async function smoke(edition) {
 
     if (testModule) {
       const moduleId = 'smoke.bulletin';
-      const attest = (payload, count = 2) => writePrivateJson(path.join(catalogDir, 'commons-approvals.json'), {
-        attestations: maintainers.slice(0, count).map(({ publicKey, secretKey }) => signEnvelope(payload, secretKey, publicKey)),
-      });
-      const { recordId, manifestHash } = await exerciseModule(evaluate, moduleId, attest);
+      let approvals = null;
+      mirror = createSeedHttpServer({ seedPeer: { id: 'approval-smoke-mirror' }, readApprovals: async () => approvals });
+      mirror.listen(0, '127.0.0.1');
+      await once(mirror, 'listening');
+      const mirrorUrl = `http://127.0.0.1:${mirror.address().port}`;
+      const advertise = (payload, count = 2) => {
+        approvals = {
+          attestations: maintainers.slice(0, count).map(({ publicKey, secretKey }) => signEnvelope(payload, secretKey, publicKey)),
+        };
+      };
+      const { recordId, manifestHash, snapshot } = await exerciseModule(evaluate, moduleId, mirrorUrl, advertise);
       await command('Page.reload');
       await until(() => evaluate(`(() => {
         const button = document.querySelector('[aria-label="Enable Smoke Bulletin"]');
@@ -135,11 +143,18 @@ async function smoke(edition) {
       const filename = files.find(file => file.endsWith(`${recordId}.md`));
       assert.ok(filename, 'created record is in the vault');
       const retained = await fs.readFile(path.join(vault, filename), 'utf8');
-      await attest(approvalSnapshot(2, [], [manifestHash]));
+      advertise(approvalSnapshot(2, [], [manifestHash]));
+      await evaluate("document.querySelector('.platform-commons-browse').click()");
+      await syncMirrors(evaluate);
       assert.match(await evaluate(`${read}.then(() => '', error => error.message)`), /revoked/i);
       const modules = await evaluate('window.integra.modules.list()');
       assert.equal(modules.find(module => module.id === moduleId)?.revoked, true);
+      advertise(snapshot);
+      const replay = await evaluate('window.integra.kernel.commons.syncSeeds()');
+      assert.match(replay.approvalErrors[0]?.error || '', /rollback/i);
+      assert.match(await evaluate(`${read}.then(() => '', error => error.message)`), /revoked/i);
       assert.equal(await fs.readFile(path.join(vault, filename), 'utf8'), retained);
+      await evaluate("document.querySelector('.platform-commons-catalog .net-page-head button').click()");
     }
 
     const buttons = await evaluate(`[...document.querySelectorAll('.platform-hub button')]
@@ -162,6 +177,10 @@ async function smoke(edition) {
     assert.deepEqual(errors, [], `${edition} renderer errors`);
     console.log(`${edition} edition ${artifacts ? 'artifact' : 'source'} Hub smoke passed`);
   } finally {
+    if (mirror?.listening) await new Promise(resolve => {
+      mirror.close(resolve);
+      mirror.closeAllConnections();
+    });
     socket?.close();
     if (child?.pid && child.exitCode === null && child.signalCode === null) {
       const exited = once(child, 'exit', { signal: AbortSignal.timeout(5000) });
@@ -176,20 +195,31 @@ function approvalSnapshot(version, approved, revoked) {
   return { type: 'integra.commons.approval.v1', version, expiresAt: Date.now() + 60_000, approved, revoked };
 }
 
-async function exerciseModule(evaluate, id, attest) {
+async function syncMirrors(evaluate) {
+  const sync = "[...document.querySelectorAll('.net-commons .net-actions button')].find(b => b.textContent === 'Sync mirrors')";
+  await evaluate(`(${sync}).click()`);
+  await until(() => evaluate(`!(${sync}).disabled`), 'Commons mirror sync');
+}
+
+async function exerciseModule(evaluate, id, mirrorUrl, advertise) {
   const manifest = { format: 'integra.module.preview/1', id, name: 'Smoke Bulletin', record: { kind: 'request', fields: ['title'] } };
   const { manifestHash } = await evaluate(`window.integra.kernel.network.publish({
     kind: 'module', title: 'Smoke Bulletin', files: {'module.json': ${JSON.stringify(JSON.stringify(manifest))}},
     publishToCommons: true, mountInGraph: false
   })`);
+  const attached = await evaluate(`window.integra.kernel.commons.addSeed(${JSON.stringify(mirrorUrl)})`);
+  assert.equal(attached.online, true, 'loopback mirror is reachable');
   const snapshot = approvalSnapshot(1, [manifestHash], []);
-  await attest(snapshot, 1);
+  advertise(snapshot, 1);
+  const incomplete = await evaluate('window.integra.kernel.commons.syncSeeds()');
+  assert.match(incomplete.approvalErrors[0]?.error || '', /two maintainer signatures/i);
   const rejected = await evaluate(`window.integra.kernel.commons.install(${JSON.stringify(manifestHash)})
     .then(() => '', error => error.message)`);
-  assert.match(rejected, /two maintainer signatures/i);
-  await attest(snapshot);
+  assert.match(rejected, /needs current Commons maintainer approval/i);
   assert.deepEqual(await evaluate('window.integra.modules.list()'), []);
+  advertise(snapshot);
   await evaluate("document.querySelector('.platform-commons-browse').click()");
+  await syncMirrors(evaluate);
   const install = "[...document.querySelectorAll('.net-commons-actions button')].find(b => b.textContent === 'Install module')";
   await until(() => evaluate(`!!(${install})`), 'signed module listing');
   await evaluate(`(${install}).click()`);
@@ -210,7 +240,7 @@ async function exerciseModule(evaluate, id, attest) {
   await evaluate("document.querySelector('[aria-label=\"Disable Smoke Bulletin\"]').click()");
   await until(() => evaluate("!!document.querySelector('[aria-label=\"Enable Smoke Bulletin\"]')"), 'disabled module');
   assert.equal(await evaluate(`window.integra.modules.read('${id}', '${recordId}').then(() => false, () => true)`), true);
-  return { recordId, manifestHash };
+  return { recordId, manifestHash, snapshot };
 }
 
 (async () => {

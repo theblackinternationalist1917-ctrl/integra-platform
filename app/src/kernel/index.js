@@ -199,7 +199,8 @@ function registerKernelBridge({ ipcMain, protocol, kernel, desktopModules, dialo
   ipcMain.handle('kernel:commons:seeds', () => kernel.networks.listRemoteSeeds());
   ipcMain.handle('kernel:commons:addSeed', (_e, url, opts) => kernel.networks.addRemoteSeed(url, opts));
   ipcMain.handle('kernel:commons:removeSeed', (_e, url) => kernel.networks.removeRemoteSeed(url));
-  ipcMain.handle('kernel:commons:syncSeeds', (_e, opts) => kernel.networks.syncCommonsFromSeeds(opts));
+  ipcMain.handle('kernel:commons:syncSeeds', (_e, opts) =>
+    kernel.networks.syncCommonsFromSeeds({ query: opts?.query, acceptApprovals: desktopModules?.acceptApprovals }));
   ipcMain.handle('kernel:commons:importFile', async (_e, opts = {}) => {
     if (!dialog?.showOpenDialog) throw new Error('File picker unavailable');
     const picked = await dialog.showOpenDialog(getWindow(), {
