@@ -95,6 +95,16 @@ Use the existing resolver behavior as a starting point. Its parser has a fixed l
 
 ## 3. Modular runtime and agents
 
+### Distributions and removable modules
+
+Ship Integra Core as the host and a set of independently packaged modules. The full edition includes Productivity, Community, and the other supported first-party modules. The Productivity edition includes the productivity suite and the Community edition includes the community suite. Each ships the same host, Hub, and in-app Commons installer. An edition is an initial module selection with a resolved package list. A Builder profile configures the modules available to a user or workspace after installation.
+
+Keep the host responsible for identity, permissions, verified installation, durable storage and sync envelopes, lifecycle, and navigation registration. Productivity, Community, Builder, and the Assistant contribute their own views and actions. A suite declares required dependencies and uses optional capabilities for cross-suite features. Removing a module retires its views, actions, jobs, and grants. Its records and references stay available to the host for recovery, forwarding, and export. Before applying a removal, show any enabled dependents that must be disabled with it. Other modules continue to work.
+
+Build and test editions from physically different package sets. The Productivity edition must launch with Community absent from its artifact, and the Community edition must launch with Productivity absent. From each, install the other suite and a verified community module through Commons, exercise them, then remove them and reopen the original suite. Verify preserved records, links, and synchronization across the three editions. Opening license, scope, storage, and permission boundaries to a third-party module follows the same documented contract as a first-party module.
+
+### Host and module contracts
+
 The headless host owns durable objects, identities, grants, sync, and commit decisions. The shell owns navigation, trusted prompts, and placement. Modules register record types, views, links, subscriptions, and actions. Shared interfaces give each module access to the host on desktop, mobile, and in headless operation. A public contributor kit includes components, semantic theme tokens, accessibility conventions, schemas, sample modules, and the conformance runner. Build the mainline presentation first. Alternative presentations reuse the same objects and permissions.
 
 - **Manifest and installation.** Declare publisher-scoped module identity, release version, artifact digest, platform capabilities, dependencies, record schemas, routes, and requested rights. Distinguish optional integrations from required dependencies and explain dependent features affected by disabling a module.
@@ -168,7 +178,7 @@ After v1, communities can build and maintain modules, templates, profiles, integ
 |---|---|
 | Experience baseline | Inventory existing workflows, supported platforms, formats, routes, and sharing rules. Capture representative vaults and UI journeys as fixtures. Record a keep, adapt, or rebuild decision for each backend boundary using the requirements above. |
 | Shell preview | Implement Hub, module strip, contextual left navigation, persistent right tools, and full views. Demonstrate Atlas, Browser, Curriculum, Plans, Quick Notes, and Assistant behavior through their normal entry points. Use the same fixtures against replacements. |
-| Connected preview | Integrate Notes and Community through the host. Run local-first desktop/mobile sync, a headless home peer, and a blind relay. Publish team and community entries in all three Hub sections, share a mixed-content Builder package, and install an independently authored Commons module. Exercise at least one extension unknown to an older test client. |
+| Connected preview | Finish the module activation and removal boundary before adding feature-specific publishing paths. Boot the full, Productivity-only, and Community-only package sets and install a missing suite through Commons. Integrate Notes and Community through the host. Run local-first desktop/mobile sync, a headless home peer, and a blind relay. Publish team and community entries in all three Hub sections, share a mixed-content Builder package, and install an independently authored Commons module. Exercise at least one extension unknown to an older test client. |
 | Public Platform v1 | Publish the frozen spec, schemas, vectors, independent interoperability results, SDK, signed catalog, and migration and recovery instructions. Rehearse migration on copies and retain verified backups. Check for pending old-client writes before cutover and establish one authoritative write path per migrated space. |
 | Ecosystem expansion | Port or replace additional feature implementations as appropriate. Qualify richer public feeds, media, learning, and entertainment on their own workloads. Qualify voice/video on real networks independently of durable record sync. |
 
