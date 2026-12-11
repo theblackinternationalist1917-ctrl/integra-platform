@@ -6,7 +6,7 @@ import { highlightParagraph } from './editorReading.js';
 export function pluginSetup({ api, editor, browser, setStatus }) {
   if (!api.plugins) return null;
   const current = () => {
-    if (browser.isOpen()) return browser.reader.current();
+    if (browser?.isOpen()) return browser.reader.current();
     if (!editor.isOpen || centreViews.activeViews().length) return null;
     return { path: editor.path, reading: editor.reading };
   };
@@ -17,8 +17,8 @@ export function pluginSetup({ api, editor, browser, setStatus }) {
     return { ...source, text: editor.value, cursor: head, selectionStart: from, selection: from === to ? '' : editor.view.state.sliceDoc(from, to) };
   };
   const highlight = range => {
-    if (!range || !browser.isOpen()) highlightParagraph(editor.view, range);
-    if (!range || browser.isOpen()) browser.reader.highlight(range);
+    if (!range || !browser?.isOpen()) highlightParagraph(editor.view, range);
+    if (!range || browser?.isOpen()) browser?.reader.highlight(range);
   };
   const host = pluginHost({ api, slot: document.getElementById('plugin-slot'), layer: document.getElementById('plugin-layer'), getNote: note, highlight, setStatus });
   document.addEventListener('integra:plugins', event => host.sync(event.detail.renderers));

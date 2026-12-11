@@ -60,7 +60,7 @@ async function isPrivate(file, stat, platform = process.platform) {
   if (verified.get(file) === key) return true;
   const sddl = (await run(system32('WindowsPowerShell\\v1.0\\powershell.exe'),
     ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', '(Get-Acl -LiteralPath $env:INTEGRA_ACL_PATH).Sddl'],
-    { INTEGRA_ACL_PATH: file })).trim();
+    { INTEGRA_ACL_PATH: file, PSModulePath: system32('WindowsPowerShell\\v1.0\\Modules') })).trim();
   // The path must still name the file that was opened, or the ACL read was of another one.
   const now = await fs.stat(file);
   if (now.ino !== stat.ino || !ownerOnly(sddl, await userSid())) return false;

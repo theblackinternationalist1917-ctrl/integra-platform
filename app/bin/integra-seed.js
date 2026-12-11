@@ -10,10 +10,11 @@
  *   node bin/integra-seed.js --dir ./seed-data --host 127.0.0.1 --port 7420 --quota-mb 1024
  */
 const path = require('node:path');
+const { createReadStream } = require('node:fs');
 const { CasStore } = require('../src/kernel/mesh/cas');
 const { BlindSeedPeer } = require('../src/kernel/mesh/seedPeer');
 const { CommonsCatalog } = require('../src/kernel/mesh/package');
-const { createSeedHttpServer } = require('../src/kernel/mesh/commonsTransport');
+const { createSeedHttpServer, MAX_APPROVAL_BODY } = require('../src/kernel/mesh/commonsTransport');
 
 function arg(flag, fallback) {
   const idx = process.argv.indexOf(flag);
@@ -30,7 +31,18 @@ async function main() {
   const cas = await new CasStore(path.join(dir, 'cas')).open();
   const seedPeer = new BlindSeedPeer({ id, cas, quotaBytesPerScope: quotaMb * 1024 * 1024 });
   const commons = new CommonsCatalog();
-  const server = createSeedHttpServer({ seedPeer, commons });
+  const server = createSeedHttpServer({ seedPeer, commons, readApprovals: async () => {
+    const stream = createReadStream(path.join(dir, 'commons-approvals.json'), { end: MAX_APPROVAL_BODY });
+    try {
+      const parts = [];
+      for await (const part of stream) parts.push(part);
+      const body = Buffer.concat(parts);
+      if (body.length <= MAX_APPROVAL_BODY) return JSON.parse(body.toString('utf8'));
+    } catch (error) {
+      if (error.code === 'ENOENT') return null;
+    }
+    throw new Error('Invalid mirror approval file');
+  } });
 
   server.listen(port, host, () => {
     console.log(`[integra-seed] Blind Encrypted Seed & Commons Mirror listening on http://${host}:${port}`);

@@ -10,6 +10,29 @@ with `npm --prefix app ci`, then launch it with `npm run app`. This development
 checkout uses a separate settings and key directory named Integra Platform Preview.
 The assistant needs its configured engine, as in the existing app.
 
+Use `npm run app -- --edition=productivity` or `npm run app -- --edition=community`
+to try the desktop startup selections. Each opens the shared Hub and Commons.
+To stage an edition in a fresh directory, run
+`node app/scripts/stage-edition.js productivity .preview/productivity`
+(create `.preview` first). Substitute `community` or `full` to stage the other
+editions. Launch the staged application with the same version of Electron used
+by the desktop checkout, for example
+`node app/node_modules/electron/cli.js .preview/productivity`.
+Each stage records its default edition and contains
+only the selected suites' desktop entry points. The staged directories still
+share the underlying desktop services and runtime libraries. Downloadable
+installers and adding suites through Commons are tracked in the platform specification.
+
+Staged hosts also carry the exact entry-file hashes for the Productivity and
+Community builds from the source checkout used for staging. Build a matching
+signed archive with
+`node app/scripts/package-desktop-suite.js community community.integra publisher.json`.
+Use the same checkout for staging and packaging. `publisher.json` is a private
+Ed25519 publisher identity file with `publicKey` and `secretKey`. The command
+prints the signed package digest for maintainer review. Host verification checks
+the suite ID, host version, and exact file digests. The desktop installer still
+accepts declarative modules only.
+
 Use Node.js 24 or later. The local demo and unit tests use Node's built-in SQLite and test runner. Run these commands from the checkout.
 
 ```sh
@@ -21,6 +44,24 @@ node demo.js <record-id-printed-by-demo>
 The demo stores its records in a private-to-this-checkout, Git-ignored database under `.preview/`. The link it prints is usable in an Integra vault containing the corresponding Markdown record. Running the standalone demo writes only the local database.
 
 ## Try a module
+
+In the desktop preview, a signed Commons package of kind `module` can carry one
+`module.json` manifest. Open the catalog from Home and choose **Install module**.
+The module appears under **Installed modules** on Home, where you can create a
+record in the current vault, reopen it by ID, or copy its Quick Note link.
+Disabling and re-enabling the module preserves those records. Installing requires
+approval of the exact signed package digest by two of three configured maintainers.
+The preview reads `commons-maintainers.json` and `commons-approvals.json` from
+the profile's `kernel-v2` directory. The maintainers file contains the three trusted
+hex Ed25519 public keys in `keys`. The approvals file contains `attestations` over
+the same `integra.commons.approval.v1` snapshot with an integer `version`, Unix
+millisecond `expiresAt`, and `approved` and `revoked` digest lists. Distribute those
+maintainer keys through a trusted operator path for this preview. You can seed
+approvals by placing a copy of `commons-approvals.json` in the `--dir` of
+`node app/bin/integra-seed.js`. Attach that mirror in Commons and choose
+**Sync mirrors** to receive approvals and revocations. The app verifies the
+signatures against its local keys, persists accepted versions, and prevents a
+revoked release from reopening. Maintainer key rotation still requires a design.
 
 For a contributor-supplied file, call `readModuleManifest(filename)` from
 `src/load-module.js`, then pass the result to `createRegistry(store, authorize).enable(manifest)`.

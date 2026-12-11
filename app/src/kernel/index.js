@@ -135,7 +135,7 @@ class IntegraKernel {
 }
 
 /** Wire the clean-slate kernel cleanly onto Electron's `protocol` and `ipcMain`. */
-function registerKernelBridge({ ipcMain, protocol, kernel, dialog = null, getWindow = () => null, getVault = () => null, emitStudio = () => {} }) {
+function registerKernelBridge({ ipcMain, protocol, kernel, desktopModules, dialog = null, getWindow = () => null, getVault = () => null, emitStudio = () => {} }) {
   if (protocol?.handle) {
     protocol.handle('integra-studio', (req) => {
       const url = new URL(req.url);
@@ -189,11 +189,18 @@ function registerKernelBridge({ ipcMain, protocol, kernel, dialog = null, getWin
     return results.slice(0, limit).map(({ manifestHash, kind, title, author, totalBytes, summary }) =>
       ({ manifestHash, kind, title, author, totalBytes, summary }));
   });
-  ipcMain.handle('kernel:commons:install', (_e, hash, opts) => kernel.networks.installFromCommons(hash, opts));
+  ipcMain.handle('kernel:commons:install', (_e, hash, opts) => {
+    if (kernel.commons.entries.get(hash)?.manifest.kind === 'module') {
+      if (!desktopModules || (opts?.targetScopeId && opts.targetScopeId !== 'solo-local')) throw new Error('Install modules from the desktop Hub');
+      return desktopModules.install(hash);
+    }
+    return kernel.networks.installFromCommons(hash, opts);
+  });
   ipcMain.handle('kernel:commons:seeds', () => kernel.networks.listRemoteSeeds());
   ipcMain.handle('kernel:commons:addSeed', (_e, url, opts) => kernel.networks.addRemoteSeed(url, opts));
   ipcMain.handle('kernel:commons:removeSeed', (_e, url) => kernel.networks.removeRemoteSeed(url));
-  ipcMain.handle('kernel:commons:syncSeeds', (_e, opts) => kernel.networks.syncCommonsFromSeeds(opts));
+  ipcMain.handle('kernel:commons:syncSeeds', (_e, opts) =>
+    kernel.networks.syncCommonsFromSeeds({ query: opts?.query, acceptApprovals: desktopModules?.acceptApprovals }));
   ipcMain.handle('kernel:commons:importFile', async (_e, opts = {}) => {
     if (!dialog?.showOpenDialog) throw new Error('File picker unavailable');
     const picked = await dialog.showOpenDialog(getWindow(), {

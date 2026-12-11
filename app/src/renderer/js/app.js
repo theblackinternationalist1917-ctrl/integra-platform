@@ -3,7 +3,7 @@
  * tree, editor, assistant, keymap — so that none of them has to know about the others.
  */
 import { pluginSetup } from './pluginSetup.js';
-import { networkSetup } from './networkSetup.js';
+import { desktopEdition, hideUnavailableModules, loadDesktopModules } from './desktopEdition.js';
 import { Tree } from './tree.js';
 import { flushAll } from './flushAll.js';
 import { Editor } from './editor.js';
@@ -29,11 +29,6 @@ import { assistantView } from './assistantView.js';
 import { openAssistantWorkspace, toggleAssistantWorkspace } from './assistantWorkspace.js';
 import { treeHeader } from './treeHeader.js';
 import { activity } from './activity.js';
-import { browserView } from './browserView.js';
-import { atlasSetup } from './atlasSetup.js';
-import { newsSetup } from './newsSetup.js';
-import { communitySetup } from './communitySetup.js';
-import { goalsSetup } from './goalsSetup.js';
 import { centreViews } from './centreViews.js';
 import { setupModuleStrip } from './moduleStrip.js';
 import { assistantAttach } from './assistantAttach.js';
@@ -65,9 +60,12 @@ const els = {
   toolbarHost: $('toolbar-host'),
 };
 document.body.dataset.platform = api.platform;
+const edition = desktopEdition(api.desktopModules);
+hideUnavailableModules(edition);
+const { networkSetup, goalsSetup, browserView, atlasSetup, newsSetup, communitySetup } = await loadDesktopModules(edition);
 const setStatus = statusLine(els.saveState);
-const networkPanel = networkSetup({ api, setStatus, getCurrent: () => split.currentPath });
-const toggleNetworks = () => Promise.resolve(networkPanel.toggle()).catch((e) => setStatus(e.message));
+const networkPanel = networkSetup?.({ api, setStatus, getCurrent: () => split.currentPath }) ?? {};
+const toggleNetworks = () => Promise.resolve(networkPanel.toggle?.()).catch((e) => setStatus(e.message));
 const vaultPicker = vaultSwitcher({ button: $('vault-switcher'), name: els.vaultName, api, setStatus });
 // --- pieces -------------------------------------------------------------------------------
 // Shared vaults: the open note live, members' presence (collab.js; wired in collabSetup.js).
@@ -137,7 +135,7 @@ const title = inlineTitle({
 
 const tree = new Tree(els.tree, {
   async onOpen(path) {
-    networkPanel.hide(); await title.flush();
+    networkPanel.hide?.(); await title.flush();
     viewer.hide();
     if (!(await editor.open(path))) return;
     tree.setActive(path);
@@ -153,7 +151,7 @@ const tree = new Tree(els.tree, {
   onFolder: (path) => explorer.follow(path),
   /** A file that is not a note: shown in the viewer if it is media or a Word document, left alone otherwise. */
   async onOpenFile(path, options) {
-    if (!opensInViewer(path)) return; networkPanel.hide();
+    if (!opensInViewer(path)) return; networkPanel.hide?.();
     await editor.flush();
     editor.close();
     bar.setVisible(false);
@@ -170,7 +168,7 @@ const assistant = new Assistant({
   promptEl: els.prompt,
   pillEl: els.assistantPill,
   assistant: api.assistant,
-  openPlan: id => goals.openPlan(id),
+  openPlan: id => goals.openPlan?.(id),
   async getContext() {
     if (editor.isOpen) await api.assistant.buffer({ path: editor.path, content: editor.value });
     const active = editor.isOpen ? { path: editor.path, title: titleOf(editor.path), section: editor.sectionAtCursor()?.text || '' } : {};
@@ -216,7 +214,7 @@ const pages = activity({ panel: els.panelRight, api, assistant, setStatus, getOp
 pinsView({ tree, api, editor, mark: $('general-pin'), setStatus });
 /* The Files header: new note and folder, sort, auto-reveal, collapse (treeHeader.js). */
 const header = treeHeader({ tree, api, refresh: () => refresh(), setStatus, getFiles: () => flatFiles, editor, keymap: { pushEscape: (fn) => keymap.pushEscape(fn), bindings: () => keymap.bindings }, exportPdf, publishToNetwork: networkPanel.publish, closeNote: () => keymap.handlers.get('closeTab')() });
-const goals = goalsSetup({ api, els, editor, tree, keymap: { pushEscape: (fn) => keymap.pushEscape(fn) }, getFiles: () => flatFiles, closeNote: () => keymap.handlers.get('closeTab')(), pages });
+const goals = goalsSetup?.({ api, els, editor, tree, keymap: { pushEscape: (fn) => keymap.pushEscape(fn) }, getFiles: () => flatFiles, closeNote: () => keymap.handlers.get('closeTab')(), pages }) ?? {};
 /* Notes side by side: open to the right or left, drag the divider, close either (panes.js). */
 const split = panes({ root: $('panes'), editor, viewer, tree, api, getNotes: () => flatFiles, emptyState: els.emptyState });
 const shared = collabSetup({ api, collab, editor, tree, setStatus, pages });
@@ -386,13 +384,13 @@ api.vault.onChanged(() => refresh());
 
 const startup = startApp({ api, keymap, showKeys, editor, layout, openVault, setEmptyState, assistant, tree });
 
-const browser = browserView({ api, keymap });
-atlasSetup({ api, keymap, setStatus, tree });
-newsSetup({ api, keymap, setStatus });
-setupHub({ api, setStatus, openAssistant: () => openAssistantWorkspace(assistantEntries) });
+const browser = browserView?.({ api, keymap });
+atlasSetup?.({ api, keymap, setStatus, tree });
+newsSetup?.({ api, keymap, setStatus });
+setupHub({ api, edition, setStatus, openAssistant: () => openAssistantWorkspace(assistantEntries) });
 const focusModuleStrip = setupModuleStrip();
 $('toggle-assistant')?.addEventListener('click', () => toggleAssistantWorkspace(assistantEntries));
 startup.then(() => { centreViews.open('hub'); pages.restore(); }).catch(error => setStatus(error.message));
-communitySetup({ api, collab, pages, setStatus });
+communitySetup?.({ api, collab, pages, setStatus });
 window.addEventListener('integra:status', (e) => setStatus(e.detail));
 pluginSetup({ api, editor, browser, setStatus });

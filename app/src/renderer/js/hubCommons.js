@@ -1,7 +1,7 @@
 import { el, button } from './networkElements.js';
 import { renderCommonsPage } from './networkCommons.js';
 
-export function hubCommons({ section, kernelApi, setStatus }) {
+export function hubCommons({ section, kernelApi, setStatus, onBack = () => {} }) {
   const overview = el('section', 'platform-commons-preview');
   const header = el('header', 'platform-commons-header');
   const list = el('div', 'platform-commons-items');
@@ -47,7 +47,7 @@ export function hubCommons({ section, kernelApi, setStatus }) {
     for (const child of section.children) child.hidden = child !== host;
     catalog = renderCommonsPage({
       host, kernelApi, selectedHash, notify: setStatus,
-      back: () => { close(); refresh(); browse.focus(); },
+      back: () => { close(); refresh(); onBack(); browse.focus(); },
     });
     section.scrollTop = 0;
     host.querySelector('button')?.focus();

@@ -60,9 +60,10 @@ class NetworkCommonsBridge {
   }
 
   /** Fetch & cryptographically verify signed Public Commons manifests from all attached remote HTTP mirrors. */
-  async syncCommonsFromSeeds({ query = '' } = {}) {
+  async syncCommonsFromSeeds({ query = '', acceptApprovals } = {}) {
     let synced = 0;
     const errors = [];
+    const approvalErrors = [];
     for (const entry of this.remoteSeeds.values()) {
       try {
         const res = await entry.client.fetchCommonsCatalog(query);
@@ -79,8 +80,16 @@ class NetworkCommonsBridge {
         entry.online = false;
         errors.push({ url: entry.url, error: String(err?.message || err) });
       }
+      if (acceptApprovals) {
+        try {
+          const snapshot = await entry.client.fetchCommonsApprovals();
+          if (snapshot) await acceptApprovals(snapshot);
+        } catch (err) {
+          approvalErrors.push({ url: entry.url, error: String(err?.message || err) });
+        }
+      }
     }
-    return { synced, total: this.kernel.commons.entries.size, errors, seeds: this.listRemoteSeeds() };
+    return { synced, total: this.kernel.commons.entries.size, errors, approvalErrors, seeds: this.listRemoteSeeds() };
   }
 
   /** Create a Global Network or a Working-Group Subnet nested under a Global Network. */

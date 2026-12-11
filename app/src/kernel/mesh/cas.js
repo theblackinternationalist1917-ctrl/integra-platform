@@ -11,6 +11,7 @@ const { hashBytes, generateSymmetricKey, sealChunk, openChunk } = require('./cry
 
 const CHUNK_SIZE = 1024 * 1024; // 1 MiB
 const HEX64 = /^[0-9a-f]{64}$/;
+const hashPlaintext = bytes => hashBytes(bytes, 'integra:cas:plain:v2');
 
 function assertHash(h) {
   if (typeof h !== 'string' || !HEX64.test(h)) throw new Error('Invalid CAS chunk hash');
@@ -80,7 +81,7 @@ class CasStore {
   async putBytes(plaintext, { key = null, aadPrefix = '' } = {}) {
     const pt = Buffer.isBuffer(plaintext) ? plaintext : Buffer.from(plaintext);
     const objKey = key ? (Buffer.isBuffer(key) ? key : Buffer.from(key, 'hex')) : generateSymmetricKey();
-    const plaintextHash = hashBytes(pt, 'integra:cas:plain:v2');
+    const plaintextHash = hashPlaintext(pt);
     const chunks = [];
     const total = pt.length === 0 ? 1 : Math.ceil(pt.length / this.chunkSize);
     for (let i = 0; i < total; i += 1) {
@@ -112,7 +113,7 @@ class CasStore {
       parts.push(openChunk(sealed, keyHex, aad));
     }
     const out = Buffer.concat(parts);
-    if (descriptor.plaintextHash && hashBytes(out, 'integra:cas:plain:v2') !== descriptor.plaintextHash) {
+    if (descriptor.plaintextHash && hashPlaintext(out) !== descriptor.plaintextHash) {
       throw new Error('Reassembled CAS object failed plaintext hash verification');
     }
     return out;
@@ -179,4 +180,4 @@ class CasStore {
   }
 }
 
-module.exports = { CasStore, CHUNK_SIZE };
+module.exports = { CasStore, CHUNK_SIZE, hashPlaintext };

@@ -7,6 +7,7 @@ import { networkIcon } from './networkIcons.js';
 const KINDS = [
   ['', 'All'], ['plan', 'Plans'], ['curriculum', 'Curricula'], ['atlas', 'Atlases'],
   ['news_set', 'News'], ['widget', 'Widgets'], ['skill', 'Skills'], ['lora', 'LoRA'], ['drop', 'Drops'],
+  ['module', 'Modules'],
 ];
 
 const ICON_FOR = {
@@ -46,7 +47,10 @@ export function renderCommonsPage({ host, kernelApi, targetScopeId = 'solo-local
     syncBtn.disabled = true;
     try {
       const res = await commonsApi.syncSeeds({ query });
-      notify(res.errors?.length ? `Synced ${res.synced} packages (${res.errors.length} mirror offline)` : `Synced ${res.synced} signed packages`);
+      const status = [`Synced ${res.synced} signed packages`];
+      if (res.errors?.length) status.push(`${res.errors.length} catalog sync errors`);
+      if (res.approvalErrors?.length) status.push(`${res.approvalErrors.length} approval sync errors`);
+      notify(status.join('. '));
       await refresh();
     } catch (e) { notify(e.message); }
     finally { syncBtn.disabled = false; }
@@ -163,11 +167,11 @@ export function renderCommonsPage({ host, kernelApi, targetScopeId = 'solo-local
       card.append(el('span', 'net-card-meta', meta));
 
       const rowActions = el('div', 'net-commons-actions');
-      const installBtn = button(`Install to ${targetName}`, async () => {
+      const installBtn = button(pkg.kind === 'module' ? 'Install module' : `Install to ${targetName}`, async () => {
         installBtn.disabled = true;
         try {
-          await commonsApi.install(pkg.manifestHash, { targetScopeId });
-          notify(`Installed "${pkg.title}" into ${targetName}`);
+          const result = await commonsApi.install(pkg.manifestHash, { targetScopeId });
+          notify(pkg.kind === 'module' ? `Installed module "${result.name}"` : `Installed "${pkg.title}" into ${targetName}`);
         } catch (e) { notify(e.message); }
         finally { installBtn.disabled = false; }
       }, 'net-primary');
