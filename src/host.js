@@ -20,14 +20,24 @@ function validateFields(fields, values) {
 }
 
 // Mount data only. The trusted caller supplies its own store and grant check.
-export function mountModule(manifest, store, authorize) {
+export function validateManifest(manifest) {
+  if (!manifest || typeof manifest !== 'object'
+      || Object.keys(manifest).some(k => !['id', 'name', 'format', 'record'].includes(k))
+      || (manifest.name !== undefined && (typeof manifest.name !== 'string' || manifest.name.length > 100)))
+    throw new Error('Invalid module manifest');
   const { id, record } = manifest;
   if (manifest.format !== format || !valid(moduleId, id) || !valid(segment, record?.kind)
+      || Object.keys(record).some(k => !['kind', 'fields'].includes(k))
       || !Array.isArray(record.fields) || !record.fields.length || record.fields.length > 16
       || record.fields.some(key => !valid(segment, key))
       || new Set(record.fields).size !== record.fields.length) {
     throw new Error('Invalid module manifest');
   }
+  return manifest;
+}
+
+export function mountModule(manifest, store, authorize) {
+  const { id, record } = validateManifest(manifest);
   const fields = [...record.fields];
   const kind = record.kind;
   const prefix = id + '.' + kind + '.';

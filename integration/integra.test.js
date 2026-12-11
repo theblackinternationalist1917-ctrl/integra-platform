@@ -19,18 +19,25 @@ test('an existing Integra peer relays an unfamiliar module record while the auth
   const relay = await group.member('relay');
   const reader = await group.member('reader');
   const first = connect(author, relay);
-  const moduleFor = peer => mountModule(manifest, {
+  const moduleFor = (peer, definition = manifest) => mountModule(definition, {
     create: (path, bytes) => peer.vault.create(path, bytes),
     read: peer.read
-  }, () => true);
+  }, (_, action) => peer !== reader || action === 'read');
   const fields = { title: 'Test the new module', description: 'No module handler on the relay.' };
   const item = await moduleFor(author).create(fields);
+  const journal = { ...manifest, id: 'field.journal', record: { kind: 'observation', fields: ['body'] } };
+  const observation = await moduleFor(author, journal).create({ body: 'Second schema on the same relay' });
   assert.equal(item.link, wikilink(item.path));
   await until(() => relay.read(item.path));
+  await until(() => relay.read(observation.path));
   first.close();
   await until(() => author.online().length === 0);
   connect(relay, reader);
   await until(() => reader.read(item.path));
+  await until(() => reader.read(observation.path));
+  assert.deepEqual(await moduleFor(reader, journal).read(observation.recordId), { body: 'Second schema on the same relay' });
+  assert.equal(await moduleFor(reader).read(observation.recordId), null);
+  await assert.rejects(moduleFor(reader).create(fields), /Permission denied/);
   assert.deepEqual(await moduleFor(reader).read(item.recordId), fields);
   const { filesResolver } = require('./src/main/refs/files.js');
   const files = filesResolver(reader.vault);

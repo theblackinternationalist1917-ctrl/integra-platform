@@ -16,6 +16,12 @@ The demo stores its records in a private-to-this-checkout, Git-ignored database 
 
 ## Try a module
 
+For a contributor-supplied file, call `readModuleManifest(filename)` from
+`src/load-module.js`, then pass the result to `createRegistry(store, authorize).enable(manifest)`.
+The loader accepts a declarative JSON manifest up to 16 KiB. Keep the registry to
+look up an active module or call `disable(id)`. Enabling the same module again
+issues a fresh handle to its existing records. Previously issued handles stay revoked.
+
 The [Bulletin manifest](examples/bulletin/module.json) declares a publisher-qualified module ID, record kind, and string fields. Copy the manifest, choose an ID and fields, and pass the parsed JSON to `mountModule(manifest, store, authorize)`. The host returns `create(values)` and `read(recordId)`. Creation returns the ID, vault-relative filename and wikilink. The trusted host supplies storage and a synchronous per-operation grant check. The module is data and loads no JavaScript.
 
 For this experiment, the storage interface consists of `create(path, text)` and `read(path)`. Creating a record uses a generated UUID. An absent record reads as null. SQLite implements the standalone interface. The integration fixture writes through Integra's existing vault and replicates the serialized record as a Markdown file. This preview representation supports create and read. Mutable records, offline conflict policy, durable retry receipts, structured rendering, verified package installation and permanent protocol identity belong to later slices.
