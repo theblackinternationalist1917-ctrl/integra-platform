@@ -2,7 +2,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { desktopSelection } = require('../src/main/desktopEditions');
+const { desktopSelection, installableSuites } = require('../src/main/desktopEditions');
+const { pinDesktopSuite } = require('../src/main/desktopSuiteRelease');
 const { runtimeModules, shipped, verifyLinks } = require('./package-common');
 const pkg = require('../package.json');
 const root = path.resolve(__dirname, '..');
@@ -29,7 +30,10 @@ function stageEdition(name, destination) {
     fs.cpSync(source, target, { recursive: true, verbatimSymlinks: true });
   }
   const { version, productName, description, license, main } = pkg;
-  const manifest = { name: 'integra-desktop', version, productName, description, license, main, integraEdition: name, dependencies };
+  const rendererDir = path.join(root, 'src', 'renderer');
+  const integraSuitePins = Object.fromEntries(installableSuites.map(suite => [suite, pinDesktopSuite(rendererDir, suite)]));
+  const manifest = { name: 'integra-desktop', version, productName, description, license, main,
+    integraEdition: name, integraSuitePins, dependencies };
   fs.writeFileSync(path.join(destination, 'package.json'), JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx' });
   verifyLinks(destination, fs.realpathSync(destination));
 }

@@ -18,4 +18,10 @@ function desktopSelection(name) {
   return editions[name].map(id => ({ id, entries: entries[id] }));
 }
 
-module.exports = { desktopSelection };
+const installableSuites = ['productivity', 'community'];
+function desktopSuite(id) {
+  if (!installableSuites.includes(id)) throw new Error('Unknown installable desktop suite: ' + id);
+  return { id, entries: entries[id] };
+}
+
+module.exports = { desktopSelection, desktopSuite, installableSuites };

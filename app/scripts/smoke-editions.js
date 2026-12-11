@@ -11,6 +11,7 @@ const { setTimeout: pause } = require('node:timers/promises');
 const { writePrivateJson } = require('../src/main/collab/privateFile');
 const { generateIdentity, signEnvelope } = require('../src/kernel/mesh/crypto');
 const { createSeedHttpServer } = require('../src/kernel/mesh/commonsTransport');
+const { pinDesktopSuite } = require('../src/main/desktopSuiteRelease');
 
 const root = path.resolve(__dirname, '..');
 const artifacts = process.env.INTEGRA_EDITION_ARTIFACTS;
@@ -36,6 +37,10 @@ async function smoke(edition) {
   ].sort();
   const appRoot = artifacts ? path.resolve(artifacts, edition) : root;
   if (artifacts) {
+    const staged = JSON.parse(await fs.readFile(path.join(appRoot, 'package.json'), 'utf8'));
+    for (const suite of ['productivity', 'community']) {
+      assert.deepEqual(staged.integraSuitePins[suite], pinDesktopSuite(path.join(root, 'src', 'renderer'), suite));
+    }
     for (const script of suiteScripts) {
       const filename = path.join(appRoot, 'src', 'renderer', 'js', script);
       if (expectedScripts.includes(script)) assert.ok((await fs.stat(filename)).isFile(), `${filename} is an entry file`);

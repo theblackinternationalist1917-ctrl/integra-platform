@@ -23,6 +23,16 @@ only the selected suites' desktop entry points. The staged directories still
 share the underlying desktop services and runtime libraries. Downloadable
 installers and adding suites through Commons are tracked in the platform specification.
 
+Staged hosts also carry the exact entry-file hashes for the Productivity and
+Community builds from the source checkout used for staging. Build a matching
+signed archive with
+`node app/scripts/package-desktop-suite.js community community.integra publisher.json`.
+Use the same checkout for staging and packaging. `publisher.json` is a private
+Ed25519 publisher identity file with `publicKey` and `secretKey`. The command
+prints the signed package digest for maintainer review. Host verification checks
+the suite ID, host version, and exact file digests. The desktop installer still
+accepts declarative modules only.
+
 Use Node.js 24 or later. The local demo and unit tests use Node's built-in SQLite and test runner. Run these commands from the checkout.
 
 ```sh
