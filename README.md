@@ -10,6 +10,12 @@ with `npm --prefix app ci`, then launch it with `npm run app`. This development
 checkout uses a separate settings and key directory named Integra Platform Preview.
 The assistant needs its configured engine, as in the existing app.
 
+Use `npm run app -- --edition=productivity` or `npm run app -- --edition=community`
+to try the desktop startup selections. Each opens the shared Hub and Commons.
+These are development modes backed by the same desktop checkout. Packaging suites
+as separate downloadable artifacts and installing them through Commons are tracked
+in the platform specification.
+
 Use Node.js 24 or later. The local demo and unit tests use Node's built-in SQLite and test runner. Run these commands from the checkout.
 
 ```sh

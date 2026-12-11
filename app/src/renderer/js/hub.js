@@ -1,7 +1,7 @@
 import { centreViews } from './centreViews.js';
 import { hubCommons } from './hubCommons.js';
 
-export function setupHub({ api, setStatus, openAssistant }) {
+export function setupHub({ api, edition, setStatus, openAssistant }) {
   const button = document.getElementById('toggle-hub');
   const sidebar = document.querySelector('.panel-left');
   const section = document.createElement('section');
@@ -15,7 +15,8 @@ export function setupHub({ api, setStatus, openAssistant }) {
   const items = document.createElement('nav');
   items.className = 'platform-hub-items';
   items.setAttribute('aria-label', 'Workspaces');
-  for (const [label, id] of [['Notes', null], ['Plans', 'goals'], ['Curriculum', 'curriculum'], ['Atlas', 'atlas'], ['News', 'news'], ['Browser', 'browser']]) {
+  for (const [label, id, owner] of [['Notes', null, 'productivity'], ['Plans', 'goals', 'productivity'], ['Curriculum', 'curriculum', 'productivity'], ['Atlas', 'atlas', 'atlas'], ['News', 'news', 'news'], ['Browser', 'browser', 'browser']]) {
+    if (!edition.has(owner)) continue;
     const item = document.createElement('button');
     item.type = 'button';
     item.textContent = label;
@@ -34,7 +35,8 @@ export function setupHub({ api, setStatus, openAssistant }) {
   networks.className = 'platform-hub-networks';
   networks.textContent = 'Explore networks';
   networks.addEventListener('click', () => centreViews.open('networks'));
-  section.append(heading, title, items, networks);
+  section.append(heading, title, items);
+  if (edition.has('community')) section.append(networks);
   const commons = hubCommons({ section, kernelApi: api.kernel, setStatus });
   document.querySelector('.center').append(section);
 
@@ -50,6 +52,7 @@ export function setupHub({ api, setStatus, openAssistant }) {
   let visible = false;
   let generation = 0;
   async function refresh() {
+    if (!edition.has('community')) return;
     const request = ++generation;
     const result = await api.networks.list();
     if (!visible || request !== generation) return;
@@ -76,7 +79,7 @@ export function setupHub({ api, setStatus, openAssistant }) {
     open() {
       visible = true;
       section.hidden = false;
-      navigation.hidden = false;
+      navigation.hidden = !edition.has('community');
       sidebar.classList.add('showing-hub');
       button.setAttribute('aria-pressed', 'true');
       commons.close();
@@ -85,5 +88,5 @@ export function setupHub({ api, setStatus, openAssistant }) {
     },
     close, isOpen: () => visible,
   });
-  api.networks.onChanged(() => { if (visible) refresh().catch(error => setStatus(error.message)); });
+  if (edition.has('community')) api.networks.onChanged(() => { if (visible) refresh().catch(error => setStatus(error.message)); });
 }

@@ -40,6 +40,7 @@ const documentChannels = Object.fromEntries(
 );
 
 contextBridge.exposeInMainWorld('integra', {
+  edition: process.argv.find(arg => arg.startsWith('--integra-edition='))?.split('=')[1] || 'full',
   plugins: {
     ...invokeMap('plugins', ['list', 'setEnabled', 'rescan']),
     invoke: (id, channel, ...args) => ipcRenderer.invoke('plugins:invoke', id, channel, args),

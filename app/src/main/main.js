@@ -119,6 +119,7 @@ function createWindow() {
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
+      additionalArguments: ['--integra-edition=' + (app.commandLine.getSwitchValue('edition') || 'full')],
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
