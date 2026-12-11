@@ -93,9 +93,10 @@ body[data-platform='darwin'] {
 /* Keep the full GUI's five distinct icons separated before the view registry finishes loading. */
 #toggle-goals { --slot: -2; }
 #toggle-curriculum { --slot: -1; }
-#toggle-atlas { --slot: 0; }
-#toggle-news { --slot: 1; }
-#toggle-browser { --slot: 2; }
+#toggle-hub { --slot: 0; }
+#toggle-atlas { --slot: 1; }
+#toggle-news { --slot: 2; }
+#toggle-browser { --slot: 3; }
 .goals-toggle svg { width: 19px; height: 19px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 .titlebar .spacer {

@@ -10,12 +10,12 @@
  * always centred on the window.
  */
 
-export const TITLEBAR_ORDER = ['goals', 'curriculum', 'atlas', 'news', 'browser'];
+export const TITLEBAR_ORDER = ['goals', 'curriculum', 'hub', 'atlas', 'news', 'browser'];
 
 /** Slot of each built button, by id. `built` is any list of ids; order comes from TITLEBAR_ORDER. */
 export function slotsFor(built) {
   const ids = TITLEBAR_ORDER.filter((id) => built.includes(id));
-  const star = ids.indexOf('atlas');
+  const star = ids.indexOf('hub');
   const origin = star >= 0 ? star : (ids.length - 1) / 2;
   return Object.fromEntries(ids.map((id, i) => [id, i - origin]));
 }
@@ -89,7 +89,7 @@ export function createCentreViews({ onError = () => {} } = {}) {
     notify();
   }
 
-  const toggle = (id) => (views.get(id)?.isOpen() ? close(id) : open(id));
+  const toggle = (id) => (id !== 'hub' && views.get(id)?.isOpen() ? close(id) : open(id));
   const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
   const setViewAttention = (id, on, detail = '') => {
     if (on) attention.set(id, detail || 'Attention');

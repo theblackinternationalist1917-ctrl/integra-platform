@@ -1,0 +1,7 @@
+.platform-hub { position: absolute; inset: 0; z-index: 20; overflow: auto; padding: 48px clamp(24px, 7vw, 100px); background: var(--bg); color: var(--text); }
+.platform-hub[hidden] { display: none; }
+.platform-hub h1 { color: var(--heading); font: 400 2.4rem var(--font-ui); margin: 0 0 40px; }
+.platform-hub h2 { color: var(--muted); font: 400 0.85rem var(--font-ui); margin: 0 0 14px; }
+.platform-hub-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.platform-hub-items button { padding: 20px; text-align: left; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; cursor: pointer; }
+.platform-hub-items button:hover, .platform-hub-items button:focus-visible { border-color: var(--accent); }

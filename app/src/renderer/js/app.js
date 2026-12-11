@@ -46,6 +46,7 @@ import { vaultSwitcher } from './vaultSwitcher.js';
 import { crumbRename } from './crumbRename.js';
 import { panes } from './panes.js';
 import { startApp } from './appBoot.js';
+import { setupHub } from './hub.js';
 // The open note follows a rename or move of its file, whoever made it (followMoves.js).
 const api = withMoves(window.integra, (from, to) => { editor.followMove(from, to); viewer.followMove(from, to); split.followMove(from, to); });
 const $ = (id) => document.getElementById(id);
@@ -379,11 +380,13 @@ api.vault.onChanged(() => refresh());
 
 // --- start --------------------------------------------------------------------------------------
 
-startApp({ api, keymap, showKeys, editor, layout, openVault, setEmptyState, assistant, tree });
+const startup = startApp({ api, keymap, showKeys, editor, layout, openVault, setEmptyState, assistant, tree });
 
 const browser = browserView({ api, keymap });
 atlasSetup({ api, keymap, setStatus, tree });
 newsSetup({ api, keymap, setStatus });
+setupHub();
+startup.then(() => centreViews.open('hub')).catch(error => setStatus(error.message));
 communitySetup({ api, collab, pages, setStatus });
 window.addEventListener('integra:status', (e) => setStatus(e.detail));
 pluginSetup({ api, editor, browser, setStatus });
