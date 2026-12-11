@@ -1,7 +1,12 @@
-.platform-hub { position: absolute; inset: 0; z-index: 20; overflow: auto; padding: 48px clamp(24px, 7vw, 100px); background: var(--bg); color: var(--text); }
-.platform-hub[hidden] { display: none; }
-.platform-hub h1 { color: var(--heading); font: 400 2.4rem var(--font-ui); margin: 0 0 40px; }
-.platform-hub h2 { color: var(--muted); font: 400 0.85rem var(--font-ui); margin: 0 0 14px; }
-.platform-hub-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.platform-hub-items button { padding: 20px; text-align: left; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; cursor: pointer; }
-.platform-hub-items button:hover, .platform-hub-items button:focus-visible { border-color: var(--accent); }
+.center:has(> .platform-hub:not([hidden])) > :not(.platform-hub) { display: none !important; }
+.platform-hub { flex: 1; min-height: 0; overflow: auto; padding: 56px clamp(32px, 7vw, 100px); background: var(--bg); color: var(--text); }
+.platform-hub h1 { color: var(--heading); font: 400 2.4rem var(--font-ui); margin: 0 0 48px; }
+.platform-hub h2, .platform-hub-sidebar h2 { color: var(--muted); font: 400 0.85rem var(--font-ui); margin: 0 0 12px; }
+.platform-hub-items { display: flex; flex-direction: column; align-items: stretch; max-width: 640px; }
+.platform-hub-items button, .platform-hub-networks, .platform-hub-sidebar button { text-align: left; color: var(--text); background: transparent; border: 0; font: inherit; cursor: pointer; }
+.platform-hub-items button { padding: 13px 0; border-bottom: 1px solid var(--border); }
+.platform-hub-networks { margin-top: 32px; padding: 8px 0; color: var(--muted); }
+.platform-hub-items button:hover, .platform-hub-networks:hover, .platform-hub-sidebar button:hover { color: var(--accent); }
+.platform-hub-sidebar { flex: 1; min-height: 0; overflow: auto; padding: 22px 18px; }
+.platform-hub-sidebar button { display: block; width: 100%; padding: 8px 0; }
+.panel-left.showing-hub > :not(.platform-hub-sidebar) { display: none !important; }

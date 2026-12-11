@@ -385,7 +385,7 @@ const startup = startApp({ api, keymap, showKeys, editor, layout, openVault, set
 const browser = browserView({ api, keymap });
 atlasSetup({ api, keymap, setStatus, tree });
 newsSetup({ api, keymap, setStatus });
-setupHub();
+setupHub({ api, setStatus });
 startup.then(() => centreViews.open('hub')).catch(error => setStatus(error.message));
 communitySetup({ api, collab, pages, setStatus });
 window.addEventListener('integra:status', (e) => setStatus(e.detail));
