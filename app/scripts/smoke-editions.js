@@ -8,6 +8,8 @@ const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 const { setTimeout: pause } = require('node:timers/promises');
+const { writePrivateJson } = require('../src/main/collab/privateFile');
+const { generateIdentity, signEnvelope } = require('../src/kernel/mesh/crypto');
 
 const root = path.resolve(__dirname, '..');
 const artifacts = process.env.INTEGRA_EDITION_ARTIFACTS;
@@ -44,6 +46,13 @@ async function smoke(edition) {
   const errors = [];
   try {
     const vault = path.join(scratch, 'vault');
+    const profile = path.join(scratch, 'profile');
+    const catalogDir = path.join(profile, 'kernel-v2');
+    const testModule = edition === 'productivity' && !artifacts;
+    const maintainers = testModule ? Array.from({ length: 3 }, () => generateIdentity()) : [];
+    if (testModule) await writePrivateJson(path.join(catalogDir, 'commons-maintainers.json'), {
+      keys: maintainers.map(({ publicKey }) => publicKey),
+    });
     await fs.mkdir(vault);
     await fs.writeFile(path.join(vault, 'Welcome.md'), '# Edition smoke test\n');
     const server = net.createServer();
@@ -54,7 +63,7 @@ async function smoke(edition) {
     await once(server, 'close');
 
     child = spawn(require('electron'), ['.', '--vault', vault, '--open=Welcome.md', ...(artifacts ? [] : [`--edition=${edition}`]),
-      `--user-data-dir=${path.join(scratch, 'profile')}`, `--remote-debugging-port=${port}`, '--use-mock-keychain'],
+      `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, '--use-mock-keychain'],
       { cwd: appRoot, stdio: ['ignore', 'ignore', 'pipe'] });
     let launchError;
     child.on('error', error => { launchError = error; });
@@ -106,9 +115,12 @@ async function smoke(edition) {
     await until(() => evaluate(`document.querySelector('.platform-hub')?.checkVisibility()
       && document.querySelector('.platform-commons-items')?.childElementCount > 0`), `${edition} Hub and Commons preview`);
 
-    if (edition === 'productivity' && !artifacts) {
+    if (testModule) {
       const moduleId = 'smoke.bulletin';
-      const recordId = await exerciseModule(evaluate, moduleId);
+      const attest = (payload, count = 2) => writePrivateJson(path.join(catalogDir, 'commons-approvals.json'), {
+        attestations: maintainers.slice(0, count).map(({ publicKey, secretKey }) => signEnvelope(payload, secretKey, publicKey)),
+      });
+      const { recordId, manifestHash } = await exerciseModule(evaluate, moduleId, attest);
       await command('Page.reload');
       await until(() => evaluate(`(() => {
         const button = document.querySelector('[aria-label="Enable Smoke Bulletin"]');
@@ -117,7 +129,17 @@ async function smoke(edition) {
         return true;
       })()`), 'disabled state after reload');
       await until(() => evaluate("!!document.querySelector('[aria-label=\"Disable Smoke Bulletin\"]')"), 're-enabled module');
-      assert.deepEqual(await evaluate(`window.integra.modules.read('${moduleId}', '${recordId}')`), { title: 'Fixture record' });
+      const read = `window.integra.modules.read('${moduleId}', '${recordId}')`;
+      assert.deepEqual(await evaluate(read), { title: 'Fixture record' });
+      const files = await fs.readdir(vault);
+      const filename = files.find(file => file.endsWith(`${recordId}.md`));
+      assert.ok(filename, 'created record is in the vault');
+      const retained = await fs.readFile(path.join(vault, filename), 'utf8');
+      await attest(approvalSnapshot(2, [], [manifestHash]));
+      assert.match(await evaluate(`${read}.then(() => '', error => error.message)`), /revoked/i);
+      const modules = await evaluate('window.integra.modules.list()');
+      assert.equal(modules.find(module => module.id === moduleId)?.revoked, true);
+      assert.equal(await fs.readFile(path.join(vault, filename), 'utf8'), retained);
     }
 
     const buttons = await evaluate(`[...document.querySelectorAll('.platform-hub button')]
@@ -150,12 +172,23 @@ async function smoke(edition) {
   }
 }
 
-async function exerciseModule(evaluate, id) {
+function approvalSnapshot(version, approved, revoked) {
+  return { type: 'integra.commons.approval.v1', version, expiresAt: Date.now() + 60_000, approved, revoked };
+}
+
+async function exerciseModule(evaluate, id, attest) {
   const manifest = { format: 'integra.module.preview/1', id, name: 'Smoke Bulletin', record: { kind: 'request', fields: ['title'] } };
-  await evaluate(`window.integra.kernel.network.publish({
+  const { manifestHash } = await evaluate(`window.integra.kernel.network.publish({
     kind: 'module', title: 'Smoke Bulletin', files: {'module.json': ${JSON.stringify(JSON.stringify(manifest))}},
     publishToCommons: true, mountInGraph: false
   })`);
+  const snapshot = approvalSnapshot(1, [manifestHash], []);
+  await attest(snapshot, 1);
+  const rejected = await evaluate(`window.integra.kernel.commons.install(${JSON.stringify(manifestHash)})
+    .then(() => '', error => error.message)`);
+  assert.match(rejected, /two maintainer signatures/i);
+  await attest(snapshot);
+  assert.deepEqual(await evaluate('window.integra.modules.list()'), []);
   await evaluate("document.querySelector('.platform-commons-browse').click()");
   const install = "[...document.querySelectorAll('.net-commons-actions button')].find(b => b.textContent === 'Install module')";
   await until(() => evaluate(`!!(${install})`), 'signed module listing');
@@ -177,7 +210,7 @@ async function exerciseModule(evaluate, id) {
   await evaluate("document.querySelector('[aria-label=\"Disable Smoke Bulletin\"]').click()");
   await until(() => evaluate("!!document.querySelector('[aria-label=\"Enable Smoke Bulletin\"]')"), 'disabled module');
   assert.equal(await evaluate(`window.integra.modules.read('${id}', '${recordId}').then(() => false, () => true)`), true);
-  return recordId;
+  return { recordId, manifestHash };
 }
 
 (async () => {

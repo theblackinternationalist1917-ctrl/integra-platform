@@ -39,8 +39,9 @@ export function installedModules(api) {
           } finally { open.disabled = !module.enabled; }
         }));
         open.disabled = !module.enabled;
+        toggle.disabled = module.revoked;
         toggle.setAttribute('aria-label', `${toggle.textContent} ${name}`);
-        entry.append(open, el('span', null, module.enabled ? ' · Enabled · ' : ' · Disabled · '), toggle);
+        entry.append(open, el('span', null, module.revoked ? ' · Revoked · ' : module.enabled ? ' · Enabled · ' : ' · Disabled · '), toggle);
         content.append(entry);
         if (focusId === module.id) toggle.focus();
       }

@@ -39,9 +39,16 @@ In the desktop preview, a signed Commons package of kind `module` can carry one
 `module.json` manifest. Open the catalog from Home and choose **Install module**.
 The module appears under **Installed modules** on Home, where you can create a
 record in the current vault, reopen it by ID, or copy its Quick Note link.
-Disabling and re-enabling the module preserves those records. The preview verifies
-the package's signature and exact contents. Default catalog quorum and approval
-of releases remain separate work.
+Disabling and re-enabling the module preserves those records. Installing requires
+approval of the exact signed package digest by two of three configured maintainers.
+The preview reads `commons-maintainers.json` and `commons-approvals.json` from
+the profile's `kernel-v2` directory. The maintainers file contains the three trusted
+hex Ed25519 public keys in `keys`. The approvals file contains `attestations` over
+the same `integra.commons.approval.v1` snapshot with an integer `version`, Unix
+millisecond `expiresAt`, and `approved` and `revoked` digest lists. Distribute those
+files through a trusted operator path for this preview. The app persists accepted
+versions, preserves revocations, and prevents a revoked release from reopening.
+Catalog delivery and maintainer key rotation are still to be integrated.
 
 For a contributor-supplied file, call `readModuleManifest(filename)` from
 `src/load-module.js`, then pass the result to `createRegistry(store, authorize).enable(manifest)`.
