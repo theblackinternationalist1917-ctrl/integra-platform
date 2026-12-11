@@ -16,11 +16,11 @@ desktop Hub").
 1. **Read the full spec**, then survey state: `git log --oneline -15`, `git status --short`.
    If the tree is dirty with changes you did not make, stop and report instead of working.
 2. **Pick the one next unit** the spec demands at the current stage (see the stage table in
-   spec §7). Do not bundle several stages into one change. Current stage: Shell preview —
-   Hub, module strip, and persistent right tools exist; remaining are full views
-   demonstrated through their normal entry points and contextual left navigation, then the
-   Connected preview items (Hub Writing/Bulletin need a publication data model that does
-   not exist yet — build the data with the surface).
+   spec §7). Do not bundle several stages into one change. Prioritize functional module
+   boundaries, enable and disable behavior, and interoperability through normal entry points.
+   Use the existing shell and provisional views for end-to-end checks. Defer visual redesign
+   until the workflow is functional. Keep presentation replaceable through the documented host
+   and module contracts.
 3. **Work in the house style**: a small self-contained unit (tens of lines, not hundreds),
    DOM built with `createElement`/`textContent` (never `innerHTML`), comments that explain
    WHY, an exported pure function wherever a unit test can pin behavior
