@@ -14,6 +14,11 @@ test('the title layout is an ordinary UI preference, and only an object', () => 
   assert.deepEqual(uiPreferences({ titleFormat }), { titleFormat });
   assert.throws(() => uiPreferences({ titleFormat: 'balance' }));
 });
+test('the shell\'s remembered panel page is a plain lowercase id, or a reset', () => {
+  assert.deepEqual(uiPreferences({ panelPage: 'notes' }), { panelPage: 'notes' });
+  assert.deepEqual(uiPreferences({ panelPage: null }), { panelPage: null });
+  for (const value of [{ panelPage: 'two words' }, { panelPage: 3 }, { panelPage: '../vault' }, { panelPage: 'x'.repeat(64) }]) assert.throws(() => uiPreferences(value));
+});
 test('assistant configuration uses a closed typed schema and strips stored host-only settings', () => {
   for (const settings of [{ extra: true }, { timeout: '60' }, { max_turns: 2.5 }, { apple_goals: 'true' }, { trace_path: '/outside' }, { key_env: 'PATH' }, { base_url: 'http://remote.example' }, { web_reader: 'always' }]) assert.throws(() => assistantSettings(settings));
   assert.deepEqual(assistantSettings({ web_reader: 'builtin' }), { web_reader: 'builtin' });

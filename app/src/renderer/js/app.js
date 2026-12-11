@@ -392,7 +392,7 @@ newsSetup({ api, keymap, setStatus });
 setupHub({ api, setStatus, openAssistant: () => openAssistantWorkspace(assistantEntries) });
 const focusModuleStrip = setupModuleStrip();
 $('toggle-assistant')?.addEventListener('click', () => toggleAssistantWorkspace(assistantEntries));
-startup.then(() => centreViews.open('hub')).catch(error => setStatus(error.message));
+startup.then(() => { centreViews.open('hub'); pages.restore(); }).catch(error => setStatus(error.message));
 communitySetup({ api, collab, pages, setStatus });
 window.addEventListener('integra:status', (e) => setStatus(e.detail));
 pluginSetup({ api, editor, browser, setStatus });

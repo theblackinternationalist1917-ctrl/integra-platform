@@ -30,6 +30,14 @@ const PAGES = {
   history: { title: 'Activity history', make: (d) => combinedHistory(d) },
 };
 
+/** The page a new session reopens: the one the last session left on screen, unless it belongs
+ *  to a context that must be entered first — Community needs its network — in which case the
+ *  conversation starts clean. An id whose page never registered (its module is gone) restores
+ *  nothing rather than throwing at boot. */
+export function pageToRestore(saved, registered) {
+  return saved && saved !== 'community' && registered ? saved : null;
+}
+
 export function activity({ panel, api, assistant, getOpenPath, openNote, afterRestore, setStatus }) {
   const pages = { ...PAGES };
   const buttons = Object.fromEntries(Object.keys(PAGES).map((id) => [id, document.getElementById(`view-${id}`)]));
@@ -51,6 +59,10 @@ export function activity({ panel, api, assistant, getOpenPath, openNote, afterRe
   let current = null;
   let view = null;
   const deps = { api, assistant, getOpenPath, openNote, afterRestore, setStatus, closePage: () => close() };
+  // Tool choice is shell memory, kept beside the module strip setting in prefs (localStorage
+  // does not survive this app's restarts). Writes are fire-and-forget: losing one costs a
+  // session's memory, and blocking a page switch on IPC would not.
+  const saveChoice = (id) => { api.prefs?.set({ panelPage: id || null }).catch(() => {}); };
 
   function show(id) {
     // A page takes the panel's place exactly where the panel is, as it always has: expanding is
@@ -59,6 +71,7 @@ export function activity({ panel, api, assistant, getOpenPath, openNote, afterRe
     if (id === current) { close(); return; }
     view?.destroy?.();
     current = id;
+    saveChoice(id); // the shell remembers the tool choice, so a new session can reopen it
     panel.dataset.page = id;
     view = pages[id].make(deps);
     title.textContent = pages[id].title;
@@ -81,6 +94,7 @@ export function activity({ panel, api, assistant, getOpenPath, openNote, afterRe
     view?.destroy?.();
     view = null;
     current = null;
+    saveChoice(null); // Back is a choice too: the next session starts at the conversation
     delete panel.dataset.page;
     panel.dispatchEvent(new CustomEvent('assistant-page', { detail: { page: null } }));
     for (const b of Object.values(buttons)) { b.classList.remove('is-on'); b.setAttribute('aria-pressed', 'false'); }
@@ -110,7 +124,15 @@ export function activity({ panel, api, assistant, getOpenPath, openNote, afterRe
   scheduleAttention({ api });
   api.reminders.onShow(showReminders);
   api.reminders.takeShow().then((pending) => { if (pending) showReminders(); }, () => {});
-  return { show, close, register, reveal: id => view?.reveal?.(id), get page() { return current; } };
+  /** Reopen the tool the last session left on screen. A page another flow already opened
+   *  (a reminder's notification) keeps its place: the explicit boot path wins. */
+  async function restore() {
+    if (current) return;
+    const saved = (await api.prefs?.get().catch(() => null))?.panelPage ?? null;
+    const id = pageToRestore(saved, Boolean(pages[saved]));
+    if (id && !current) show(id);
+  }
+  return { show, close, register, restore, reveal: id => view?.reveal?.(id), get page() { return current; } };
 }
 
 /** Edit history and assistant activity share one place while keeping their existing controls. */
