@@ -1,0 +1,55 @@
+.module-strip {
+  position: absolute;
+  inset: 0 0;
+  width: min(300px, calc(100% - 192px));
+  margin-inline: auto;
+  pointer-events: none;
+}
+.module-strip[data-revealed], :root[data-module-strip='always'] .module-strip {
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+#module-strip-reveal {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 48px;
+  height: 14px;
+  pointer-events: auto;
+}
+#module-strip-reveal::after {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 2px;
+  margin: auto;
+  background: var(--muted);
+}
+#module-strip-controls {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+  align-items: center;
+}
+.module-strip-scroll {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+.module-strip-left > :first-child { margin-inline-start: auto; }
+.titlebar .module-strip .goals-toggle {
+  position: relative;
+  inset: auto;
+  flex: 0 0 30px;
+  pointer-events: auto;
+}
+#toggle-hub { justify-self: center; }
+:root:not([data-module-strip='always']) .module-strip:not([data-revealed]) #module-strip-controls {
+  visibility: hidden;
+}
+:root[data-module-strip='always'] #module-strip-reveal,
+.module-strip[data-revealed] #module-strip-reveal { visibility: hidden; }

@@ -34,7 +34,7 @@ import { newsSetup } from './newsSetup.js';
 import { communitySetup } from './communitySetup.js';
 import { goalsSetup } from './goalsSetup.js';
 import { centreViews } from './centreViews.js';
-import { returnHome } from './returnHome.js';
+import { setupModuleStrip } from './moduleStrip.js';
 import { assistantAttach } from './assistantAttach.js';
 import { pdfExporter } from './pdfExport.js';
 import { withMoves } from './followMoves.js';
@@ -316,7 +316,7 @@ const keymap = new Keymap({ platform: api.platform, bindings: DEFAULTS })
     els.crumb.textContent = '';
     setEmptyState('no-note');
   })
-  .on('showHome', () => returnHome({ editor, split, bar, backlinks, tree, explorer, centreViews, wideAssistant, els, setEmptyState, setStatus }))
+  .on('showHome', () => { focusModuleStrip(); return centreViews.open('hub'); })
   .on('cyclePalette', () => toggleMode({ prefs: api.prefs, onStatus: setStatus }))
   .on('toggleReading', () => editor.isOpen && bar.toggleReading())
   .on('exportPdf', () => exportPdf(editor.path))
@@ -386,6 +386,7 @@ const browser = browserView({ api, keymap });
 atlasSetup({ api, keymap, setStatus, tree });
 newsSetup({ api, keymap, setStatus });
 setupHub({ api, setStatus });
+const focusModuleStrip = setupModuleStrip();
 startup.then(() => centreViews.open('hub')).catch(error => setStatus(error.message));
 communitySetup({ api, collab, pages, setStatus });
 window.addEventListener('integra:status', (e) => setStatus(e.detail));

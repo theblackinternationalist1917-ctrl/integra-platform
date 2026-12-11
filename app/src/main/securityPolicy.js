@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const { endpointHost, checkName } = require('./localCredentials');
-const UI_PREFS = new Set(['treeStyle', 'palette', 'theme', 'layout', 'density', 'zoom', 'leftWidth', 'rightWidth', 'keybindings', 'fonts', 'replies', 'logo', 'editor', 'pdfExport', 'titleFormat', 'textFormat', 'webSaveFolder', 'newsSaveFolder']);
+const UI_PREFS = new Set(['treeStyle', 'palette', 'theme', 'layout', 'density', 'zoom', 'leftWidth', 'rightWidth', 'keybindings', 'fonts', 'replies', 'logo', 'editor', 'pdfExport', 'titleFormat', 'textFormat', 'webSaveFolder', 'newsSaveFolder', 'moduleStrip']);
 const STRINGS = new Set(['provider', 'base_url', 'key_env', 'model', 'escalation_model', 'research_model', 'verifier', 'verifier_base_url', 'verifier_model', 'verifier_key_env', 'web_reader', 'chutes_id', 'harness']);
 const FLAGS = new Set(['provider_tools', 'meaning_search', 'verifier_cascade', 'apple_goals', 'apple_build']);
 const INTEGERS = new Set(['max_turns', 'max_recoveries', 'max_same_retries', 'max_input_chars', 'max_output_tokens', 'max_turn_tokens', 'max_tool_chars', 'research_max_requests']);
@@ -19,6 +19,7 @@ function uiPreferences(value) {
     if (!UI_PREFS.has(key)) throw new Error('Preference is not editable here: ' + key);
     if (item === null) continue; // reset a preference
     if (key.endsWith('SaveFolder')) { value[key] = require('./saveFolders').cleanFolder(item); continue; } // a folder inside the vault, or ''
+    if (key === 'moduleStrip' && !['auto', 'always'].includes(item)) throw new Error('Invalid module strip mode');
     if (key === 'zoom' ? !Number.isFinite(item) || item < 0.8 || item > 1.6
       : ['keybindings', 'fonts', 'editor', 'pdfExport', 'titleFormat', 'textFormat'].includes(key) ? !item || typeof item !== 'object' || Array.isArray(item)
       : typeof item !== 'string' || item.length > 1024) throw new Error('Invalid preference: ' + key);

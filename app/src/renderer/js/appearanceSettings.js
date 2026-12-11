@@ -9,6 +9,7 @@
  */
 import { THEMES, LAYOUTS, DENSITIES, TREE_STYLES, setTreeStyle, currentTheme, isDark, setTheme, setMode, setLayout, setDensity } from './looks.js';
 import { section, row, choose } from './settingRows.js';
+import { applyModuleStrip } from './moduleStrip.js';
 
 const SERIF = ['Palatino', "Palatino, 'Palatino Linotype', serif"],
   GEORGIA = ['Georgia', 'Georgia, serif'],
@@ -108,6 +109,10 @@ export async function appearancePage(prefs) {
 
   // Each menu is set in the face it names, so the choice previews itself.
   const saved = await prefs.get();
+  const moduleStrip = choose([['auto', 'Auto-hide'], ['always', 'Always show']], saved.moduleStrip === 'always' ? 'always' : 'auto', async value => {
+    const next = await prefs.set({ moduleStrip: value });
+    applyModuleStrip(next.moduleStrip);
+  });
   const treeStyle = choose(TREE_STYLES, saved.treeStyle || '', value => setTreeStyle(value, prefs));
   const fonts = { ...saved.fonts };
   const stackOf = (slot) => SLOTS[slot].faces.find(([name]) => name === fonts[slot])?.[1] || '';
@@ -129,6 +134,7 @@ export async function appearancePage(prefs) {
   });
 
   const page = document.createElement('div');
+  page.append(section('Navigation', row('Module strip', null, moduleStrip)));
   page.append(section('Theme', row('Mode', null, mode), themes, row('Logo', null, logo), row('Assistant replies', null, replies)), section('Layout', layouts, row('Density', null, density), row('File tree', 'Item style in every sidebar layout', treeStyle)), section('Fonts', ...rows));
   const sync = () => {
     mode.value = isDark() ? 'dark' : '';

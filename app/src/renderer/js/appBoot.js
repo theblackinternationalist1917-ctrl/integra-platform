@@ -6,6 +6,7 @@ import { normalize } from './keys.js';
 import { applyLook } from './looks.js';
 import { applyFonts, applyReplies, applyLogo } from './appearanceSettings.js';
 import { opensInViewer } from './mediaTypes.js';
+import { applyModuleStrip } from './moduleStrip.js';
 
 export async function startApp({
   api, keymap, showKeys, editor, layout, openVault, setEmptyState, assistant, tree,
@@ -16,6 +17,7 @@ export async function startApp({
   if (prefs.leftWidth) document.documentElement.style.setProperty('--left-width', prefs.leftWidth);
   if (prefs.rightWidth) document.documentElement.style.setProperty('--right-width', prefs.rightWidth);
   applyLook(prefs);
+  applyModuleStrip(prefs.moduleStrip);
   applyFonts(prefs.fonts);
   layout.load(prefs.titleFormat, prefs.textFormat);
   applyReplies(prefs.replies);
